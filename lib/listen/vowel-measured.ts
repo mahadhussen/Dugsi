@@ -31,7 +31,7 @@ export const UNSEEN_VOICES: {
  *  and what the vowel judge finds on its own. */
 export const MISTAKES = { clips: 56, computer: 41, phone: 34, vowelModelAlone: 48 };
 
-/** Not professional reciters. Nobody has listened again to hear which alarms
+/** Not the six reciters above. Who recites in the clips, the set does not say. Nobody has listened again to hear which alarms
  *  are the model's mistakes and which are slips the reciter made. */
 export const EVERYDAY = {
   /** sobolev210/quran-recitation-errors, Hafs, clips where its listener marked

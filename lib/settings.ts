@@ -29,6 +29,11 @@ export interface Settings {
   /** Show the translation / transliteration under each verse of the mushaf. */
   showTranslation: boolean;
   showTranslit: boolean;
+  /** Under each dua: the words in Latin letters, and what they mean. */
+  duaTranslit: boolean;
+  duaTranslation: boolean;
+  /** Duas kept as favourites, by their number in Hisn al-Muslim. */
+  duaSaved: number[];
   /** Light (printed mushaf) or dark. */
   theme: "light" | "dark";
   /** Colour tajweed rules on the page (off = plain black text, like the printed mushaf). */
@@ -53,6 +58,9 @@ export const DEFAULT_SETTINGS: Settings = {
   autoStop: false,
   showTranslation: false,
   showTranslit: false,
+  duaTranslit: true,
+  duaTranslation: true,
+  duaSaved: [],
   theme: "light",
   showTajweed: false,
   reminderEnabled: false,
@@ -91,6 +99,9 @@ function sanitize(x: Partial<Settings> | null | undefined): Settings {
     autoStop: !!s.autoStop,
     showTranslation: !!s.showTranslation,
     showTranslit: !!s.showTranslit,
+    duaTranslit: s.duaTranslit !== false,
+    duaTranslation: s.duaTranslation !== false,
+    duaSaved: Array.isArray(s.duaSaved) ? [...new Set(s.duaSaved.filter((d) => Number.isInteger(d) && d >= 1 && d <= 267))] : [],
     theme: s.theme === "dark" ? "dark" : "light",
     showTajweed: !!s.showTajweed,
     reminderEnabled: !!s.reminderEnabled,

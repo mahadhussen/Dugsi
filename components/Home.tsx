@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { surahMeta } from "@/lib/quran";
 import { useReading, setReading, type Mode } from "@/lib/reading-store";
@@ -9,16 +9,22 @@ import { useReciter } from "@/lib/reciter-store";
 import { STYLE_LABEL } from "@/lib/audio-quran";
 import { useAuth } from "@/lib/supabase/AuthProvider";
 import { loadStats, type Stats } from "@/lib/supabase/progress";
-import { nextPrayer, formatTime } from "@/lib/prayer-times";
+import { duaNow } from "@/lib/dua/now";
+import { getMoment } from "@/lib/dua/moments";
+import { TOPICS } from "@/lib/dua/topics";
+import { useNow } from "@/lib/use-now";
 import ReciterAvatar from "./ReciterAvatar";
 import SurahPicker from "./SurahPicker";
 import ReciterPicker from "./ReciterPicker";
+import SkyHero from "./SkyHero";
 import { NavIcon } from "./BottomNav";
 import { LogoMark } from "./Logo";
+import { TOPIC_ICON } from "./dua/topic-icon";
 
 /**
- * The front door, in three big steps anyone can follow: pick a surah, pick a
- * Sheikh, then Listen or Recite. Nothing else competes for attention.
+ * The front door: the sky and the next prayer, the duas for this moment, and
+ * the Quran in three steps anyone can follow (a surah, a Sheikh, then Listen
+ * or Recite).
  */
 export default function Home() {
   const router = useRouter();
@@ -26,141 +32,147 @@ export default function Home() {
   const { reciter } = useReciter();
   const { user } = useAuth();
   const meta = surahMeta(reading.surah)!;
+  const now = useNow();
 
   const [stats, setStats] = useState<Stats | null>(null);
-  const [prayer, setPrayer] = useState<string | null>(null);
   useEffect(() => {
     void loadStats(user?.id ?? null).then(setStats);
   }, [user]);
-  useEffect(() => {
-    const np = nextPrayer(new Date());
-    setPrayer(`${np.slot.label} ${formatTime(np.slot.time)}`);
-  }, []);
 
   const go = (mode: Mode) => {
     setReading({ mode });
     router.push("/quran");
   };
 
-  const minutes = stats ? Math.round(stats.todaySeconds / 60) : 0;
-
   return (
-    <main className="mx-auto max-w-xl px-4 pb-8 pt-6">
+    <main className="page space-y-8 pb-8 pt-3 lg:pt-[var(--gutter)]">
       <SurahPicker current={reading.surah} onSelect={(id) => setReading({ surah: id, verse: undefined })} />
       <ReciterPicker />
 
-      <div className="flex items-center justify-center gap-3">
-        <LogoMark size={52} />
-        <div className="leading-tight">
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink">Dugsi</h1>
-          <p className="text-sm font-semibold text-ink/60">Learn to recite the Quran</p>
+      <div>
+        <div className="mb-3 flex items-center gap-2.5 lg:sr-only">
+          <LogoMark size={36} />
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink">Dugsi</h1>
         </div>
+        <SkyHero now={now}>
+          <DuaForNow now={now} />
+        </SkyHero>
       </div>
 
-      <ol className="mt-7 space-y-4">
-        {/* 1. Surah */}
-        <li>
+      <section aria-labelledby="quran-h">
+        <h2 id="quran-h" className="text-2xl font-extrabold tracking-tight text-ink">
+          Learn the Quran
+        </h2>
+        <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1.1fr]">
           <button
             onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))}
-            className="card flex w-full items-center gap-4 p-4 text-left transition hover:border-emerald/50"
+            aria-label={`Surah ${meta.transliteration}. Change`}
+            className="card flex w-full items-center gap-3 p-4 text-left transition-colors hover:border-emerald/50"
           >
-            <StepNumber n={1} />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold uppercase tracking-wide text-ink/50">Surah</span>
-              <span className="block text-xl font-extrabold leading-tight text-ink">{meta.transliteration}</span>
-              <span className="block text-sm font-semibold text-ink/60">
-                Surah {meta.id} · {meta.ayahCount} verses
+              <span className="block truncate text-xl font-extrabold leading-tight text-ink">{meta.transliteration}</span>
+              <span className="block text-sm font-semibold text-ink/70">
+                Surah {meta.id}, {meta.ayahCount} verses
               </span>
             </span>
-            <span className="ayah max-w-[38%] shrink-0 truncate text-2xl text-emerald-bright" dir="rtl">
+            <span className="max-w-[40%] shrink-0 truncate font-arabic text-2xl leading-loose text-emerald-bright" dir="rtl" lang="ar">
               {meta.nameArabic}
             </span>
-            <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/40" />
+            <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/70" />
           </button>
-        </li>
-
-        {/* 2. Sheikh */}
-        <li>
           <button
             onClick={() => window.dispatchEvent(new Event("dugsi:open-reciters"))}
-            className="card flex w-full items-center gap-4 p-4 text-left transition hover:border-emerald/50"
+            aria-label={`Sheikh ${reciter.name}. Change`}
+            className="card flex w-full items-center gap-3 p-4 text-left transition-colors hover:border-emerald/50"
           >
-            <StepNumber n={2} />
+            <ReciterAvatar reciter={reciter} size={56} />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold uppercase tracking-wide text-ink/50">Sheikh</span>
-              <span className="block text-xl font-extrabold leading-tight text-ink">{reciter.name}</span>
-              <span className="block truncate text-sm font-semibold text-ink/60">
-                {STYLE_LABEL[reciter.style]} · {reciter.country}
+              <span className="block truncate text-xl font-extrabold leading-tight text-ink">{reciter.name}</span>
+              <span className="block truncate text-sm font-semibold text-ink/70">
+                {STYLE_LABEL[reciter.style]}, {reciter.country}
               </span>
             </span>
-            <ReciterAvatar reciter={reciter} size={56} />
-            <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/40" />
+            <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/70" />
           </button>
-        </li>
-
-        {/* 3. Listen or recite */}
-        <li className="card p-4">
-          <div className="mb-3 flex items-center gap-4">
-            <StepNumber n={3} />
-            <span className="text-sm font-bold uppercase tracking-wide text-ink/50">What would you like to do?</span>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <button onClick={() => go("listen")} className="btn-outline flex-col gap-1 py-4">
-              <NavIcon name="play" className="h-9 w-9" />
+          <div className="grid grid-cols-2 gap-3 md:col-span-2 xl:col-span-1">
+            <button onClick={() => go("listen")} className="btn-outline h-full min-h-[4.5rem] text-xl">
+              <NavIcon name="play" className="h-8 w-8" />
               Listen
             </button>
-            <button onClick={() => go("recite")} className="btn-primary flex-col gap-1 py-4">
-              <NavIcon name="mic" className="h-9 w-9" />
+            <button onClick={() => go("recite")} className="btn-primary h-full min-h-[4.5rem] text-xl">
+              <NavIcon name="mic" className="h-8 w-8" />
               Recite
             </button>
           </div>
-          <p className="mt-3 text-center text-sm font-semibold text-ink/55">
-            Listen: the Sheikh reads and the words turn green. Recite: you read aloud and each word turns green, yellow or red.
-          </p>
-        </li>
-      </ol>
+        </div>
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 font-semibold text-ink/70">
+          <p>Read aloud and each word turns green, yellow or red.</p>
+          <Link href="/progress" className="font-bold text-emerald-bright underline underline-offset-4">
+            {stats && stats.totalSessions > 0
+              ? `${Math.round(stats.todaySeconds / 60)} min recited today, ${stats.streak} day streak`
+              : "Your progress"}
+          </Link>
+        </div>
+      </section>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <Link href="/progress" className="card flex items-center gap-3 px-4 py-3 transition hover:border-emerald/50">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-emerald/15 text-emerald-bright">
-            <NavIcon name="star" className="h-5 w-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold uppercase tracking-wide text-ink/50">Today</span>
-            <span className="block truncate text-base font-bold text-ink">
-              {stats && stats.totalSessions > 0
-                ? `${minutes} min recited · ${stats.streak} day streak`
-                : "Nothing yet. Recite to start a streak."}
-            </span>
-          </span>
-          <NavIcon name="chevron" className="h-5 w-5 text-ink/40" />
-        </Link>
-        <Link href="/prayer" className="card flex items-center gap-3 px-4 py-3 transition hover:border-emerald/50">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-emerald/15 text-emerald-bright">
-            <NavIcon name="clock" className="h-5 w-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold uppercase tracking-wide text-ink/50">Next prayer</span>
-            <span className="block truncate text-base font-bold text-ink">{prayer ?? "…"}</span>
-          </span>
-          <NavIcon name="chevron" className="h-5 w-5 text-ink/40" />
-        </Link>
-      </div>
+      <section aria-labelledby="dua-h">
+        <h2 id="dua-h" className="text-2xl font-extrabold tracking-tight text-ink">
+          Find a dua
+        </h2>
+        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-7">
+          {TOPICS.map((t) => (
+            <li key={t.id}>
+              <DuaLink href={`/dua?t=${t.id}`} icon={TOPIC_ICON[t.id]} label={t.title} />
+            </li>
+          ))}
+          <li>
+            <DuaLink href="/dua?saved=1" icon="bookmark" label="Saved" />
+          </li>
+        </ul>
+      </section>
 
-      <p className="mt-8 text-center text-sm font-semibold text-ink/45">
+      <p className="text-sm font-semibold text-ink/70">
         Free, no ads. With the Quran model ready, your voice stays on your device.{" "}
         <Link href="/about" className="underline underline-offset-2 hover:text-ink">
-          About &amp; sources
+          About and sources
         </Link>
       </p>
     </main>
   );
 }
 
-function StepNumber({ n }: { n: number }) {
+function DuaLink({ href, icon, label }: { href: string; icon: React.ComponentProps<typeof NavIcon>["name"]; label: string }) {
   return (
-    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald text-xl font-extrabold text-white">
-      {n}
-    </span>
+    <Link href={href} className="flex min-h-16 items-center gap-3 rounded-2xl bg-surface px-3.5 py-2 font-bold leading-tight text-ink ring-2 ring-inset ring-ink/10 transition-colors hover:ring-emerald/50">
+      <NavIcon name={icon} className="h-6 w-6 shrink-0 text-emerald-bright" />
+      {label}
+    </Link>
+  );
+}
+
+/** What to say at this time of day, one tap away. */
+function DuaForNow({ now }: { now: Date | null }) {
+  const minute = now ? Math.floor(now.getTime() / 60_000) : null;
+  const moments = useMemo(() => (minute === null ? null : duaNow(new Date(minute * 60_000)).moments), [minute]);
+  return (
+    <div className="mt-3 grid min-h-[9rem] content-start gap-2 sm:min-h-[4.25rem] sm:auto-cols-fr sm:grid-flow-col">
+      {moments?.slice(0, 2).map((id, i) => {
+        const m = getMoment(id);
+        return (
+          <Link
+            key={id}
+            href={`/dua?m=${id}`}
+            className={`flex items-center gap-3 rounded-2xl px-4 py-3 transition-colors ${i === 0 ? "bg-white text-[#0f3a2f] hover:bg-[#f7f0df]" : "bg-white/10 text-white hover:bg-white/20"}`}
+          >
+            <NavIcon name="hands" className="h-7 w-7 shrink-0" />
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block text-lg font-extrabold">{m.title}</span>
+              <span className={`block text-sm font-semibold ${i === 0 ? "text-[#0f3a2f]/75" : "text-white/75"}`}>{m.ids.length} duas to say now</span>
+            </span>
+            <NavIcon name="chevron" className="h-6 w-6 shrink-0" />
+          </Link>
+        );
+      })}
+    </div>
   );
 }

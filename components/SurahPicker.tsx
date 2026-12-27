@@ -57,7 +57,7 @@ export default function SurahPicker({ current, onSelect }: { current: number; on
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-lg font-bold text-ink">{s.transliteration}</span>
-                  <span className="text-sm font-semibold text-ink/50">{s.ayahCount} verses</span>
+                  <span className="text-sm font-semibold text-ink/70">{s.ayahCount} verses</span>
                 </span>
                 <span className="ayah text-2xl text-emerald-bright" dir="rtl">
                   {s.nameArabic}
@@ -66,7 +66,7 @@ export default function SurahPicker({ current, onSelect }: { current: number; on
             </li>
           );
         })}
-        {filtered.length === 0 && <li className="p-6 text-center text-base font-semibold text-ink/50">No surah found.</li>}
+        {filtered.length === 0 && <li className="p-6 text-center text-base font-semibold text-ink/70">No surah found.</li>}
       </ul>
     </Sheet>
   );

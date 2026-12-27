@@ -226,7 +226,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
   const nextRate = () => setRate(rates[(rates.indexOf(listen.rate) + 1) % rates.length]);
 
   return (
-    <div className="sticky bottom-[5.6rem] z-30">
+    <div className="sticky bottom-[var(--dock)] z-30">
       <div className="card p-3">
         <div className="flex items-center justify-between gap-2">
           <button
@@ -235,7 +235,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
             aria-label={repeatMode === "verse" ? "Repeating this verse. Tap to repeat the surah" : repeatMode === "surah" ? "Repeating this surah. Tap to stop repeating" : "Repeat this verse"}
             title={repeatMode === "verse" ? "Repeating this verse" : repeatMode === "surah" ? "Repeating this surah" : "Repeat"}
             className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 transition ${
-              repeatMode !== "off" ? "border-gold bg-gold/15 text-gold-soft" : "border-ink/15 text-ink/60 hover:border-ink/30"
+              repeatMode !== "off" ? "border-gold bg-gold/15 text-gold-soft" : "border-ink/15 text-ink/70 hover:border-ink/30"
             }`}
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden>
@@ -286,7 +286,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
             onClick={nextRate}
             aria-label={`Speed ${listen.rate}, tap to change`}
             className={`h-12 w-14 shrink-0 rounded-full border-2 text-sm font-extrabold transition ${
-              listen.rate !== 1 ? "border-gold bg-gold/15 text-gold-soft" : "border-ink/15 text-ink/60 hover:border-ink/30"
+              listen.rate !== 1 ? "border-gold bg-gold/15 text-gold-soft" : "border-ink/15 text-ink/70 hover:border-ink/30"
             }`}
           >
             {listen.rate}×
@@ -369,7 +369,7 @@ function SaveSurah({ surahId, reciterId }: { surahId: number; reciterId: string 
     // One long file gives no honest percentage — only a spinner.
     const pct = progress.total > 1 ? `${Math.round((progress.done / progress.total) * 100)}%` : "";
     return (
-      <div className="mt-2 flex items-center justify-center gap-2 text-sm font-bold text-ink/60">
+      <div className="mt-2 flex items-center justify-center gap-2 text-sm font-bold text-ink/70">
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold border-t-transparent" />
         Saving to this device… {pct}
         <button onClick={() => abort.current?.abort()} className="underline underline-offset-2 hover:text-ink">
@@ -380,7 +380,7 @@ function SaveSurah({ surahId, reciterId }: { surahId: number; reciterId: string 
   }
 
   return (
-    <div className="mt-2 text-center text-sm font-bold text-ink/60">
+    <div className="mt-2 text-center text-sm font-bold text-ink/70">
       {done ? (
         <>
           <span className="text-emerald-bright">✓ Saved on this device</span>{" "}
@@ -418,7 +418,7 @@ function RepeatPassage({ surahId, ayahCount, current }: { surahId: number; ayahC
   if (!open) {
     return (
       <div className="mt-2 text-center">
-        <button onClick={() => setOpen(true)} className="text-sm font-bold text-ink/60 underline underline-offset-2 hover:text-ink">
+        <button onClick={() => setOpen(true)} className="text-sm font-bold text-ink/70 underline underline-offset-2 hover:text-ink">
           Repeat a passage…
         </button>
       </div>
@@ -459,7 +459,7 @@ function RepeatPassage({ surahId, ayahCount, current }: { surahId: number; ayahC
       >
         Play
       </button>
-      <button onClick={() => setOpen(false)} className="px-1 text-ink/50 hover:text-ink">
+      <button onClick={() => setOpen(false)} className="px-1 text-ink/70 hover:text-ink">
         Cancel
       </button>
     </div>

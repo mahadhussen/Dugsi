@@ -688,7 +688,7 @@ export default function Reciter({
 
       {/* Control dock — a small pill above the tab bar, so the page stays free
           while reciting; everything else opens from "more". */}
-      <div className="pointer-events-none sticky bottom-[5.6rem] z-30 flex flex-col items-center gap-2">
+      <div className="pointer-events-none sticky bottom-[var(--dock)] z-30 flex flex-col items-center gap-2">
         {dockOpen && (
           <div className="card animate-in pointer-events-auto w-full max-w-xl p-3">
             {recording && (

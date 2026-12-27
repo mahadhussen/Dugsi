@@ -28,7 +28,7 @@ export default function SurahMasteryList({ bySurah, limit = 8 }: { bySurah: Sura
       {bySurah.length > limit && (
         <button
           onClick={() => setShowAll((v) => !v)}
-          className="mt-3 w-full rounded-lg border border-ink/10 py-1.5 text-xs font-medium text-ink/60 transition hover:bg-ink/5"
+          className="mt-3 w-full rounded-lg border border-ink/10 py-1.5 text-xs font-medium text-ink/70 transition hover:bg-ink/5"
         >
           {showAll ? "Show less" : `Show all ${bySurah.length}`}
         </button>
@@ -51,12 +51,12 @@ function SurahMastery({ stat, open, onToggle }: { stat: SurahStat; open: boolean
             {memorised && <span title="Memorised">✓</span>}
             {name}
             {meta && meta.ayahCount > 10 && stat.memorisedVerses > 0 && (
-              <span className="text-xs text-ink/45">
+              <span className="text-xs text-ink/70">
                 · {stat.memorisedVerses}/{meta.ayahCount} verses mastered
               </span>
             )}
           </span>
-          <span className="flex items-center gap-2 text-xs text-ink/45">
+          <span className="flex items-center gap-2 text-xs text-ink/70">
             {reviewable && (
               <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 font-medium text-amber-600">{stat.mistakes.length} to review</span>
             )}

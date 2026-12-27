@@ -28,7 +28,7 @@ export default function GoalsPanel({ stats, editable = true }: { stats: Stats; e
   const set = (g: Goal, v: number) => updateSettings({ [g.key]: Math.max(g.min, Math.min(g.max, v)) }, user?.id ?? null);
 
   return (
-    <ul className="space-y-3">
+    <ul className={`grid gap-3 ${editable ? "" : "md:grid-cols-2 2xl:grid-cols-4"}`}>
       {goals.map((g) => {
         const target = settings[g.key];
         const pct = Math.min(100, (g.done / target) * 100);
@@ -37,12 +37,12 @@ export default function GoalsPanel({ stats, editable = true }: { stats: Stats; e
           <li key={g.key} className="rounded-xl border border-ink/10 bg-surface-2 p-3">
             <div className="flex items-center justify-between gap-2 text-sm">
               <span className="text-ink/80">
-                {g.label} <span className="text-xs text-ink/45">· {g.period}</span>
+                {g.label} <span className="text-xs text-ink/70">· {g.period}</span>
               </span>
               <span className="flex items-center gap-2">
                 <span className={`font-semibold ${met ? "text-emerald-bright" : "text-ink"}`}>
                   {g.done}
-                  <span className="font-normal text-ink/45"> / {target}{g.unit ? ` ${g.unit}` : ""}</span>
+                  <span className="font-normal text-ink/70"> / {target}{g.unit ? ` ${g.unit}` : ""}</span>
                 </span>
                 {editable && (
                   <span className="flex items-center gap-1">
@@ -53,7 +53,7 @@ export default function GoalsPanel({ stats, editable = true }: { stats: Stats; e
               </span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10">
-              <div className="h-full rounded-full transition-all" style={{ width: `${Math.max(2, pct)}%`, backgroundColor: met ? "var(--good)" : "#cfae5e" }} />
+              <div className="h-full rounded-full transition-all" style={{ width: `${pct > 0 ? Math.max(2, pct) : 0}%`, backgroundColor: met ? "var(--good)" : "#cfae5e" }} />
             </div>
           </li>
         );

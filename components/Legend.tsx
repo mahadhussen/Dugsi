@@ -17,7 +17,7 @@ export default function Legend() {
         <span className="h-5 w-1.5 rounded-full bg-gold" />
         <h3 className="text-sm font-semibold uppercase tracking-wide text-ink/70">Tajweed guide</h3>
       </div>
-      <p className="mb-4 text-sm text-ink/60">A word with several rules shows the colour of one of them.</p>
+      <p className="mb-4 text-sm text-ink/70">A word with several rules shows the colour of one of them.</p>
       {/* columns, not a grid: the groups are of very different lengths */}
       <div className="columns-[17rem] gap-x-8">
         {GROUPS.map((g) => (
@@ -33,7 +33,7 @@ export default function Legend() {
                       <span className="font-semibold" style={{ color: r.swatch }}>
                         {r.label}
                       </span>
-                      <span className="text-ink/60"> — {r.description}</span>
+                      <span className="text-ink/70"> — {r.description}</span>
                     </span>
                   </li>
                 );

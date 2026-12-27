@@ -8,8 +8,16 @@
    opacity. ---- */
 :root {
   --font-ui: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
-  --font-arabic: "Amiri", "Scheherazade New", serif;
+  /* Named apart from the variable next/font sets on <html>: the same name here
+     would hide it, and the phone's own font would draw the Arabic instead. */
+  --font-arabic: var(--font-amiri), "Amiri", "Scheherazade New", serif;
   --font-quran: var(--font-hafs), var(--font-amiri-quran), "Amiri", "Scheherazade New", serif;
+
+  /* The page fills the screen: a narrow margin, never a frame in the middle. */
+  --gutter: clamp(16px, 3vw, 48px);
+  --rail: 6.25rem;
+  /* Where floating controls rest: above the tabs, or near the edge without them. */
+  --dock: 5.6rem;
 
   --c-ink: 46 38 30;
   --c-shell: 245 239 226;
@@ -18,7 +26,7 @@
   --c-paper: 255 253 248;
   --c-paper-deep: 240 232 216;
   --c-paper-ink: 33 27 22;
-  --c-gold-soft: 154 116 38;
+  --c-gold-soft: 128 94 26;
   --c-emerald-bright: 14 106 79;
   --c-shadow: 70 50 20;
 
@@ -99,6 +107,35 @@
   --chart-4: #5ad39f;
 }
 
+@media (min-width: 1024px) {
+  :root {
+    --dock: 1.25rem;
+  }
+}
+
+/* A phone on its side: the header scrolls away and the tabs lie flat, so the
+   text keeps most of the screen. */
+@media (max-height: 480px) and (max-width: 1023px) {
+  :root {
+    --dock: 2.9rem;
+  }
+  .page-header {
+    position: static;
+  }
+  .main-tabs a {
+    flex-direction: row;
+    justify-content: center;
+    padding-block: 0.25rem;
+  }
+  .main-tabs a > span {
+    width: 2.25rem;
+  }
+  .dua-player .card {
+    flex-wrap: nowrap;
+    padding-block: 0.25rem;
+  }
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   color-scheme: light;
@@ -120,6 +157,20 @@ body {
   direction: rtl;
   font-family: var(--font-arabic);
   line-height: 2.2;
+}
+
+.page {
+  padding-inline: var(--gutter);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+:focus-visible {
+  outline: 3px solid rgb(var(--c-emerald-bright));
+  outline-offset: 2px;
 }
 
 /* ---- Big, friendly controls ---- */

@@ -82,7 +82,7 @@ export default function OptionsSheet({
                   </button>
                 )}
               </div>
-              <p className="mt-2 text-sm font-semibold text-ink/50">
+              <p className="mt-2 text-sm font-semibold text-ink/70">
                 Surah {surahId} has {ayahCount} verses. Only the chosen verses are scored.
               </p>
             </Row>
@@ -144,7 +144,7 @@ export default function OptionsSheet({
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-b-2 border-ink/10 pb-1">
-      <h3 className="px-4 pb-1 pt-4 text-xs font-extrabold uppercase tracking-wide text-ink/50">{title}</h3>
+      <h3 className="px-4 pb-1 pt-4 text-xs font-extrabold uppercase tracking-wide text-ink/70">{title}</h3>
       {children}
     </section>
   );
@@ -159,7 +159,7 @@ function Switch({ label, hint, on, disabled, onChange }: { label: string; hint?:
     <label className={`flex items-center justify-between gap-4 px-4 py-3 ${disabled ? "" : "cursor-pointer"}`}>
       <span className="min-w-0">
         <span className={`block text-base font-bold ${disabled ? "text-ink/60" : "text-ink"}`}>{label}</span>
-        {hint && <span className="block text-sm font-semibold text-ink/50">{hint}</span>}
+        {hint && <span className="block text-sm font-semibold text-ink/70">{hint}</span>}
       </span>
       <button
         type="button"

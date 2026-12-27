@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { claimSound } from "@/lib/sound-focus";
 import { ADHANS, DEFAULT_ADHAN_ID, getAdhan } from "@/lib/adhan-audio";
 
 const STORAGE_KEY = "dugsi:adhan";
@@ -27,8 +28,12 @@ export default function AdhanPlayer() {
   // One audio element, wired once.
   useEffect(() => {
     const a = new Audio();
+    const stop = () => a.pause();
     a.preload = "none";
-    a.onplay = () => setPlaying(true);
+    a.onplay = () => {
+      claimSound(stop);
+      setPlaying(true);
+    };
     a.onpause = () => setPlaying(false);
     a.onended = () => setPlaying(false);
     a.onplaying = () => setStatus("idle");
@@ -76,20 +81,20 @@ export default function AdhanPlayer() {
   const current = getAdhan(id);
 
   return (
-    <div className="rounded-2xl border border-ink/10 bg-surface p-5 shadow-soft">
+    <section aria-label="Adhan" className="card p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-wide text-ink/45">Call to prayer · adhan</p>
-          <p className="truncate text-base font-semibold text-ink">
+          <h2 className="text-lg font-extrabold text-ink">Adhan, the call to prayer</h2>
+          <p className="truncate text-base font-semibold text-ink/75">
             {current.name}
-            {status === "error" && <span className="text-sm text-red-500"> · could not play</span>}
+            {status === "error" && <span className="text-sm text-red-500">, could not play</span>}
           </p>
-          {current.note && <p className="truncate text-xs text-ink/50">{current.note}</p>}
+          {current.note && <p className="truncate text-sm text-ink/70">{current.note}</p>}
         </div>
         <button
           onClick={toggle}
           aria-label={playing ? "Stop adhan" : "Play adhan"}
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-to-b from-emerald to-emerald-deep text-white shadow-soft transition hover:brightness-105 active:scale-95"
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-emerald text-white shadow-soft transition hover:brightness-105 active:scale-95"
         >
           {status === "loading" && playing ? (
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -110,7 +115,7 @@ export default function AdhanPlayer() {
           <button
             key={a.id}
             onClick={() => select(a.id)}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium ring-1 transition ${
+            className={`min-h-11 rounded-full px-4 text-[0.95rem] font-bold ring-2 ring-inset transition-colors ${
               a.id === id
                 ? "bg-emerald text-white ring-emerald"
                 : "bg-surface-2 text-ink/70 ring-ink/15 hover:ring-emerald/40"
@@ -121,10 +126,10 @@ export default function AdhanPlayer() {
         ))}
       </div>
 
-      <p className="mt-4 text-[11px] text-ink/40">
+      <p className="mt-4 text-sm font-semibold text-ink/70">
         A web app cannot sound the adhan by itself while it is closed. Play it here whenever you
         like; the countdown above shows when the next prayer comes in.
       </p>
-    </div>
+    </section>
   );
 }

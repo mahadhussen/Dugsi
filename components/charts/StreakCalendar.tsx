@@ -74,7 +74,7 @@ export default function StreakCalendar({ days, now = new Date() }: { days: Recor
           );
         })}
       </svg>
-      <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-ink/45">
+      <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-ink/70">
         less
         {STEPS.map((c) => (
           <span key={c} className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: c }} />

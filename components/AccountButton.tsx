@@ -14,7 +14,7 @@ export default function AccountButton({ inline = false }: { inline?: boolean }) 
       <div className={inline ? "flex justify-center" : "z-20 ml-auto"}>
         {loading ? null : user ? (
           <div className="flex items-center gap-2">
-            <span className="max-w-[10rem] truncate text-xs text-ink/60">{user.email}</span>
+            <span className="max-w-[10rem] truncate text-xs text-ink/70">{user.email}</span>
             <button
               onClick={() => void signOut()}
               className="rounded-full px-3 py-1.5 text-xs font-medium text-ink/80 ring-1 ring-ink/15 transition hover:bg-ink/5"
@@ -75,11 +75,11 @@ function AuthModal({ onClose }: { onClose: () => void }) {
       >
         <div className="mb-1 flex items-center justify-between">
           <h2 className="text-lg font-bold text-ink">{mode === "in" ? "Welcome back" : "Create your account"}</h2>
-          <button onClick={onClose} className="text-ink/40 transition hover:text-ink" aria-label="Close">
+          <button onClick={onClose} className="text-ink/70 transition hover:text-ink" aria-label="Close">
             ✕
           </button>
         </div>
-        <p className="mb-4 text-sm text-ink/60">
+        <p className="mb-4 text-sm text-ink/70">
           {mode === "in"
             ? "Sign in to keep your progress and streak across devices."
             : "Your reading progress, streak and history follow you to any device."}
@@ -117,7 +117,7 @@ function AuthModal({ onClose }: { onClose: () => void }) {
           </button>
         </form>
 
-        <p className="mt-4 text-center text-sm text-ink/60">
+        <p className="mt-4 text-center text-sm text-ink/70">
           {mode === "in" ? "New to Dugsi?" : "Already have an account?"}{" "}
           <button
             onClick={() => {

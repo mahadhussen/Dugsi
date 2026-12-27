@@ -70,7 +70,7 @@
    och inne i ord 22 av 27 av vokaldomaren för sig, utan falsklarm hos 14
    mästare (alla röster modellen är tränad på, se runda 7). Frågan gäller nu
    främst telefonen (NEEDS-DECISION 8).
-13. **Ska vokaldomarens gräns höjas från 5 till 8?** (11 och 12 står i PR 12.)
+13. **Ska vokaldomarens gräns höjas från 5 till 8?**
    Hos vanliga läsare gav den 11 larm på 2 430 ord. Med gräns 8 hade det blivit
    2, och 37 av 56 avsiktliga fel fångats i stället för 41. Alternativ: (a) som
    nu, (b) gräns 8 efter ny mätning på annat ljud. Rekommendation: (b), eftersom
@@ -92,6 +92,33 @@
 12. **Tajweedörat på telefon.** 26 MB och en tredje modell i minnet. Av tills
    Mahad provat med `?tajweed=on` på sin telefon; laddas sidan om medan den kör
    stängs den av av sig själv. Mahads beslut efter provet.
+14. **Får duatexten från hisnmuslim.com ligga i appen?** Sajten anger ingen
+   licens. Boken sprids fritt och sajten har ett öppet API, men skriftliga
+   villkor finns inte. Alternativ: (a) som nu, med källan namngiven och ljudet
+   strömmat därifrån, (b) skriva till sajten och fråga, (c) byta till en källa
+   med MIT-licens, som har färre duor och inget ljud. Mahads beslut.
+15. **Vem bekräftar arabiskan i duorna?** 87 vokalrättningar är belagda mot
+   hadithsamlingar och Koranen, men ingen kunnig människa har läst dem. Listan
+   ligger i `docs/dua-corrections.md`. Två läsningar är val mellan kända
+   varianter: 85 (`وَشِرْكِهِ` eller `وَشَرَكِهِ`) och 144 (`قَدَرُ اللَّهِ` eller
+   `قَدَّرَ اللَّهُ`). I 171 har källan `وَأَحْيِي`, Abu Dawud 1176 och Malik 450
+   `وَأَحْيِ`; en bokstav ändras inte utan en människa. Två granskningar har
+   hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
+   sprids brett. Mahads beslut.
+
+## 2026-12-27 De fyra delarna slås ihop
+
+Mahad sa ja till att publicera PR 10, 11, 12 och 13. De slås ihop på
+`release/duor-och-tarteel`, så att sidan uppdateras en gång och domen gäller
+det som går ut.
+
+- Krockar i fyra filer. Duornas två beslut heter nu NEEDS-DECISION 14 och 15,
+  eftersom 8 och 9 var tagna av vokalmodellen. Raden på /about om att madd
+  gissas ur ordtider är borta, för den klockan finns inte längre.
+- **Sökningen:** "difficult" ströks när något annat ord var ett sökord, och då
+  gav "difficult to focus in prayer" inget svar. Nu kommer ämnet först och
+  duan för det svåra efter. `bossen` och "går fel" hittar också rätt.
+- Kommentaren om vem som läser i de öppna klippen säger bara det källan säger.
 
 ## 2026-12-27 Tajweedörat
 
@@ -299,6 +326,132 @@ innan det rättades.
   vokaler) sägs på skärmen. Tanzils notis följer med texten
   (`lib/quran/ctc/NOTICE.txt`) och /about.
 - **Licensen ändrades** av modellens upphovsman den 10 december: NEEDS-DECISION 9.
+
+## 2026-12-27 Dua: tre ord som såg lika ut utan prickar (efter CLEAN på 66e10e7)
+
+Naadirs femte runda dömde `66e10e7` CLEAN med tre sökfel kvar. De rättas här, på
+en egen gren, så att den granskade commiten står kvar orörd.
+
+- `klär` blev samma ord som `klar`, och `dör` samma som `dörr` och `door`, när
+  prickar och dubbla bokstäver tas bort. Båda skrivs nu om innan ordet viks
+  ihop (som `ånger` förut), och `klar` betyder "efter".
+- `bil` är tillbaka på resan, `raining` på regnet, `get up` är att vakna,
+  `ملابس` också nya kläder, `الدخلة` bröllopsnatten.
+- Nytt test: ett sökord som viks ihop till ett ord i ett annat kapitel fäller
+  testet tills någon har tittat på det. 672 av granskarnas frågor är låsta
+  (förut 438). På hans 894 frågor (gamla, nya och 380 han inte ställt förut)
+  svarar ingen sämre än på 29aefe7. På de 380 helt nya kommer rätt dua först i
+  234, alltså ungefär sex av tio: det är det ärliga måttet på nya frågor.
+
+## 2026-12-27 Dua: Naadirs tre sista sökfel (efter CLEAN)
+
+Runda 3 gav CLEAN på 29aefe7 med tre fel kvar, alla i sökningens ordning.
+- **"Komma hem"** gav resduan först. "Hem" är nu både en plats och en riktning,
+  så "komma hem" ger duan när man går in hemma och "resa hem" resduan.
+- **"Going" och "someone"** räknades som sakord. "Going to sleep" gav duan när
+  man går hemifrån.
+- **Riktningar som saknades:** efter toaletten, efter ruku, ta av kläder.
+  Ett kapitel kan nu ha en andra riktning, som väger mindre än den första.
+- Arabiska sökningar fylls på medan sista ordet skrivs. Nya sökord: rädd på
+  engelska, begrava, bröllopsnatten, ramadan, nikah, mardröm på arabiska.
+  Borttagna: gravid (duan gäller ett fött barn), kyrkogård på begravningsbönen.
+- **Första försöket (901b9ba) dömdes NOT CLEAN:** nya sökord slog ut frågor som
+  fungerade. "Travel" gav hemresan, `ليلة القدر` bröllopsnatten, "get in the car"
+  att komma till en stad, "start eating" bönens inledning, `خلع الملابس` inget.
+- En riktning räknas nu bara när kapitlet självt är nämnt, inte när ordet bara
+  står i duans text. "Start" och "börja" är riktningen före, inte sökord.
+- **Lärdom:** ett nytt sökord kan slå ut en gammal fråga utan att ett test märker
+  det. Naadirs frågor som svarar rätt är nu ett test (`dua-questions.json`).
+- Hans 514 frågor: rätt dua först i 438, mot 336 i 29aefe7 och 423 i 901b9ba.
+
+## 2026-12-27 Dua: Naadirs villkor (runda 3)
+
+Runda 2 gav NOT CLEAN, fem fel: fyra i sökningen, ett i spelaren. Texten höll.
+- **Sökningen omskriven.** Arabiska rangordnas nu som latinska bokstäver, med
+  samma lösare sökning på hela meningar. Riktningen styr ordningen: efter eller
+  före, in eller ut, mellan. Förut var de fyllnadsord, så "efter bönen" gav duan
+  som inleder bönen.
+- **Koranens stavning:** ord jämförs utan alif, hamza och dubbla bokstäver, så
+  `السماوات` hittar `ٱلسَّمَٰوَٰتِ` och `ربنا آتنا` hittar `رَبَّنَآ ءَاتِنَا`.
+- **Bokens 132 arabiska rubriker** ligger i `scripts/dua/titles-ar.mjs` och är
+  sökord. 130 ger sitt eget kapitel först (38 förut). De två andra, 4 och 101,
+  har samma ord som 3 och 100.
+- **Testerna kräver rätt dua först**, inte bara en träff: 112 frågor på tre
+  språk, alla rubriker, och skräpord som ska ge noll.
+- **Spelaren:** stängkrysset står bredvid namnet och knapparna har en egen rad.
+  Två rader på 320 till 414 px, en rad från 640.
+- Ord boken saknar ger noll med flit: tålamod, skilsmässa, laylatul qadr, spegel.
+
+## 2026-12-27 Dua: Naadirs villkor (runda 2)
+
+Domen var NOT CLEAN, sju fel. Mitt påstående i runda 1 att varje vokal var
+prövad stämde inte: jämförelsen hoppade över de 38 vägledningarna och bortsåg
+från sukun.
+- **Kontrollerna lagade före texten.** `check-vowels.mjs` tar med vägledningar
+  och sukun (4 011 av 4 474 ord återfinns). Nya tester: lösa tecken även i poster
+  som pekar på koranen, sukun före artikeln, `للَّهِ` utan i, öppna ay och aw,
+  ord helt utan vokaler, och bokstäver i translitterationen som arabiskan saknar
+  (även l, n, h, t, som det gamla testet lät passera).
+- **Texten:** 130, 214, 238, 208, 110, 1, 2, 162, 206, 63, 133, 115, 239 och
+  tolv öppna ay/aw. Nu 87 vokalrättningar och 13 i translitterationen.
+- **Himlen:** solen och månen har ett eget fält, under texten på telefon och
+  bredvid på bred skärm, med landet framför. Mätt varje halvtimme tre dagar om
+  året, 320 till 2560 px, på start och bön: 1 152 lägen, noll träffar på text.
+- **Sökningen:** fyllnadsord räknas bort även på arabiska, sammansättningar
+  ("morgonadhkar"), böjningar ("nyser") och hela meningar ("kan inte sova") går,
+  och kapitlen har arabiska sökord. Test med drygt hundra vardagsfrågor på tre
+  språk.
+- **Kvar, äldre än denna gren:** svag kontrast i diagrammen på /progress, och
+  React-fel 418/423 vid omladdning av startsidan (finns i dagens produktion).
+
+## 2026-12-27 Dua: Heisenbergs villkor (runda 1)
+
+Domen var NOT CLEAN: källan (hisnmuslim.com) har vokalfel som jag inte sett.
+- **Vokalerna prövade på tre sätt** (inte alla, se runda 2): mot källans egen translitteration, mot
+  samma ord i Koranen, och mot samma ord mellan samma grannord i sju
+  hadithsamlingar (3 584 av 3 960 ord återfanns). 79 vokalrättningar och 12 i
+  translitterationen ligger i `scripts/dua/corrections.mjs`, var och en med
+  källa. Listan för en kunnig person: `docs/dua-corrections.md`. Kvar i
+  jämförelsen är bara andra pronomen i andra återberättelser.
+- **Val:** 85 läses `وَشِرْكِهِ` (Abu Dawud 5067, källans egen latin och
+  engelska, samma som 109; Tirmidhi 3529 har `وَشَرَكِهِ`). 144 läses
+  `قَدَرُ اللَّهِ` (Muslim 6774; en annan känd läsning är `قَدَّرَ اللَّهُ`).
+- **Nytt test** fångar dubbla vokaler, tecken på fel bokstav och ord utan
+  vokaler. Det hittade direkt ett fel till (`لي` i 3).
+- Spelaren släpper hörlursknapparna när den stängs, säger när ljudet laddas och
+  ger upp efter 20 s. Sökningen förstår tiderna ("dua efter duhur",
+  "أذكار الصباح") och fler stavningar. Nätter då klockan ställs om tappar ingen
+  dag. "The time has changed" visas även från startsidans länk. Koranverser har
+  en rad per vers i översättningen. Kontrast, tryckytor, 320 px och liggande
+  telefon rättade.
+- **Inte prövat:** riktig iPhone. Ingen människa har bekräftat arabiskan.
+
+## 2026-12-27 — Alla duor, och hela appens form
+
+**Byggt.** Sidan Dua med alla 267 ur Hisn al-Muslim, tidsstyrning ur
+bönetiderna, filter, sökning, spelare, räknare och sparade. Ny startsida,
+bönesida och navigering; sidorna fyller skärmen.
+
+**Beslut.**
+- Källan har fel. Över 30 är rättade för hand, var och en motiverad: ord som
+  saknades i translitterationen (32, 107, 112, 152, 175), trasiga vokaltecken
+  (19, 165, 263), fel ord på engelska (86). Ett test jämför konsonanterna i
+  varje translitteration med arabiskan.
+- Efter Isha kommer bönens duor först i 1,5 timme, sedan sömnens. En timme före
+  Fajr visas vakna-duorna. Gränserna är mina, konstanter i `now.ts`.
+- Sex duor har egna kvällsord. Bara 77 och 78 finns inspelade med dem; för
+  80, 81, 89 och 90 läser inspelningen morgonens ord, och det står på kortet.
+- Inspelningarna är kontrollerade mot texten genom taligenkänning, alla 267.
+
+**Hittat, inte rört.** Appens egen translitteration av 114:6 har "wa alnnasm"
+i stället för "wa alnnas". Texten är låst med hash; duan visar rätt.
+
+**Äldre fel, rättat.** Amiri laddades aldrig: `globals.css` satte samma
+variabelnamn som next/font och skrev över det, så telefonens eget typsnitt
+ritade arabiskan (och satte fel tecken på "Allah"). Variabeln heter nu
+`--font-amiri`.
+
+**Känt.** Repot saknar lintkonfiguration, `npm run lint` frågar efter en.
 
 ## 2026-10-27 — Runda 6: en andra modell dömer vokalerna efter ljudet (dator)
 
