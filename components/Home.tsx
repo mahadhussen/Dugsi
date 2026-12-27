@@ -106,7 +106,7 @@ export default function Home() {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 font-semibold text-ink/70">
-          <p>Read aloud and each word turns green, yellow or red.</p>
+          <p>Read aloud and each word turns green, gold or grey.</p>
           <Link href="/progress" className="font-bold text-emerald-bright underline underline-offset-4">
             {stats && stats.totalSessions > 0
               ? `${Math.round(stats.todaySeconds / 60)} min recited today, ${stats.streak} day streak`

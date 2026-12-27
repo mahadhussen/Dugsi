@@ -69,6 +69,22 @@ test("the colours of text can be read on every background, light and dark", () =
     }
 });
 
+test("wrong, skipped and unheard words can be read, and a line tells grey from green", () => {
+  for (const name of ["wrong", "muted"])
+    for (const dark of [false, true])
+      for (const back of ["paper", "surface"]) {
+        const got = contrast(hex(name, dark), token(back, dark));
+        assert.ok(got >= 4.5, `${name} on ${back}${dark ? " (dark)" : ""} is ${got.toFixed(2)}`);
+      }
+  const rule = (name: string) => new RegExp(`\\.word-${name} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+  assert.match(rule("wrong"), /[^-]color: var\(--wrong\)/);
+  for (const [name, line] of [["missing", "dotted"], ["unclear", "dashed"]]) {
+    assert.match(rule(name), /[^-]color: var\(--muted\)/);
+    assert.match(rule(name), new RegExp(`underline ${line}`));
+  }
+  for (const name of ["wrong", "missing", "unclear"]) assert.doesNotMatch(rule(name), /opacity/);
+});
+
 test("a nearly right word can be read on the page", () => {
   for (const dark of [false, true]) {
     const close = over(hex("good", dark), hex("warn", dark), 0.7);
@@ -97,7 +113,7 @@ test("text uses the app's own colours, which follow light and dark", () => {
     const text = readFileSync(file, "utf8");
     assert.doesNotMatch(text, /(?<![\w-])text-(amber|red|yellow|orange|green)-\d/, file);
     assert.doesNotMatch(text, /(?<![\w-])text-emerald(?!-bright)/, file);
-    assert.doesNotMatch(text, /tone="(var\(--(warn|muted)\)|#)/, file);
+    assert.doesNotMatch(text, /tone="(var\(--(warn|muted|wrong)\)|#)/, file);
   }
 });
 

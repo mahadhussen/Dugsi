@@ -106,7 +106,7 @@ export function describe(s: WeakSpot): string {
   if (s.skipped) parts.push(`skipped ${s.skipped}×`);
   if (s.wrong) {
     const top = s.heard[0];
-    parts.push(top ? `said “${top.text}”${top.n > 1 ? ` ${top.n}×` : ""}${s.wrong > top.n ? ` (${s.wrong}× in all)` : ""}` : `said wrong ${s.wrong}×`);
+    parts.push(top ? `said “\u2068${top.text}\u2069”${top.n > 1 ? ` ${top.n}×` : ""}${s.wrong > top.n ? ` (${s.wrong}× in all)` : ""}` : `said wrong ${s.wrong}×`);
   }
   return parts.join(" · ");
 }

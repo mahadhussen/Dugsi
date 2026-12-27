@@ -1042,7 +1042,7 @@ function ResultsPanel({
 
       {feedback.unclear > 0 && (
         <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-ink/70">
-          The faded words on the page are ones we could not hear clearly — noise, a quiet stretch, or the model missing
+          The grey words with a dashed line are ones we could not hear clearly — noise, a quiet stretch, or the model missing
           them. They are not counted against you. Recite them again if you like.
         </p>
       )}

@@ -26,7 +26,8 @@ test("a word skipped twice and said wrong once is understood as both", () => {
   assert.equal(s.pattern, "both");
   assert.equal(s.verse, 2);
   assert.match(describe(s), /skipped 2×/);
-  assert.match(describe(s), /صمد/);
+  // the word is isolated, or the count after it lands inside the quotation
+  assert.match(describe(s), /“\u2068صمد\u2069”/);
 });
 
 test("clean recitations of the verse afterwards put the word right", () => {
