@@ -226,7 +226,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
   const nextRate = () => setRate(rates[(rates.indexOf(listen.rate) + 1) % rates.length]);
 
   return (
-    <div className="sticky bottom-[5.6rem] z-30">
+    <div className="sticky bottom-[var(--dock)] z-30">
       <div className="card p-3">
         <div className="flex items-center justify-between gap-2">
           <button

@@ -44,6 +44,33 @@
    (a) som nu, ordslut döms (utom före en paus), (b) bara vokaler inne i ord
    (fångar 44 %, nästan inga falska), (c) ordslut visas som "kolla slutet"
    utan att räknas som fel. Mahads beslut.
+8. **Får duatexten från hisnmuslim.com ligga i appen?** Sajten anger ingen
+   licens. Boken sprids fritt och sajten har ett öppet API, men skriftliga
+   villkor finns inte. Alternativ: (a) som nu, med källan namngiven och ljudet
+   strömmat därifrån, (b) skriva till sajten och fråga, (c) byta till en källa
+   med MIT-licens, som har färre duor och inget ljud. Mahads beslut.
+
+## 2026-12-27 — Alla duor, och hela appens form
+
+**Byggt.** Sidan Dua med alla 267 ur Hisn al-Muslim, tidsstyrning ur
+bönetiderna, filter, sökning, spelare, räknare och sparade. Ny startsida,
+bönesida och navigering; sidorna fyller skärmen.
+
+**Beslut.**
+- Källan har fel. Över 30 är rättade för hand, var och en motiverad: ord som
+  saknades i translitterationen (32, 107, 112, 152, 175), trasiga vokaltecken
+  (19, 165, 263), fel ord på engelska (86). Ett test jämför konsonanterna i
+  varje translitteration med arabiskan.
+- Efter Isha kommer bönens duor först i 1,5 timme, sedan sömnens. En timme före
+  Fajr visas vakna-duorna. Gränserna är mina, konstanter i `now.ts`.
+- Sex duor har egna kvällsord. Bara 77 och 78 finns inspelade med dem; för
+  80, 81, 89 och 90 läser inspelningen morgonens ord, och det står på kortet.
+- Inspelningarna är kontrollerade mot texten genom taligenkänning, alla 267.
+
+**Hittat, inte rört.** Appens egen translitteration av 114:6 har "wa alnnasm"
+i stället för "wa alnnas". Texten är låst med hash; duan visar rätt.
+
+**Känt.** Repot saknar lintkonfiguration, `npm run lint` frågar efter en.
 
 ## 2026-10-26 — Mahads test 3: vokalfel och mikrofonpanelen
 

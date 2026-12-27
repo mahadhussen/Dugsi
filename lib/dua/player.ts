@@ -102,7 +102,8 @@ function play(a: HTMLAudioElement): void {
   void a.play().catch((e: unknown) => {
     // Interrupted by the next track: not an error, and not ours to report.
     if ((e as Error)?.name === "AbortError" || !sameTrack(state.track, track)) return;
-    set({ playing: false, status: "error" });
+    // Not allowed to start by itself (iOS): it waits for a press, nothing is wrong.
+    set({ playing: false, status: (e as Error)?.name === "NotAllowedError" ? "idle" : "error" });
   });
 }
 
@@ -174,4 +175,13 @@ const subscribe = (cb: () => void) => {
 export const getDuaPlayer = (): DuaPlayerState => state;
 export function useDuaPlayer(): DuaPlayerState {
   return useSyncExternalStore(subscribe, getDuaPlayer, () => IDLE);
+}
+
+/** For one dua's own card: changes only when that dua is the one sounding. */
+export function useDuaTrack(track: DuaTrack): DuaPlayerState {
+  return useSyncExternalStore(
+    subscribe,
+    () => (sameTrack(state.track, track) ? state : IDLE),
+    () => IDLE,
+  );
 }

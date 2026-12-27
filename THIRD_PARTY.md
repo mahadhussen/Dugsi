@@ -28,6 +28,13 @@ deliberately *not* added.
 | [King Fahd Glorious Qur'an Printing Complex](https://fonts.qurancomplex.gov.sa/) — *KFGQPC HAFS Uthmanic Script* v0.13 (`app/fonts/UthmanicHafs1Ver13.ttf`, SHA-256 `5e3147…81e84`, copied byte for byte from [mustafa0x/qpc-fonts](https://github.com/mustafa0x/qpc-fonts) @ `8a4f39d`) | The Quran text typeface, so every letter and mark reads as in the printed Madinah mushaf | Embedded EULA: "Permission is hereby granted, Free of Cost, to any person obtaining a copy of this Font … the rights to Use, Copy, Distribute", provided the font is not sold, modified, altered, translated, reverse engineered, decompiled or disassembled | Shipped unmodified (Next.js only copies the file under a hashed name); never sold; credited on `/about` |
 | King Fahd Complex — Word document of the Hafs mushaf (`UthmanicHafs v22.docx`, same repository) | The 604-page, 15-line page layout in `lib/quran/layout/` (which word sits on which line), rebuilt with `scripts/build-mushaf-layout.py` | The Complex distributes its mushaf text files for free use; only the line and page positions are derived, the words shown are Dugsi's own corpus | Credited on `/about`; the document itself is not redistributed |
 
+## Dua and adhkar
+
+| Source | Used for | Licence | Obligations |
+|---|---|---|---|
+| [hisnmuslim.com](https://www.hisnmuslim.com) — *Hisn al-Muslim* (Fortress of the Muslim) by Saʿid ibn ʿAli ibn Wahf al-Qahtani | All 267 items in 132 chapters: Arabic, transliteration and English (shipped, with corrections listed in `scripts/dua/overrides.mjs`), and the recordings (streamed at play time, never copied or re-hosted) | **No licence is stated on the site.** This is the one source here without written terms; see NEEDS-DECISION in `WORKLOG.md` | Attribution on `/about` and on the page |
+| [fitrahive/dua-dhikr](https://github.com/fitrahive/dua-dhikr) @ `326251f` | Cross-checking only; nothing is shipped from it | MIT | None |
+
 ## Audio and timing data
 
 | Source | Used for | Licence | Obligations |

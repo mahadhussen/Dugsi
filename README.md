@@ -25,6 +25,11 @@ app says so on screen.
    word is laid against the verified Uthmani text by a deterministic follower.
    Every word is marked **correct / nearly / wrong / skipped**, or faded
    **not heard** when there was voice the model could not make out.
+1b. **Every dua in Hisn al-Muslim, with sound.** 267 items in Arabic with
+   transliteration, English and a recording. The app works out from the prayer
+   times which ones belong to this moment (morning adhkar, after Dhuhr, before
+   sleep), and you can filter by time, topic, length or Quran, search in English,
+   Swedish, Arabic or transliteration, play one or the whole list, count and save.
 2. **One engine, chosen for you.** The Quran model when it can run here;
    otherwise the browser's speech service, said plainly on screen.
 3. **Acoustic madd-timing.** From the model's word timestamps Dugsi flags a

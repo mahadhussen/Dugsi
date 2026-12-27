@@ -106,6 +106,33 @@ för aya från everyayah i stället.
   de ayat som markeringen täcker.
 - Varje fel i historiken har Lyssna och Öva, som öppnar just det stället.
 
+## Dua
+
+Alla 267 duor ur Hisn al-Muslim, med rätt duor för stunden först.
+
+- **Data.** `scripts/dua/hisn-raw.json` är källans text orörd. `clean.mjs`
+  städar med regler, `overrides.mjs` rättar för hand (varje rättning säger
+  varför och stoppar bygget om den inte längre träffar), `build.mjs` skriver
+  `lib/dua/data.json`. Ändra aldrig data.json för hand. Koranverser hämtas ur
+  appens egen låsta text, aldrig ur duakällan.
+- **Tiden.** `lib/dua/now.ts` är en ren funktion av klockan och bönetiderna.
+  `moments.ts` säger vilka duor som hör till vilken stund, efter bokens egna
+  ord. Den som läser får aldrig texten utbytt mitt i: sidan erbjuder den nya
+  stunden i stället.
+- **Filtret** (`filter.ts`) bor i adressen, så en vy kan delas och backas.
+  Sökningen (`search.ts`) går alltid genom alla duor.
+- **Ljudet.** `player.ts` har ett enda ljudelement (en telefon låter bara det
+  element man tryckt på spela vidare själv). `lib/sound-focus.ts` ser till att
+  bara en röst hörs i hela appen. Inspelningarna strömmas från hisnmuslim.com.
+  Läser en inspelning morgonens ord där kvällens står på skärmen sägs det.
+- **Räknaren** (`counts.ts`) bor bara på enheten och börjar om 03.00.
+
+## Form
+
+- Sidorna fyller skärmen (`.page`, `--gutter`). Undantag: mushafsidan är papper.
+- Navigeringen är flikar längst ned på telefon och en list till vänster från 1024 px.
+- `lib/sky.ts` räknar himlen på startsidan ur dagens bönetider.
+
 ## Sparande
 
 - Varje tillförlitligt försök sparas lokalt för alla, inte bara inloggade

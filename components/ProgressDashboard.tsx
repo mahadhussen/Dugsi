@@ -61,8 +61,8 @@ export default function ProgressDashboard() {
 
   return (
     <div className="space-y-5">
-      <header className="text-center">
-        <p className="mx-auto max-w-md text-sm font-semibold text-ink/60">
+      <header>
+        <p className="text-base font-semibold text-ink/65">
           {user
             ? "Synced with your account across devices."
             : configured
@@ -100,7 +100,7 @@ export default function ProgressDashboard() {
           <RecordingsPanel />
         </Card>
       ) : (
-        <div className="space-y-5">
+        <div className="grid items-start gap-5 lg:grid-cols-2">
           <Card title="Goals" sub="Set a pace you can keep every day. Goals sync with your account.">
             <GoalsPanel stats={stats} />
           </Card>

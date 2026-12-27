@@ -73,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <AuthProvider>
-          <div className="pb-24">{children}</div>
+          <div className="pb-24 lg:pb-8 lg:pl-[var(--rail)]">{children}</div>
           <BottomNav />
           <UpdateChecker />
           <AppServices />

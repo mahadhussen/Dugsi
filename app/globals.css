@@ -11,6 +11,12 @@
   --font-arabic: "Amiri", "Scheherazade New", serif;
   --font-quran: var(--font-hafs), var(--font-amiri-quran), "Amiri", "Scheherazade New", serif;
 
+  /* The page fills the screen: a narrow margin, never a frame in the middle. */
+  --gutter: clamp(16px, 3vw, 48px);
+  --rail: 6.25rem;
+  /* Where floating controls rest: above the tabs, or near the edge without them. */
+  --dock: 5.6rem;
+
   --c-ink: 46 38 30;
   --c-shell: 245 239 226;
   --c-surface: 255 252 246;
@@ -59,6 +65,12 @@
   --chart-4: #5ad39f;
 }
 
+@media (min-width: 1024px) {
+  :root {
+    --dock: 1.25rem;
+  }
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   color-scheme: light;
@@ -80,6 +92,20 @@ body {
   direction: rtl;
   font-family: var(--font-arabic);
   line-height: 2.2;
+}
+
+.page {
+  padding-inline: var(--gutter);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+:focus-visible {
+  outline: 3px solid rgb(var(--c-emerald-bright));
+  outline-offset: 2px;
 }
 
 /* ---- Big, friendly controls ---- */

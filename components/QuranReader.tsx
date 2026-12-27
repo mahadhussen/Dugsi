@@ -11,7 +11,7 @@ import SelectionPlay from "./SelectionPlay";
 import PageHeader from "./PageHeader";
 import OptionsSheet from "./OptionsSheet";
 import Legend from "./Legend";
-import { NavIcon } from "./BottomNav";
+import { NavIcon, type IconName } from "./BottomNav";
 import { surahMeta, loadSurah, type Surah } from "@/lib/quran";
 import { useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
 import { useReciter } from "@/lib/reciter-store";
@@ -247,7 +247,7 @@ export default function QuranReader() {
   );
 }
 
-function ModeButton({ on, icon, label, onClick }: { on: boolean; icon: string; label: string; onClick: () => void }) {
+function ModeButton({ on, icon, label, onClick }: { on: boolean; icon: IconName; label: string; onClick: () => void }) {
   return (
     <button
       onClick={onClick}

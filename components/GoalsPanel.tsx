@@ -28,7 +28,7 @@ export default function GoalsPanel({ stats, editable = true }: { stats: Stats; e
   const set = (g: Goal, v: number) => updateSettings({ [g.key]: Math.max(g.min, Math.min(g.max, v)) }, user?.id ?? null);
 
   return (
-    <ul className="space-y-3">
+    <ul className={`grid gap-3 ${editable ? "" : "md:grid-cols-2 2xl:grid-cols-4"}`}>
       {goals.map((g) => {
         const target = settings[g.key];
         const pct = Math.min(100, (g.done / target) * 100);
@@ -53,7 +53,7 @@ export default function GoalsPanel({ stats, editable = true }: { stats: Stats; e
               </span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10">
-              <div className="h-full rounded-full transition-all" style={{ width: `${Math.max(2, pct)}%`, backgroundColor: met ? "var(--good)" : "#cfae5e" }} />
+              <div className="h-full rounded-full transition-all" style={{ width: `${pct > 0 ? Math.max(2, pct) : 0}%`, backgroundColor: met ? "var(--good)" : "#cfae5e" }} />
             </div>
           </li>
         );

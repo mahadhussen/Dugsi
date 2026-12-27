@@ -46,7 +46,7 @@ export interface DuaChapter {
 }
 
 export const DUAS = data as unknown as Dua[];
-export const TOPICS: { id: string; title: string }[] = meta.topics;
+export { TOPICS } from "./topics";
 export const CHAPTERS: DuaChapter[] = meta.chapters;
 
 const byId = new Map(DUAS.map((d) => [d.id, d]));

@@ -80,6 +80,16 @@ const DATA: Source[] = [
   },
 ];
 
+const DUA: Source[] = [
+  {
+    name: "Hisn al-Muslim, Fortress of the Muslim (Saʿid ibn ʿAli ibn Wahf al-Qahtani)",
+    what: "All 267 duas in 132 chapters: Arabic, transliteration, English and the recordings, from hisnmuslim.com.",
+    licence: "No licence is stated on the site. Shared there for every Muslim to use; Dugsi names the source and streams the recordings from it.",
+    url: "https://www.hisnmuslim.com",
+    note: "Dugsi corrected slips in the source text: missing words in the transliteration, wrong vowel signs, wrong words in the English. Every correction is listed in the code. Verses of the Quran come from the same text as the mushaf.",
+  },
+];
+
 const MODELS: Source[] = [
   {
     name: "Whisper (OpenAI)",
@@ -105,15 +115,15 @@ const LIBS: Source[] = [
 
 function List({ items }: { items: Source[] }) {
   return (
-    <ul className="space-y-2">
+    <ul className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
       {items.map((s) => (
-        <li key={s.name} className="rounded-xl border border-ink/10 bg-surface-2 px-3 py-2 text-sm">
+        <li key={s.name} className="rounded-xl border border-ink/10 bg-surface-2 px-3 py-2 text-base">
           <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-bright underline underline-offset-2">
             {s.name}
           </a>
           <p className="text-ink/75">{s.what}</p>
-          <p className="text-xs text-ink/50">Licence: {s.licence}</p>
-          {s.note && <p className="text-xs text-ink/50">{s.note}</p>}
+          <p className="text-sm text-ink/65">Licence: {s.licence}</p>
+          {s.note && <p className="text-sm text-ink/65">{s.note}</p>}
         </li>
       ))}
     </ul>
@@ -124,17 +134,18 @@ export default function AboutPage() {
   return (
     <>
     <PageHeader title="About Dugsi" back={{ href: "/", label: "Home" }} />
-    <main className="mx-auto max-w-3xl space-y-6 px-4 pb-16 pt-4">
-      <p className="text-center text-base font-semibold text-ink/60">
+    <main className="page space-y-5 pb-8 pt-4">
+      <p className="text-lg font-semibold text-ink/70">
         Free, no ads, no tracking. Everything runs in your browser; only your progress syncs if you sign in.
       </p>
 
       <section className="card p-4 sm:p-5">
         <h2 className="text-lg font-extrabold text-ink">Honest limits</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink/75">
+        <ul className="mt-2 grid list-disc gap-x-10 gap-y-2 pl-5 text-base text-ink/80 lg:grid-cols-2">
           <li>Speech recognition can misread classical Arabic. A word marked wrong may be the recogniser, not you.</li>
           <li>When the Quran model is ready on your device, it does all the listening and your voice stays on the device. Until it has downloaded the first time — or where it cannot run, or if you switch it off — your browser&apos;s speech service listens instead, and in Chrome that service sends the audio to Google to turn it into text.</li>
           <li>Madd timing is a heuristic from word timestamps, not a phonetic measurement.</li>
+          <li>The dua recordings are streamed from hisnmuslim.com when you press play, so that site sees the request like any website does. The text itself is in the app.</li>
           <li>Always learn tajweed with a qualified teacher. Dugsi is a practice aid.</li>
         </ul>
       </section>
@@ -145,9 +156,14 @@ export default function AboutPage() {
       </section>
 
       <section className="card p-4 sm:p-5">
+        <h2 className="mb-2 text-lg font-extrabold text-ink">Dua and adhkar</h2>
+        <List items={DUA} />
+      </section>
+
+      <section className="card p-4 sm:p-5">
         <h2 className="mb-2 text-lg font-extrabold text-ink">Speech & AI models</h2>
         <List items={MODELS} />
-        <p className="mt-2 text-xs text-ink/50">
+        <p className="mt-2 text-sm text-ink/65">
           The model downloads from Hugging Face / jsDelivr on first use and is cached by your browser. Dugsi itself uploads no audio; the one exception is the browser speech service described above.
         </p>
       </section>
@@ -157,7 +173,7 @@ export default function AboutPage() {
         <List items={LIBS} />
       </section>
 
-      <p className="text-center text-xs text-ink/45">
+      <p className="text-sm font-semibold text-ink/65">
         Dugsi is not affiliated with Tanzil, Tarteel, EveryAyah or any of the projects above.{" "}
         <Link href="/" className="underline underline-offset-2">
           Back to the start
