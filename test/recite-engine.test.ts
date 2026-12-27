@@ -14,8 +14,8 @@ import { ReciteEngine, type EngineResult, type EngineSnapshot } from "../lib/lis
 import { VOWEL_VOCAB } from "../lib/listen/vowel-pass";
 import { asr } from "../lib/listen/asr";
 import { vowels } from "../lib/listen/vowels";
+import { feedMic, installBrowser, SAMPLE_RATE as SR } from "./support/fake-browser";
 
-const SR = 16000;
 type Msg = { type: string; id: number; audio: Float32Array };
 type VowelReply = string[] | "failed" | "crash" | "silent";
 
@@ -73,31 +73,7 @@ class FakeWorker {
   }
 }
 
-let feed: (pcm: Float32Array) => void = () => {};
-class FakeAudioContext {
-  sampleRate = SR;
-  state = "running";
-  destination = {};
-  createMediaStreamSource() {
-    return { connect() {}, disconnect() {} };
-  }
-  createGain() {
-    return { gain: { value: 1 }, connect() {} };
-  }
-  createScriptProcessor() {
-    const node = { onaudioprocess: null as null | ((e: unknown) => void), connect() {}, disconnect() {} };
-    feed = (pcm) => node.onaudioprocess?.({ inputBuffer: { getChannelData: () => pcm } });
-    return node;
-  }
-  close() {
-    return Promise.resolve();
-  }
-}
-Object.assign(globalThis, { window: globalThis, Worker: FakeWorker, AudioContext: FakeAudioContext });
-Object.defineProperty(globalThis, "navigator", {
-  configurable: true,
-  value: { userAgent: "test", mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }) } },
-});
+installBrowser(FakeWorker);
 
 /** Seconds of a voice (a loud hum), or of a quiet room. */
 function sound(seconds: number, loud: boolean): Float32Array {
@@ -128,14 +104,14 @@ async function reciter(script: { heard: string[]; vowels: VowelReply[] }) {
   });
   assert.equal(await engine.start(), true);
   await settle();
-  feed(sound(1, false));
+  feedMic(sound(1, false));
   return {
     engine,
     snaps,
     /** Say one piece: a voice, then a pause that closes it. */
     async say(seconds = 3) {
-      feed(sound(seconds, true));
-      feed(sound(1.5, false));
+      feedMic(sound(seconds, true));
+      feedMic(sound(1.5, false));
       await settle();
     },
     async stop(waitMs = 0): Promise<EngineResult> {
