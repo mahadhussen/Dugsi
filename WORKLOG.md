@@ -58,6 +58,22 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-27 Dua: tre ord som såg lika ut utan prickar (efter CLEAN på 66e10e7)
+
+Naadirs femte runda dömde `66e10e7` CLEAN med tre sökfel kvar. De rättas här, på
+en egen gren, så att den granskade commiten står kvar orörd.
+
+- `klär` blev samma ord som `klar`, och `dör` samma som `dörr` och `door`, när
+  prickar och dubbla bokstäver tas bort. Båda skrivs nu om innan ordet viks
+  ihop (som `ånger` förut), och `klar` betyder "efter".
+- `bil` är tillbaka på resan, `raining` på regnet, `get up` är att vakna,
+  `ملابس` också nya kläder, `الدخلة` bröllopsnatten.
+- Nytt test: ett sökord som viks ihop till ett ord i ett annat kapitel fäller
+  testet tills någon har tittat på det. 672 av granskarnas frågor är låsta
+  (förut 438). På hans 894 frågor (gamla, nya och 380 han inte ställt förut)
+  svarar ingen sämre än på 29aefe7. På de 380 helt nya kommer rätt dua först i
+  234, alltså ungefär sex av tio: det är det ärliga måttet på nya frågor.
+
 ## 2026-12-27 Dua: Naadirs tre sista sökfel (efter CLEAN)
 
 Runda 3 gav CLEAN på 29aefe7 med tre fel kvar, alla i sökningens ordning.

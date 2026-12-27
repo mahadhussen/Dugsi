@@ -147,7 +147,7 @@ test("the right dua comes first: into or out of, before or after", () => {
   assert.deepEqual(wrong, []);
 });
 
-test("438 questions a reviewer asked still find the right dua first", () => {
+test("672 questions a reviewer asked still find the right dua first", () => {
   // Another search word can push out a question that worked. When a question
   // here breaks, it is the search that is wrong, not the list.
   const asked = JSON.parse(readFileSync(new URL("./fixtures/dua-questions.json", import.meta.url), "utf8")) as Record<string, number[]>;
@@ -184,4 +184,37 @@ test("the Quran's own spelling is found from a phone's", () => {
 test("what is no question finds nothing", () => {
   for (const q of ["asdfgh", "qwerty", "zzz", "ققققق", "12345", "ikea", "pizza", "fotboll", "window", "laylatul qadr", "كرة القدم", "بيتزا", "???", "-"]) assert.deepEqual(ids(q), [], q);
   assert.equal(ids("77")[0], 77);
+});
+
+test("search: words that only look alike without their dots do not answer for each other", () => {
+  const first = (q: string) => searchDuas(q)[0]?.ch;
+  assert.equal(first("klar med bönen"), 25); // not "klär", getting dressed
+  assert.equal(first("klar med maten"), 70);
+  assert.equal(first("klär på mig"), 2);
+  assert.equal(first("resa med bil"), 96);
+  for (const q of ["door", "dörr", "dörren", "lock the door"]) assert.equal(first(q), 132, q); // not "dör", the dying
+  assert.ok([51, 54, 55].includes(first("någon dör")!));
+  assert.equal(first("raining"), 64);
+  assert.equal(first("get up"), 1);
+  for (const q of ["get up from ruku", "getting up from ruku", "when i get up from ruku", "get up from bowing", "got up from the ruku"]) assert.equal(first(q), 18, q);
+  assert.equal(first("getting up from sujood"), 20);
+  for (const q of ["svårt", "det är svårt", "svår tenta", "en svår situation"]) assert.equal(first(q), 43, q);
+  for (const [q, ch] of [["han är svårt sjuk", 49], ["svår sjukdom", 49], ["svår smärta", 124], ["svår sorg", 34], ["svår mardröm", 31], ["svår storm", 61], ["svår skuld", 41], ["difficult boss", 36], ["han är sjuk", 49]] as const) assert.equal(first(q), ch, q);
+  for (const q of ["svart magi", "svart"]) assert.notEqual(first(q), 43, q);
+});
+
+test("search: a new word that folds to another chapter's word has to be looked at first", () => {
+  const spelt = new Map<string, Map<string, Set<number>>>();
+  for (const c of CHAPTERS)
+    for (const w of `${c.title} ${c.words}`.toLowerCase().split(/[^\p{L}\p{M}]+/u)) {
+      if (!/^\p{Script=Latin}/u.test(w)) continue;
+      const of = spelt.get(foldLatin(w)) ?? new Map<string, Set<number>>();
+      spelt.set(foldLatin(w), of.set(w, (of.get(w) ?? new Set<number>()).add(c.n)));
+    }
+  const alike = [...spelt.values()]
+    .filter((of) => of.size > 1 && new Set([...of.values()].map((s) => [...s].join())).size > 1)
+    .map((of) => [...of.keys()].sort().join(" "))
+    .sort();
+  // Looked at 2026-12-27: small words, or the same meaning, or both fit.
+  assert.deepEqual(alike, ["anger ånger", "be by", "dead death", "eye i", "eyes is", "mat mätt", "of off", "to too"]);
 });
