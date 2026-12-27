@@ -23,6 +23,7 @@ const config: Config = {
         paper: v("--c-paper"),
         "paper-deep": v("--c-paper-deep"),
         "paper-ink": v("--c-paper-ink"),
+        bad: "var(--bad)",
         gold: {
           DEFAULT: "#cfae5e",
           soft: v("--c-gold-soft"),

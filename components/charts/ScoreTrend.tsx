@@ -37,7 +37,7 @@ export default function ScoreTrend({ points }: { points: { score: number; create
       <p className="mt-1 text-xs text-ink/70">
         Last {n} recitations · latest <strong className="text-ink">{last}</strong>
         {delta !== 0 && (
-          <span className={delta > 0 ? "text-emerald-bright" : "text-amber-600"}>
+          <span className={delta > 0 ? "text-emerald-bright" : "text-gold-soft"}>
             {" "}
             ({delta > 0 ? "+" : ""}
             {delta} since the first shown)

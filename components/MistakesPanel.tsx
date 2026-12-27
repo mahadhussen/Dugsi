@@ -96,14 +96,14 @@ export default function MistakesPanel({ words }: { words: WordMistake[] }) {
           return (
             <li
               key={`${w.surah}:${w.i}`}
-              className={`flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2 ring-1 ring-ink/5 ${w.state === "fixed" ? "opacity-60" : ""}`}
+              className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 ring-1 ring-ink/5 ${w.state === "fixed" ? "" : "bg-surface-2"}`}
             >
               <div className="min-w-0">
                 <div className="ayah text-2xl leading-tight text-ink" dir="rtl">
                   {w.uthmani}
                 </div>
                 <div className="text-xs text-ink/70">
-                  <span className={w.state === "fixed" ? "font-semibold text-emerald-bright" : w.skipped + w.wrong >= 3 ? "font-semibold text-red-500" : "font-semibold text-amber-600"}>
+                  <span className={w.state === "fixed" ? "font-semibold text-emerald-bright" : w.skipped + w.wrong >= 3 ? "font-semibold text-bad" : "font-semibold text-gold-soft"}>
                     {describe(w)}
                   </span>
                   {` · ${meta?.transliteration ?? "Surah " + w.surah} ${w.verse}`}
@@ -113,7 +113,7 @@ export default function MistakesPanel({ words }: { words: WordMistake[] }) {
                     {STATE_LABEL[w.state]}
                     {w.cleanSince > 0 && w.state !== "fixed" ? ` · ${w.cleanSince} clean since` : ""}
                   </span>
-                  {w.due && <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-amber-700">Due today</span>}
+                  {w.due && <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-gold-soft">Due today</span>}
                 </div>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1.5">

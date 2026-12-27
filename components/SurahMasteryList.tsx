@@ -58,10 +58,10 @@ function SurahMastery({ stat, open, onToggle }: { stat: SurahStat; open: boolean
           </span>
           <span className="flex items-center gap-2 text-xs text-ink/70">
             {reviewable && (
-              <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 font-medium text-amber-600">{stat.mistakes.length} to review</span>
+              <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 font-medium text-gold-soft">{stat.mistakes.length} to review</span>
             )}
             <span>{formatWhen(stat.lastPracticed)}</span>
-            <span className="font-semibold" style={{ color }}>
+            <span className="font-semibold text-ink">
               {stat.bestScore}
             </span>
             {reviewable && <span className={`transition ${open ? "rotate-180" : ""}`}>▾</span>}

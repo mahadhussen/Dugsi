@@ -87,7 +87,7 @@ export default function AdhanPlayer() {
           <h2 className="text-lg font-extrabold text-ink">Adhan, the call to prayer</h2>
           <p className="truncate text-base font-semibold text-ink/75">
             {current.name}
-            {status === "error" && <span className="text-sm text-red-500">, could not play</span>}
+            {status === "error" && <span className="text-sm text-bad">, could not play</span>}
           </p>
           {current.note && <p className="truncate text-sm text-ink/70">{current.note}</p>}
         </div>

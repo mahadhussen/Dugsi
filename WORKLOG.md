@@ -106,6 +106,22 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-27 Mörkare grönt, sidnumret, gul och röd text
+
+Mahad sa ja till de tre punkter som var kvar efter PR 15.
+
+- `--good` i ljust läge `#17915f` blev `#10774e`, samma nyans men mörkare: 3,9 till
+  5,4 mot sidan. "Nästan rätt" blandas ur den och följer med, 3,6 till 4,5.
+- Sidnumret under Quransidan: 3,3 till 6,2.
+- Bärnsten och röd text i resten av appen är guldbrun och `--bad` (nu `#b92d22`).
+  De följer mörkt läge, vilket Tailwinds fasta färger inte gör. Poängen i listan
+  över suror står i bläck, stapeln bredvid har färgen. Text i `text-emerald` var
+  för mörk i mörkt läge och är nu `emerald-bright`.
+- Avklarade ord i misstagslistan är inte längre genomskinliga, de saknar platta.
+- **Inte ändrat, Mahads val:** ett fel ord på Quransidan är gult (`--warn`, 2,4) och
+  ett överhoppat grått (`--muted`, 3,5) i ljust läge. Gult för fel bad han om.
+  Ord under läsning tonas med flit och får sin färg när de dömts.
+
 ## 2026-12-27 Läsbara rader på recitationssidan, typsnitten i repot
 
 - Statusraderna, ställningen och resultatets småtext hade `ink/40` till `ink/60`,
@@ -116,8 +132,6 @@
   lägena och kräver 4,5.
 - Typsnitten hämtades från Google vid varje bygge, och första publiceringen av
   PR 14 föll på det. Filerna ligger nu i `app/fonts`, samma bytes som förut.
-- Kvar: `text-amber-600` och `text-red-500` på framstegssidorna är också svaga i
-  ljust läge. Rörs inte här.
 
 ## 2026-12-27 De fyra delarna slås ihop
 

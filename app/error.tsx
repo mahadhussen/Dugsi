@@ -5,7 +5,7 @@
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <main className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
-      <p className="ayah text-3xl text-emerald" dir="rtl">
+      <p className="ayah text-3xl text-emerald-bright" dir="rtl">
         ﷽
       </p>
       <h1 className="text-lg font-bold text-ink">Something went wrong</h1>
