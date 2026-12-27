@@ -91,7 +91,7 @@ export default function DuaView() {
   return (
     <>
       <PageHeader title="Dua" sub="Hisn al-Muslim" right={<SearchField value={filter.q} onChange={(q) => go({ q }, searching || q === "")} />} />
-      <div className="page pb-28 pt-4 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-[var(--gutter)]">
+      <div className="page pb-40 pt-4 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-[var(--gutter)]">
         <nav aria-label="Choose duas" className="space-y-2 xl:sticky xl:top-[5.25rem] xl:max-h-[calc(100vh-6rem)] xl:space-y-6 xl:self-start xl:overflow-y-auto xl:pb-6 xl:pr-1">
           <Picker title="Time of day">
             {MOMENTS.map((x) => (

@@ -8,7 +8,9 @@
    opacity. ---- */
 :root {
   --font-ui: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
-  --font-arabic: "Amiri", "Scheherazade New", serif;
+  /* Named apart from the variable next/font sets on <html>: the same name here
+     would hide it, and the phone's own font would draw the Arabic instead. */
+  --font-arabic: var(--font-amiri), "Amiri", "Scheherazade New", serif;
   --font-quran: var(--font-hafs), var(--font-amiri-quran), "Amiri", "Scheherazade New", serif;
 
   /* The page fills the screen: a narrow margin, never a frame in the middle. */

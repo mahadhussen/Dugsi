@@ -70,6 +70,11 @@ bönesida och navigering; sidorna fyller skärmen.
 **Hittat, inte rört.** Appens egen translitteration av 114:6 har "wa alnnasm"
 i stället för "wa alnnas". Texten är låst med hash; duan visar rätt.
 
+**Äldre fel, rättat.** Amiri laddades aldrig: `globals.css` satte samma
+variabelnamn som next/font och skrev över det, så telefonens eget typsnitt
+ritade arabiskan (och satte fel tecken på "Allah"). Variabeln heter nu
+`--font-amiri`.
+
 **Känt.** Repot saknar lintkonfiguration, `npm run lint` frågar efter en.
 
 ## 2026-10-26 — Mahads test 3: vokalfel och mikrofonpanelen

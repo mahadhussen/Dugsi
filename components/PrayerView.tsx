@@ -34,7 +34,7 @@ export default function PrayerView() {
             {slots.map((s) => {
               const next = !np?.tomorrow && s.key === np?.slot.key;
               return (
-                <li key={s.key} className={`flex items-center gap-4 px-4 py-3 sm:px-5 ${next ? "bg-emerald/10" : ""}`}>
+                <li key={s.key} className={`flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5 ${next ? "bg-emerald/10" : ""}`}>
                   <span className="w-16 shrink-0 text-2xl font-extrabold tabular-nums text-ink">{formatTime(s.time)}</span>
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block text-lg font-extrabold text-ink">
@@ -49,7 +49,7 @@ export default function PrayerView() {
                     href={`/dua?m=${AFTER[s.key]}`}
                     className="flex min-h-12 shrink-0 items-center gap-2 rounded-full px-3 text-[0.95rem] font-bold text-emerald-bright transition-colors hover:bg-emerald/10"
                   >
-                    <NavIcon name="hands" className="h-6 w-6" />
+                    <NavIcon name="hands" className="hidden h-6 w-6 sm:block" />
                     <span>{s.isPrayer ? "Dua after" : getMoment("morning").title}</span>
                   </Link>
                 </li>

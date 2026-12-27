@@ -14,22 +14,22 @@ export default function DuaPlayerBar({ onShow }: { onShow: (id: number) => void 
   const rate = RATES[(RATES.indexOf(p.rate) + 1) % RATES.length];
   return (
     <div role="region" aria-label="Player" className="animate-in fixed inset-x-0 bottom-[var(--dock)] z-30 px-3 lg:left-[var(--rail)] lg:px-[var(--gutter)]">
-      <div className="card relative flex items-center gap-1 overflow-hidden border-emerald/40 p-2 pl-3 sm:gap-2">
+      <div className="card relative flex flex-wrap items-center justify-center gap-x-1 overflow-hidden border-emerald/40 px-2 pb-1.5 pt-2.5 sm:flex-nowrap sm:gap-2 sm:py-2">
         <span className="absolute inset-x-0 top-0 h-1 origin-left bg-gold" style={{ transform: `scaleX(${p.progress})` }} aria-hidden />
-        <button onClick={() => onShow(dua.id)} className="min-w-0 flex-1 text-left">
-          <span className="block truncate text-base font-extrabold text-ink">{name}</span>
+        <button onClick={() => onShow(dua.id)} className="w-full min-w-0 px-2 text-left sm:w-auto sm:flex-1">
+          <span className="block truncate text-base font-extrabold leading-snug text-ink">{name}</span>
           <span className="block truncate text-sm font-semibold text-ink/65" aria-live="polite">
             {p.status === "error" ? "Could not load the sound. Press play to try again." : many ? `${p.at + 1} of ${p.of}` : p.loop ? "Repeating" : "Hisn al-Muslim"}
           </span>
         </button>
-        <button onClick={() => setDuaRate(rate)} aria-label={`Speed ${p.rate}. Change to ${rate}`} className={`hidden h-11 w-14 shrink-0 rounded-full text-sm font-extrabold min-[400px]:block ${p.rate !== 1 ? "bg-gold/20 text-gold-soft" : "text-ink/65 hover:bg-ink/10"}`}>
+        <button onClick={() => setDuaRate(rate)} aria-label={`Speed ${p.rate}. Change to ${rate}`} className={`h-11 w-12 shrink-0 rounded-full text-sm font-extrabold ${p.rate !== 1 ? "bg-gold/20 text-gold-soft" : "text-ink/65 hover:bg-ink/10"}`}>
           {p.rate}×
         </button>
         <button onClick={() => setDuaLoop(!p.loop)} aria-pressed={p.loop} aria-label="Repeat this dua" className={`icon-btn h-11 w-11 ${p.loop ? "bg-gold/20 text-gold-soft" : "text-ink/65"}`}>
           <NavIcon name="repeat" className="h-6 w-6" />
         </button>
         {many && (
-          <button onClick={previousDua} aria-label="Previous dua" className="icon-btn hidden h-11 w-11 sm:grid">
+          <button onClick={previousDua} aria-label="Previous dua" className="icon-btn h-11 w-11">
             <NavIcon name="prevTrack" className="h-7 w-7" />
           </button>
         )}

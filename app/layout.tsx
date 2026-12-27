@@ -20,7 +20,7 @@ const nunito = Nunito({
 const amiri = Amiri({
   subsets: ["arabic"],
   weight: ["400", "700"],
-  variable: "--font-arabic",
+  variable: "--font-amiri",
   display: "swap",
 });
 

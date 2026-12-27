@@ -44,7 +44,7 @@ export default function SkyHero({ now, children }: { now: Date | null; children?
         </div>
       </div>
       <div className="relative bg-emerald-dark px-3 pb-4 sm:px-6">
-        <ol className="grid grid-cols-6">
+        <ol className="grid grid-cols-3 min-[360px]:grid-cols-6">
           {(sky?.points ?? []).map((p) => {
             const next = !np?.tomorrow && p.key === np?.slot.key;
             return (
