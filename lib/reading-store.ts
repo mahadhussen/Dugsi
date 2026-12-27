@@ -15,6 +15,8 @@ export interface Reading {
   mode: Mode;
   /** Verse to open at (a bookmark, a mistake to practise); cleared once used. */
   verse?: number;
+  /** Counts the times a verse was asked for, so the same one can be asked for again. */
+  jump?: number;
 }
 
 const KEY = "dugsi:reading:v1";
@@ -63,6 +65,7 @@ export function getReading(): Reading {
 export function setReading(patch: Partial<Reading>): void {
   const cur = read();
   const next = { ...cur, ...patch };
+  if (patch.verse) next.jump = (cur.jump ?? 0) + 1;
   if (patch.surah !== undefined && patch.surah !== cur.surah && patch.range === undefined) next.range = null;
   write(next);
 }

@@ -7,7 +7,9 @@ import { loadSurah } from "@/lib/quran";
 import { lastPageOf, loadPages, pageOf, surahsOnPages, isSegments, type Page } from "@/lib/quran/layout";
 import { primaryRuleColor } from "@/lib/tajweed/rules";
 import type { WordStatus } from "@/lib/align";
-import { setReaderPosition } from "@/lib/reader-store";
+import { rememberPlace, setReaderPosition } from "@/lib/reader-store";
+import { useReading } from "@/lib/reading-store";
+import { useWide } from "@/lib/use-wide";
 import { isMaskedSlot } from "@/lib/hifz";
 import { AyahMarker, SurahBanner, Basmala } from "./MushafOrnaments";
 import { WordSpan, type ViewStatus } from "./WordSpan";
@@ -194,8 +196,9 @@ const FlowBlock = memo(function FlowBlock(p: FlowProps) {
         const translit = p.showTranslit && p.maskLevel === 0 ? a.translit : undefined;
         const translation = p.showTranslation && p.maskLevel < 2 ? a.translation : undefined;
         return (
-          <div key={a.number} data-verse={a.number} className="border-b border-paper-ink/8 py-2 last:border-0">
+          <div key={a.number} data-verse={a.number} className="verse-row border-b border-paper-ink/8 py-2 last:border-0">
             <p className="ayah">{words(i)}</p>
+            <div>
             {translit && (
               <p className="mt-1 text-sm italic text-paper-ink/70" dir="ltr">
                 {translit}
@@ -215,6 +218,7 @@ const FlowBlock = memo(function FlowBlock(p: FlowProps) {
                 </p>
               </details>
             )}
+            </div>
           </div>
         );
       })}
@@ -247,9 +251,12 @@ function countWords(ayat: Ayah[], from: number, to: number): number {
   return n;
 }
 
-/** The printed pages that carry the verses being shown. */
+/** The printed pages that carry the verses being shown. On a wide screen the
+ *  book lies open: whole spreads, the odd page on the right. */
 interface Book {
   ayat: Ayah[];
+  /** Pages side by side. */
+  across: 1 | 2;
   first: number;
   pages: Page[];
   texts: Map<number, Surah>;
@@ -330,19 +337,24 @@ export default function SurahView({
   // is on (then one block per verse). Falls back to flowing text if the
   // layout cannot be loaded.
   const flowing = !showTranslation && !showTranslit;
+  const across = useWide() ? 2 : 1;
   const [book, setBook] = useState<Book | null>(null);
   const [bookFailed, setBookFailed] = useState(false);
   useEffect(() => {
     if (!flowing || ayat.length === 0) return;
     let cancelled = false;
-    const first = pageOf(surahNumber, ayat[0].number);
-    const last = lastPageOf(surahNumber, ayat[ayat.length - 1].number);
+    let first = pageOf(surahNumber, ayat[0].number);
+    let last = lastPageOf(surahNumber, ayat[ayat.length - 1].number);
+    if (across === 2) {
+      first -= (first + 1) % 2;
+      last += last % 2;
+    }
     (async () => {
       const pages = await loadPages(first, last);
       const ids = surahsOnPages(pages);
       const loaded = await Promise.all(ids.map((id) => loadSurah(id)));
       if (cancelled) return;
-      setBook({ ayat, first, pages, texts: new Map(ids.map((id, i) => [id, loaded[i]])) });
+      setBook({ ayat, across, first, pages, texts: new Map(ids.map((id, i) => [id, loaded[i]])) });
       setBookFailed(false);
     })().catch(() => {
       if (!cancelled) setBookFailed(true);
@@ -350,7 +362,7 @@ export default function SurahView({
     return () => {
       cancelled = true;
     };
-  }, [flowing, surahNumber, ayat]);
+  }, [flowing, surahNumber, ayat, across]);
   const pageMode = flowing && !bookFailed;
   const ready = book !== null && book.ayat === ayat;
 
@@ -368,17 +380,19 @@ export default function SurahView({
     for (let i = 0; i < ayat.length; i += size) out.push({ from: i, to: Math.min(ayat.length, i + size) });
     return out;
   }, [ayat]);
-  const itemCount = pageMode ? (book?.pages.length ?? 0) : chunks.length;
+  const perItem = book?.across ?? 1;
+  const itemCount = pageMode ? Math.ceil((book?.pages.length ?? 0) / perItem) : chunks.length;
   const itemOfVerse = (verseIdx: number) =>
     pageMode && book
-      ? pageOf(surahNumber, ayat[verseIdx]?.number ?? 1) - book.first
+      ? Math.floor((pageOf(surahNumber, ayat[verseIdx]?.number ?? 1) - book.first) / perItem)
       : Math.floor(verseIdx / (ayat.length > 20 ? FLOW_CHUNK : Math.max(1, ayat.length)));
   const firstVerseOfItem = (i: number): number => {
     if (pageMode && book) {
-      for (const line of book.pages[i] ?? []) {
-        if (!isSegments(line)) continue;
-        for (const [s, a] of line) if (s === surahNumber && ayahIndex.has(a)) return a;
-      }
+      for (const page of book.pages.slice(i * perItem, (i + 1) * perItem))
+        for (const line of page) {
+          if (!isSegments(line)) continue;
+          for (const [s, a] of line) if (s === surahNumber && ayahIndex.has(a)) return a;
+        }
       return ayat[0]?.number ?? 1;
     }
     return ayat[chunks[i]?.from ?? 0]?.number ?? 1;
@@ -386,6 +400,7 @@ export default function SurahView({
 
   // Tell the top bar where we are: the first verse still visible under the
   // header as the page scrolls (throttled), and the verse being recited.
+  const holdPlace = useRef(0);
   const activeRef = useRef(activeIndex);
   activeRef.current = activeIndex;
   useEffect(() => {
@@ -406,9 +421,15 @@ export default function SurahView({
         }
       }
       if (best !== null) setReaderPosition(surahNumber, best, pageOf(surahNumber, best));
+      return best;
     };
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (!raf)
+        raf = requestAnimationFrame(() => {
+          if (performance.now() < holdPlace.current) return void (raf = 0);
+          const verse = update();
+          if (verse) rememberPlace(surahNumber, verse, pageOf(surahNumber, verse));
+        });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     update();
@@ -433,6 +454,7 @@ export default function SurahView({
     lastActiveVerse.current = v;
     const verse = ayat[v]?.number ?? 1;
     setReaderPosition(surahNumber, verse, pageOf(surahNumber, verse));
+    rememberPlace(surahNumber, verse, pageOf(surahNumber, verse));
 
     if (typeof document === "undefined") return;
     const el = document.querySelector<HTMLElement>(`[data-verse="${verse}"]`);
@@ -446,9 +468,49 @@ export default function SurahView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIndex, wordOffsets, virtualized, ready]);
 
-  const renderItem = (i: number) =>
-    pageMode && book ? (
+  // Open at the verse asked for (a search, a bookmark, a mistake), also when
+  // the surah is already on screen, and show for a moment which one it is.
+  const { jump } = useReading();
+  const jumped = useRef(0);
+  const [found, setFound] = useState<number | null>(null);
+  const settled = !pageMode || ready;
+  useEffect(() => {
+    if (!jump || jumped.current === jump || !settled || !initialTopVerse) return;
+    const i = ayahIndex.get(initialTopVerse);
+    if (i === undefined) return;
+    jumped.current = jump;
+    if (initialTopVerse > 1) setFound(initialTopVerse);
+    let tries = 0;
+    const page = pageOf(surahNumber, initialTopVerse);
+    let timer: ReturnType<typeof setTimeout>;
+    const go = () => {
+      const el = document.querySelector<HTMLElement>(`.mushaf [data-sv="${surahNumber}:${initialTopVerse}"]`);
+      const box = (el?.firstElementChild ?? el)?.getBoundingClientRect();
+      // Getting there is not reading on: the place stays the verse asked for.
+      holdPlace.current = performance.now() + 700;
+      setReaderPosition(surahNumber, initialTopVerse, page);
+      rememberPlace(surahNumber, initialTopVerse, page);
+      if (box) return window.scrollTo({ top: initialTopVerse === 1 ? 0 : window.scrollY + box.top - 110 });
+      if (virtualized) virtuosoRef.current?.scrollToIndex({ index: itemOfVerse(i), align: "start" });
+      if (++tries < 20) timer = setTimeout(go, 100);
+    };
+    timer = setTimeout(go, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jump, settled, initialTopVerse, ayahIndex]);
+  useEffect(() => {
+    if (found === null) return;
+    const t = setTimeout(() => setFound(null), 4000);
+    return () => clearTimeout(t);
+  }, [found]);
+  const foundCss = found !== null && (
+    <style>{`.mushaf [data-sv="${surahNumber}:${found}"]:not(.contents), .mushaf [data-sv="${surahNumber}:${found}"] .word { background: rgb(var(--c-gold-soft) / 0.22); border-radius: 0.2em; }`}</style>
+  );
+
+  const renderPage = (i: number) =>
+    book?.pages[i] && (
       <MushafPage
+        key={i}
         page={book.first + i}
         lines={book.pages[i]}
         texts={book.texts}
@@ -462,6 +524,17 @@ export default function SurahView({
         revealed={revealed}
         onReveal={reveal}
       />
+    );
+  const renderItem = (i: number) =>
+    pageMode && book ? (
+      perItem === 2 ? (
+        <div className="spread">
+          {renderPage(i * 2)}
+          {renderPage(i * 2 + 1)}
+        </div>
+      ) : (
+        renderPage(i)
+      )
     ) : (
       <FlowBlock
         ayat={ayat}
@@ -499,6 +572,7 @@ export default function SurahView({
   if (!virtualized) {
     return (
       <div className="mushaf px-3 py-4 sm:px-8 sm:py-7">
+        {foundCss}
         <Header />
         {Array.from({ length: itemCount }, (_, i) => (
           <div key={i}>{renderItem(i)}</div>
@@ -510,7 +584,9 @@ export default function SurahView({
   const startVerseIdx = initialTopVerse && initialTopVerse > 1 ? (ayahIndex.get(initialTopVerse) ?? 0) : 0;
   return (
     <div className="mushaf px-3 py-4 sm:px-8 sm:py-7">
+      {foundCss}
       <Virtuoso
+        key={perItem}
         ref={virtuosoRef}
         useWindowScroll
         totalCount={itemCount}
@@ -521,7 +597,7 @@ export default function SurahView({
         rangeChanged={(r) => {
           const verse = firstVerseOfItem(r.startIndex);
           onTopVerseChange?.(verse);
-          if (activeIndex === undefined) setReaderPosition(surahNumber, verse, pageOf(surahNumber, verse));
+          if (activeIndex === undefined && performance.now() >= holdPlace.current) setReaderPosition(surahNumber, verse, pageOf(surahNumber, verse));
         }}
         itemContent={(i) => renderItem(i)}
       />

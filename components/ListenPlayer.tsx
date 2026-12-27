@@ -227,7 +227,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
 
   return (
     <div className="sticky bottom-[var(--dock)] z-30">
-      <div className="card p-3">
+      <div className="listen-card card p-3">
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={cycleRepeat}
@@ -302,7 +302,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
                 : `Reciting ${meta.transliteration}${listen.repeat ? " · repeating" : ""}${listen.status === "loading" ? " · loading…" : ""}`
               : `Tap play to hear ${reciter.name} recite ${meta.transliteration}`}
         </p>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
+        <div className="listen-bar mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
           <div className="h-full rounded-full bg-emerald transition-[width] duration-300" style={{ width: `${progress}%` }} />
         </div>
 

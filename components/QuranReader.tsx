@@ -14,9 +14,9 @@ import Legend from "./Legend";
 import { NavIcon, type IconName } from "./BottomNav";
 import { surahMeta, loadSurah, type Surah } from "@/lib/quran";
 import { withTranslation } from "@/lib/quran/translations";
-import { useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
+import { getReading, useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
 import { useReciter } from "@/lib/reciter-store";
-import { useReaderPosition } from "@/lib/reader-store";
+import { getPlace, useReaderPosition } from "@/lib/reader-store";
 import { useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/supabase/AuthProvider";
 
@@ -95,6 +95,10 @@ export default function QuranReader() {
 
   useEffect(() => {
     applyUrl();
+    // The book opens where it was last closed.
+    const r = getReading();
+    const place = getPlace();
+    if (!r.verse && r.mode === "listen" && place?.surah === r.surah && place.verse > 1) setReading({ verse: place.verse });
     setReady(true);
   }, []);
 
@@ -172,6 +176,8 @@ export default function QuranReader() {
   };
 
   const showing = ready && !loading && surah && ayat;
+  // The verse asked for belongs to the surah asked for, not to the one still on screen.
+  const asked = surah?.number === reading.surah ? reading.verse : undefined;
 
 
   return (
@@ -205,9 +211,9 @@ export default function QuranReader() {
       <ReciterPicker />
       {options && <OptionsSheet surahId={reading.surah} ayahCount={meta.ayahCount} range={range} onClose={() => setOptions(false)} />}
 
-      <main className="mx-auto max-w-3xl px-3 pb-8 pt-3 sm:px-4">
+      <main className="reader mx-auto max-w-3xl px-3 pb-8 pt-3 sm:px-4 min-[1200px]:max-w-none min-[1200px]:px-[var(--gutter)]">
         {/* Listen or recite */}
-        <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl border-2 border-ink/10 bg-surface p-1">
+        <div className="mx-auto mb-3 grid max-w-3xl grid-cols-2 gap-1 rounded-2xl border-2 border-ink/10 bg-surface p-1">
           <ModeButton on={reading.mode === "listen"} icon="play" label="Listen" onClick={() => setMode("listen")} />
           <ModeButton on={reading.mode === "recite"} icon="mic" label="Recite" onClick={() => setMode("recite")} />
         </div>
@@ -234,9 +240,9 @@ export default function QuranReader() {
             <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
           </div>
         ) : reading.mode === "recite" ? (
-          <Reciter ayat={ayat} surahNumber={reading.surah} trackProgress={trackProgress} startVerse={range ? undefined : reading.verse} wordOffset={wordOffset} />
+          <Reciter ayat={ayat} surahNumber={reading.surah} trackProgress={trackProgress} startVerse={range ? undefined : asked} wordOffset={wordOffset} />
         ) : (
-          <ListenSection surah={surah} surahId={surah.number} startVerse={reading.verse} onSurahChange={followSurah} />
+          <ListenSection surah={surah} surahId={surah.number} startVerse={asked} onSurahChange={followSurah} />
         )}
 
         <SelectionPlay />

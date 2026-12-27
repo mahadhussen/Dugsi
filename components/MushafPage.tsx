@@ -53,7 +53,10 @@ function MushafPageInner(p: MushafPageProps) {
         const avail = line.clientWidth;
         if (!avail) continue;
         let natural = 0;
-        for (const c of line.querySelectorAll<HTMLElement>(".word, .ayah-marker")) natural += c.getBoundingClientRect().width;
+        for (const c of line.querySelectorAll<HTMLElement>(".word, .ayah-marker")) {
+          natural += c.getBoundingClientRect().width;
+          if (c.classList.contains("ayah-marker")) natural += 2 * parseFloat(getComputedStyle(c).marginLeft);
+        }
         if (line.classList.contains("mline-c")) natural += 0.3 * parseFloat(getComputedStyle(line).fontSize) * Math.max(0, line.querySelectorAll(".word, .ayah-marker").length - 1);
         const ratio = natural / cur / avail;
         if (ratio > need) need = ratio;
@@ -66,10 +69,13 @@ function MushafPageInner(p: MushafPageProps) {
     };
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
     ro?.observe(el);
+    // A typeface that arrives late changes every width.
     document.fonts?.ready.then(schedule).catch(() => {});
+    document.fonts?.addEventListener?.("loadingdone", schedule);
     schedule();
     return () => {
       ro?.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", schedule);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [p.lines, p.maskLevel, p.showTajweed]);
