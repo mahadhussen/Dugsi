@@ -113,6 +113,20 @@ alla vokaltecken, ingen språkmodell, tränad bara på rätt läsning) via 4-bit
 ONNX-exporten `mostafanewir70/quran-recitation-ctc-onnx` på fast revision,
 cirka 241 MB. På telefon används den inte än (minnet, se WORKLOG).
 
+## Tajweedfärger
+
+Reglerna gissas inte ur bokstäverna. `lib/quran/rules/<sura>.json` är en tabell
+på Dugsis egna ordindex (per vers: `[ord från 1, [regler]]`), byggd i labbet ur
+cpfair/quran-tajweed (CC BY 4.0, ändrad, se `THIRD_PARTY.md`). `loadSurah` hämtar
+den tillsammans med surans text, och `lib/tajweed/table.ts` lägger den på orden:
+`hamzat_wasl` och `silent` färgas aldrig, `madd_natural` bara i Al-Fatiha, och
+`shaddah` läses ur texten. Al-Fatiha följer samma tabell; bara tafkhim är märkt
+för hand. Sexräkningskravet (`Word.madd = "lazim"`) kommer ur tabellen.
+
+Ett ord får en färg: den första regeln i `PRIORITY` (`lib/tajweed/rules.ts`).
+Färgerna är variabler i `app/globals.css`, en uppsättning per tema, med minst
+4,5:1 mot papper och kort (`test/tajweed-colours.test.ts`).
+
 ## Lyssna (shejken)
 
 En motor, `lib/listen-engine.ts`, två lägen som väljs per shejk:

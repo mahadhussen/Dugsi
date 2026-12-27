@@ -2,6 +2,7 @@
 
 ## NEEDS-DECISION
 
+0. **Tajweed: en lärare bör bekräfta tre rättningar i tabellen** (يَـٰٓـَٔادَمُ munfasil, första madden i هَـٰٓؤُلَآءِ munfasil, تَبُوٓأَ i 5:29 muttasil). De två källorna säger olika och rättningarna bygger på reglernas definition.
 1. **Ord-för-ord under lyssning för fler shejker.** Quran.com har sammanhängande
    surafiler med tider per ord för 14 shejker (`api.qurancdn.com`, öppen CORS),
    men det är deras interna API utan publicerade villkor för tredje part. Därför
@@ -77,6 +78,13 @@
    ord blir "kunde inte höra" och döms aldrig. Alternativ: (a) som nu, (b) låt
    vokalmodellen döma ordet ändå när den hör ordets bokstäver tydligt (fler
    riktiga fel visas, falska larm måste mätas om). Mahads beslut.
+
+## 2026-12-27 Tajweed: regeltabell i stället för regex
+
+- Regexmotorn (`lib/tajweed/engine.ts`) hade tusentals fel, bland annat 144 falska sexräkningskrav (2:21:1). Den är borttagen; reglerna kommer ur `lib/quran/rules/` via `lib/tajweed/table.ts`, även för Al-Fatiha.
+- Val: `madd_natural` färgas bara i Al-Fatiha (tabellen har den på 8 568 ord). `leen` och `izhar` finns inte i tabellen och är borttagna. `shaddah` läses ur texten som förut.
+- Färgerna bor som variabler i `app/globals.css`. Förut rensades de flesta färgklasserna bort i bygget, eftersom `lib/` inte ligger i Tailwinds content.
+- 2:181, 8:6 och 13:37 har annan ordindelning än Tanzil; tabellen var redan rätt och det är nu testat.
 
 ## 2026-12-27 — Runda 7: Heisenbergs villkor på vokalmodellen
 

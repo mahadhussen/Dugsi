@@ -79,6 +79,12 @@ const DATA: Source[] = [
     licence: "Creative Commons Attribution 4.0",
     url: "https://github.com/cpfair/quran-align",
   },
+  {
+    name: "quran-tajweed by Collin Fair",
+    what: "Where each tajweed rule falls, computed on the Tanzil Uthmani text: the colours on the page come from this table. Changed for Dugsi: the positions are moved onto Dugsi's own words, three kinds of madd are corrected (yā Ādam and hāʾulāʾ to munfaṣil, tabūʾa to muttaṣil), and a few sun, moon and Allah lāms are corrected.",
+    licence: "Creative Commons Attribution 4.0 — changed",
+    url: "https://github.com/cpfair/quran-tajweed",
+  },
 ];
 
 const MODELS: Source[] = [

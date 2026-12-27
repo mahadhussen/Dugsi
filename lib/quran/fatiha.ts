@@ -1,17 +1,21 @@
-// Surah Al-Fatiha (1) — verified Uthmani text, word-by-word, with tajweed
-// metadata. Each word carries the prominent tajweed rule(s) that apply to it so
-// the UI can colour them and the timing engine can check elongations.
-//
-// Tajweed rule tags follow the common Mushaf colour conventions. They focus on
-// the clearly-applicable, prominent rules in Al-Fatiha and can be extended.
+// Surah Al-Fatiha (1) — verified Uthmani text, word by word, with transliteration
+// and translation. Its tajweed rules come from the same table as every other
+// surah (./rules/1.json). Only tafkheem, which the table does not carry, is
+// marked here by hand.
 
 import type { Ayah, RuleId, Surah, Word } from "./types";
+import { rulesFor, wordMadd, type RuleTable } from "../tajweed/table";
+import table from "./rules/1.json";
 
 // Re-export the shared types so existing imports from this module keep working.
 export type { Ayah, RuleId, Surah, Word };
 export { flattenWords } from "./types";
 
-export const fatiha: Surah = {
+/** A word as written here: `heavy` marks tafkheem; `madd` is the two-count madd
+ *  used by the timing check. */
+type Tagged = Pick<Word, "uthmani" | "translit" | "madd"> & { heavy?: boolean };
+
+const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged[] })[] } = {
   number: 1,
   name: "Al-Fatiha",
   nameArabic: "ٱلْفَاتِحَة",
@@ -22,10 +26,10 @@ export const fatiha: Surah = {
       translit: "Bismi llāhi r-raḥmāni r-raḥīm",
       translation: "In the name of Allah, the Most Gracious, the Most Merciful.",
       words: [
-        { uthmani: "بِسْمِ", translit: "bismi", rules: [] },
-        { uthmani: "ٱللَّهِ", translit: "llāhi", rules: ["lam_jalalah", "madd_natural"], madd: "natural" },
-        { uthmani: "ٱلرَّحْمَٰنِ", translit: "r-raḥmāni", rules: ["sun_letter", "madd_natural"], madd: "natural" },
-        { uthmani: "ٱلرَّحِيمِ", translit: "r-raḥīm", rules: ["sun_letter", "madd_natural"], madd: "natural" },
+        { uthmani: "بِسْمِ", translit: "bismi" },
+        { uthmani: "ٱللَّهِ", translit: "llāhi", madd: "natural" },
+        { uthmani: "ٱلرَّحْمَٰنِ", translit: "r-raḥmāni", madd: "natural" },
+        { uthmani: "ٱلرَّحِيمِ", translit: "r-raḥīm", madd: "natural" },
       ],
     },
     {
@@ -33,10 +37,10 @@ export const fatiha: Surah = {
       translit: "Al-ḥamdu lillāhi rabbi l-ʿālamīn",
       translation: "All praise is due to Allah, Lord of all the worlds.",
       words: [
-        { uthmani: "ٱلْحَمْدُ", translit: "al-ḥamdu", rules: ["moon_letter"] },
-        { uthmani: "لِلَّهِ", translit: "lillāhi", rules: ["lam_jalalah", "madd_natural"], madd: "natural" },
-        { uthmani: "رَبِّ", translit: "rabbi", rules: ["shaddah"] },
-        { uthmani: "ٱلْعَٰلَمِينَ", translit: "l-ʿālamīn", rules: ["moon_letter", "madd_natural"], madd: "natural" },
+        { uthmani: "ٱلْحَمْدُ", translit: "al-ḥamdu" },
+        { uthmani: "لِلَّهِ", translit: "lillāhi", madd: "natural" },
+        { uthmani: "رَبِّ", translit: "rabbi" },
+        { uthmani: "ٱلْعَٰلَمِينَ", translit: "l-ʿālamīn", madd: "natural" },
       ],
     },
     {
@@ -44,8 +48,8 @@ export const fatiha: Surah = {
       translit: "Ar-raḥmāni r-raḥīm",
       translation: "The Most Gracious, the Most Merciful.",
       words: [
-        { uthmani: "ٱلرَّحْمَٰنِ", translit: "r-raḥmāni", rules: ["sun_letter", "madd_natural"], madd: "natural" },
-        { uthmani: "ٱلرَّحِيمِ", translit: "r-raḥīm", rules: ["sun_letter", "madd_natural"], madd: "natural" },
+        { uthmani: "ٱلرَّحْمَٰنِ", translit: "r-raḥmāni", madd: "natural" },
+        { uthmani: "ٱلرَّحِيمِ", translit: "r-raḥīm", madd: "natural" },
       ],
     },
     {
@@ -53,9 +57,9 @@ export const fatiha: Surah = {
       translit: "Māliki yawmi d-dīn",
       translation: "Master of the Day of Judgement.",
       words: [
-        { uthmani: "مَٰلِكِ", translit: "māliki", rules: ["madd_natural"], madd: "natural" },
-        { uthmani: "يَوْمِ", translit: "yawmi", rules: ["leen"] },
-        { uthmani: "ٱلدِّينِ", translit: "d-dīn", rules: ["sun_letter", "madd_natural"], madd: "natural" },
+        { uthmani: "مَٰلِكِ", translit: "māliki", madd: "natural" },
+        { uthmani: "يَوْمِ", translit: "yawmi" },
+        { uthmani: "ٱلدِّينِ", translit: "d-dīn", madd: "natural" },
       ],
     },
     {
@@ -63,10 +67,10 @@ export const fatiha: Surah = {
       translit: "Iyyāka naʿbudu wa-iyyāka nastaʿīn",
       translation: "You alone we worship, and You alone we ask for help.",
       words: [
-        { uthmani: "إِيَّاكَ", translit: "iyyāka", rules: ["shaddah", "madd_natural"], madd: "natural" },
-        { uthmani: "نَعْبُدُ", translit: "naʿbudu", rules: [] },
-        { uthmani: "وَإِيَّاكَ", translit: "wa-iyyāka", rules: ["shaddah", "madd_natural"], madd: "natural" },
-        { uthmani: "نَسْتَعِينُ", translit: "nastaʿīn", rules: ["madd_natural"], madd: "natural" },
+        { uthmani: "إِيَّاكَ", translit: "iyyāka", madd: "natural" },
+        { uthmani: "نَعْبُدُ", translit: "naʿbudu" },
+        { uthmani: "وَإِيَّاكَ", translit: "wa-iyyāka", madd: "natural" },
+        { uthmani: "نَسْتَعِينُ", translit: "nastaʿīn", madd: "natural" },
       ],
     },
     {
@@ -74,9 +78,9 @@ export const fatiha: Surah = {
       translit: "Ihdinā ṣ-ṣirāṭa l-mustaqīm",
       translation: "Guide us to the straight path.",
       words: [
-        { uthmani: "ٱهْدِنَا", translit: "ihdinā", rules: ["madd_natural"], madd: "natural" },
-        { uthmani: "ٱلصِّرَٰطَ", translit: "ṣ-ṣirāṭa", rules: ["sun_letter", "tafkheem", "madd_natural"], madd: "natural" },
-        { uthmani: "ٱلْمُسْتَقِيمَ", translit: "l-mustaqīm", rules: ["moon_letter", "madd_natural"], madd: "natural" },
+        { uthmani: "ٱهْدِنَا", translit: "ihdinā", madd: "natural" },
+        { uthmani: "ٱلصِّرَٰطَ", translit: "ṣ-ṣirāṭa", heavy: true, madd: "natural" },
+        { uthmani: "ٱلْمُسْتَقِيمَ", translit: "l-mustaqīm", madd: "natural" },
       ],
     },
     {
@@ -85,16 +89,33 @@ export const fatiha: Surah = {
       translation:
         "The path of those You have blessed — not of those who earned Your anger, nor of those who went astray.",
       words: [
-        { uthmani: "صِرَٰطَ", translit: "ṣirāṭa", rules: ["tafkheem", "madd_natural"], madd: "natural" },
-        { uthmani: "ٱلَّذِينَ", translit: "lladhīna", rules: ["sun_letter", "madd_natural"], madd: "natural" },
-        { uthmani: "أَنْعَمْتَ", translit: "anʿamta", rules: ["izhar"] },
-        { uthmani: "عَلَيْهِمْ", translit: "ʿalayhim", rules: ["leen"] },
-        { uthmani: "غَيْرِ", translit: "ghayri", rules: ["leen"] },
-        { uthmani: "ٱلْمَغْضُوبِ", translit: "l-maghḍūbi", rules: ["moon_letter", "tafkheem", "madd_natural"], madd: "natural" },
-        { uthmani: "عَلَيْهِمْ", translit: "ʿalayhim", rules: ["leen"] },
-        { uthmani: "وَلَا", translit: "wa-lā", rules: ["madd_natural"], madd: "natural" },
-        { uthmani: "ٱلضَّآلِّينَ", translit: "ḍ-ḍāllīn", rules: ["sun_letter", "tafkheem", "madd_lazim"], madd: "lazim" },
+        { uthmani: "صِرَٰطَ", translit: "ṣirāṭa", heavy: true, madd: "natural" },
+        { uthmani: "ٱلَّذِينَ", translit: "lladhīna", madd: "natural" },
+        { uthmani: "أَنْعَمْتَ", translit: "anʿamta" },
+        { uthmani: "عَلَيْهِمْ", translit: "ʿalayhim" },
+        { uthmani: "غَيْرِ", translit: "ghayri" },
+        { uthmani: "ٱلْمَغْضُوبِ", translit: "l-maghḍūbi", heavy: true, madd: "natural" },
+        { uthmani: "عَلَيْهِمْ", translit: "ʿalayhim" },
+        { uthmani: "وَلَا", translit: "wa-lā", madd: "natural" },
+        { uthmani: "ٱلضَّآلِّينَ", translit: "ḍ-ḍāllīn", heavy: true },
       ],
     },
   ],
+};
+
+// madd_natural is coloured here and only here: Al-Fatiha is where it is learnt.
+export const fatiha: Surah = {
+  ...text,
+  ayat: text.ayat.map((a, vi) => {
+    const listed = new Map((table as unknown as RuleTable)[vi]);
+    return {
+      ...a,
+      words: a.words.map(({ heavy, madd, ...w }, i): Word => {
+        const rules = rulesFor(listed.get(i + 1) ?? [], w.uthmani, { natural: true });
+        if (heavy) rules.push("tafkheem");
+        const length = wordMadd(rules) ?? madd;
+        return length ? { ...w, rules, madd: length } : { ...w, rules };
+      }),
+    };
+  }),
 };
