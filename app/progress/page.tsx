@@ -10,7 +10,7 @@ export default function ProgressPage() {
   return (
     <>
       <PageHeader title="Progress" />
-      <main className="mx-auto max-w-3xl px-4 pb-16 pt-4">
+      <main className="page pb-8 pt-4">
         <ProgressDashboard />
       </main>
     </>

@@ -7,13 +7,11 @@
 // red, and the reciter is told we could not hear that part.
 
 import type { AlignedWord, AlignmentResult, WordStatus } from "@/lib/align";
-import { evaluateMadd, type TimedWord, type TimingReport } from "@/lib/tajweed/timing";
 import type { TimeRange } from "@/lib/review";
-import type { Word } from "@/lib/quran/types";
 import { alignWindow } from "./align";
 import { CLOSE, CORRECT } from "./phonetic";
 import { isQuranWord } from "./lexicon";
-import { bestMarks, voicedSeconds, type FollowState, type PieceRecord } from "./follower";
+import { bestMarks, voicedSeconds, type FollowState, type PieceRecord, type VowelCheck } from "./follower";
 
 /** Voice the model produced no word for, at least this long, makes the words
  *  around it unclear instead of skipped. */
@@ -39,13 +37,14 @@ export interface Verdict {
   transcript: string;
   engine: string;
   alignment: AlignmentResult;
-  timing: TimingReport;
   score: number;
   summary: string;
   matchRate: number;
   reliable: boolean;
   /** Words in the recited span we could not hear well enough to judge. */
   unclear: number;
+  /** How the vowels of the words heard were checked (words, not vowels). */
+  vowels: Record<VowelCheck, number>;
   /** Where each recited word sits in the recording (for "hear yourself"). */
   clips: Record<number, TimeRange>;
   /** Mistakes with their kind, in text order. */
@@ -112,8 +111,6 @@ function timeOf(p: PieceRecord, refIndex: number): TimeRange | null {
 }
 
 export interface VerdictOptions {
-  /** The text words (for the madd check). */
-  words: Word[];
   engine: string;
 }
 
@@ -154,24 +151,8 @@ export function verdictOf(state: FollowState, opts: VerdictOptions): Verdict {
   const accuracy = judged.length ? judged.reduce((t, w) => t + w.score, 0) / judged.length : 0;
   const unclear = words.length - judged.length;
 
-  // Madd timing from the words that carry a duration. Word timestamps are too
-  // coarse to judge a two-count madd (measured: four of Alafasy's flagged as
-  // rushed), so only the six-count madd lazim is judged, and only when it is
-  // held for less than half its expected length.
-  const timed: TimedWord[] = [];
-  const expected: { norm: string; madd?: "natural" | "lazim"; refIndex: number }[] = [];
-  for (const w of words) {
-    const c = clips[w.refIndex];
-    if (!c || w.status !== "correct") continue;
-    const madd = opts.words[w.refIndex]?.madd;
-    timed.push({ word: w.expected, start: c.start, end: c.end });
-    expected.push({ norm: w.expected, madd: madd === "lazim" ? "lazim" : undefined, refIndex: w.refIndex });
-  }
-  const timing = evaluateMadd(timed, expected, 0.5);
-  const rushed = timing.checks.filter((c) => c.verdict === "rushed").length;
-  const maddPenalty = timing.checks.length ? (rushed / timing.checks.length) * 10 : 0;
   // 100 means every word heard was said right: a nearly-right word never rounds up to it.
-  const raw = Math.max(0, Math.round(accuracy * 100 - maddPenalty));
+  const raw = Math.round(accuracy * 100);
   const score = correct < judged.length ? Math.min(99, raw) : raw;
 
   const heardTokens = aligned.reduce((s, p) => s + p.tokens.length, 0);
@@ -202,6 +183,14 @@ export function verdictOf(state: FollowState, opts: VerdictOptions): Verdict {
     else if (m?.corrected) mistakes.push({ refIndex: w.refIndex, kind: "corrected", heard: null });
   }
 
+  // Only words whose letters were heard: a word said as another, skipped or
+  // unheard has no vowels to speak of.
+  const vowels: Verdict["vowels"] = { sound: 0, written: 0, none: 0 };
+  for (const w of words) {
+    const m = best.get(w.refIndex);
+    if (m?.vowels && (w.status === "correct" || w.status === "close" || (w.status === "wrong" && m.vowel))) vowels[m.vowels]++;
+  }
+
   const jumps = aligned
     .filter((p) => p.jumped && p.align)
     .map((p) => ({ fromVerse: state.ref.ayah[Math.min(p.from, state.ref.ayah.length - 1)], toVerse: state.ref.ayah[p.align!.start] }));
@@ -211,12 +200,12 @@ export function verdictOf(state: FollowState, opts: VerdictOptions): Verdict {
     transcript,
     engine: opts.engine,
     alignment,
-    timing,
     score,
-    summary: summaryOf(words, rushed, timing.checks.length),
+    summary: summaryOf(words),
     matchRate,
     reliable,
     unclear,
+    vowels,
     clips,
     mistakes,
     jumps,
@@ -505,7 +494,7 @@ function runVerdict(
   return tail + head >= UNEXPLAINED_S ? "unclear" : "missing";
 }
 
-function summaryOf(words: AlignedWord[], rushed: number, maddTotal: number): string {
+function summaryOf(words: AlignedWord[]): string {
   const judged = words.filter((w) => w.status !== "unclear");
   if (judged.length === 0) {
     return "We couldn't match your recitation to these verses. Try reciting a passage you can see on screen.";
@@ -520,7 +509,5 @@ function summaryOf(words: AlignedWord[], rushed: number, maddTotal: number): str
   if (missing > 0) parts.push(`${missing} word${missing > 1 ? "s" : ""} skipped.`);
   if (wrong > 0) parts.push(wrong > 1 ? `${wrong} words need work.` : "1 word needs work.");
   if (unclear > 0) parts.push(`${unclear} word${unclear > 1 ? "s" : ""} we could not hear clearly, so they are not counted.`);
-  if (maddTotal > 0 && rushed > 0) parts.push(`${rushed} elongation${rushed > 1 ? "s" : ""} may have been rushed.`);
-  else if (maddTotal > 0) parts.push("Elongations look well held.");
   return parts.join(" ");
 }

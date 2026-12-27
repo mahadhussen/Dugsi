@@ -123,7 +123,7 @@ export default function ReciterPicker() {
                 </Section>
               )}
               {filtered.length === 0 && (
-                <div className="p-6 text-center text-base font-semibold text-ink/50">
+                <div className="p-6 text-center text-base font-semibold text-ink/70">
                   No reciter matches.
                   {filtering && (
                     <button
@@ -140,7 +140,7 @@ export default function ReciterPicker() {
                   )}
                 </div>
               )}
-              <p className="px-4 pb-4 pt-2 text-xs font-semibold text-ink/40">
+              <p className="px-4 pb-4 pt-2 text-xs font-semibold text-ink/70">
                 {RECITERS.length} reciters, all Hafs ʿan ʿĀṣim, streamed from everyayah.com — and from mp3quran.net for the
                 Sheikhs who were only ever recorded as whole surahs. Those play a surah at a time, without word highlighting, and
                 a single tapped verse is read in the default voice. Portraits come from Wikipedia where available. If a Sheikh
@@ -169,7 +169,7 @@ function Chip({ on, onClick, label }: { on: boolean; onClick: () => void; label:
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="sticky top-0 z-10 bg-surface/95 px-4 pb-1 pt-3 text-xs font-extrabold uppercase tracking-wide text-ink/50 backdrop-blur">
+      <p className="sticky top-0 z-10 bg-surface/95 px-4 pb-1 pt-3 text-xs font-extrabold uppercase tracking-wide text-ink/70 backdrop-blur">
         {title}
       </p>
       <ul>{children}</ul>
@@ -195,8 +195,8 @@ function Row({ r, current, fav, onPick }: { r: Reciter; current: boolean; fav: b
           <span className="truncate text-lg font-bold text-ink">{r.name}</span>
           {current && <span className="shrink-0 rounded-full bg-emerald px-2 py-0.5 text-xs font-bold text-white">Chosen</span>}
         </span>
-        {r.note && <span className="block truncate text-sm font-semibold text-ink/55">{r.note}</span>}
-        <span className="mt-1 flex flex-wrap items-center gap-1 text-xs font-semibold text-ink/50">
+        {r.note && <span className="block truncate text-sm font-semibold text-ink/70">{r.note}</span>}
+        <span className="mt-1 flex flex-wrap items-center gap-1 text-xs font-semibold text-ink/70">
           <Badge>{STYLE_LABEL[r.style]}</Badge>
           <Badge>{r.country}</Badge>
           {hasSurahTiming(r.id) ? (
@@ -230,7 +230,7 @@ function Row({ r, current, fav, onPick }: { r: Reciter; current: boolean; fav: b
 
 function Badge({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "good" | "neutral" | "muted" }) {
   const cls =
-    tone === "good" ? "bg-emerald/10 text-emerald-bright" : tone === "muted" ? "bg-ink/5 text-ink/45" : "bg-ink/5 text-ink/60";
+    tone === "good" ? "bg-emerald/10 text-emerald-bright" : tone === "muted" ? "bg-ink/5 text-ink/70" : "bg-ink/5 text-ink/70";
   return <span className={`rounded-full px-2 py-0.5 ${cls}`}>{children}</span>;
 }
 

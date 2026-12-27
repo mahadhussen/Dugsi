@@ -19,11 +19,21 @@ export interface Settings {
   liveMistakes: boolean;
   /** Prefer Tarteel's Quran-tuned Whisper for the precise check (falls back automatically). */
   quranModel: boolean;
+  /** Listen for tajweed after each recitation (a second, small model). */
+  checkTajweed: boolean;
+  /** How long this reader holds madd munfasil: 2 counts, or 4 to 5. Both are
+   *  known ways of reading Hafs; at 2 the ear never remarks on it. */
+  munfasil: 2 | 4;
   /** Stop the recording by itself after a long silence at the end. */
   autoStop: boolean;
   /** Show the translation / transliteration under each verse of the mushaf. */
   showTranslation: boolean;
   showTranslit: boolean;
+  /** Under each dua: the words in Latin letters, and what they mean. */
+  duaTranslit: boolean;
+  duaTranslation: boolean;
+  /** Duas kept as favourites, by their number in Hisn al-Muslim. */
+  duaSaved: number[];
   /** Light (printed mushaf) or dark. */
   theme: "light" | "dark";
   /** Colour tajweed rules on the page (off = plain black text, like the printed mushaf). */
@@ -43,9 +53,14 @@ export const DEFAULT_SETTINGS: Settings = {
   monthlyMemorise: 10,
   liveMistakes: true,
   quranModel: true,
+  checkTajweed: true,
+  munfasil: 2,
   autoStop: false,
   showTranslation: false,
   showTranslit: false,
+  duaTranslit: true,
+  duaTranslation: true,
+  duaSaved: [],
   theme: "light",
   showTajweed: false,
   reminderEnabled: false,
@@ -79,9 +94,14 @@ function sanitize(x: Partial<Settings> | null | undefined): Settings {
     monthlyMemorise: num(s.monthlyMemorise, 10, 1, 1000),
     liveMistakes: s.liveMistakes !== false,
     quranModel: s.quranModel !== false,
+    checkTajweed: s.checkTajweed !== false,
+    munfasil: s.munfasil === 4 ? 4 : 2,
     autoStop: !!s.autoStop,
     showTranslation: !!s.showTranslation,
     showTranslit: !!s.showTranslit,
+    duaTranslit: s.duaTranslit !== false,
+    duaTranslation: s.duaTranslation !== false,
+    duaSaved: Array.isArray(s.duaSaved) ? [...new Set(s.duaSaved.filter((d) => Number.isInteger(d) && d >= 1 && d <= 267))] : [],
     theme: s.theme === "dark" ? "dark" : "light",
     showTajweed: !!s.showTajweed,
     reminderEnabled: !!s.reminderEnabled,

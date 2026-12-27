@@ -25,13 +25,23 @@ app says so on screen.
    word is laid against the verified Uthmani text by a deterministic follower.
    Every word is marked **correct / nearly / wrong / skipped**, or faded
    **not heard** when there was voice the model could not make out.
+1b. **Every dua in Hisn al-Muslim, with sound.** 267 items in Arabic with
+   transliteration, English and a recording. The app works out from the prayer
+   times which ones belong to this moment (morning adhkar, after Dhuhr, before
+   sleep), and you can filter by time, topic, length or Quran, search in English,
+   Swedish, Arabic or transliteration, play one or the whole list, count and save.
 2. **One engine, chosen for you.** The Quran model when it can run here;
    otherwise the browser's speech service, said plainly on screen.
-3. **Acoustic madd-timing.** From the model's word timestamps Dugsi flags a
-   six-count madd held for less than half its length (⏱) — e.g. in
-   *aḍ-ḍāāāllīn*. Two-count madds are not judged: the timestamps are too coarse.
+3. **Tajweed heard, not guessed.** On a computer a small model (26 MB, on your
+   device) writes down how your words sounded: how long each madd was held,
+   whether a noon was hidden, whether a qalqalah letter bounced. Plain
+   arithmetic (`lib/tajweed/judge.ts`) compares that with how the verse should
+   sound and speaks up only when a slip explains the sound clearly better. The
+   remarks stand beside the score and never change it.
 4. **Tajweed guide.** The surah is rendered with colour-coded tajweed rules
-   (madd, sun/moon letters, leen, lām of Allah, tafkhīm, …) to learn as you read.
+   (four kinds of long madd, ikhfāʾ, iqlāb, idghām, ghunnah, qalqalah,
+   sun/moon letters, lām of Allah, …) to learn as you read. The positions come
+   from a table (cpfair/quran-tajweed, changed), not from guessing at the letters.
 5. **Listen to the whole Quran, in your Sheikh's voice.** A reciter library
    of 40+ qaris, all Hafs ʿan ʿĀṣim, from Alafasy, Al-Husary, Abdul Basit and
    Al-Minshawi (murattal, mujawwad and teaching recordings) to the imams of the
@@ -60,9 +70,12 @@ app says so on screen.
    bright summer nights, offline and server-free. A built-in adhan player lets
    you choose a call-to-prayer recording and listen whenever you like.
 
-7. **Vowels too.** The Quran model writes the short vowels it hears, so a word
-   with the right letters but a wrong fatha, damma or kasra is marked yellow
-   ("wrong vowel: you said مَالِكُ (damma, the text has kasra)").
+7. **Vowels too.** A word with the right letters but a wrong fatha, damma or
+   kasra is marked yellow ("wrong vowel: you said مَالِكُ (damma, the text has
+   kasra)"). On a computer a second Quran model weighs the short vowels
+   against the sound (`lib/follow/vowel-judge.ts`); on a phone the vowels the
+   listening model wrote are compared (`lib/follow/harakat.ts`). The result
+   says which of the two was used, and on what (graphics chip or processor).
 8. **Live following.** While you recite, the green flows along the words you
    are saying; once a piece is judged, words said right stay green, words
    said as another turn yellow and skipped words grey; added
@@ -173,12 +186,56 @@ updated.
 
 - The Quran model is about 93 % word-accurate on recitation, so it can still
   slip — a word marked wrong may be the recogniser, not the reciter (tap
-  "You" to hear yourself). Dugsi judges words, not vowel marks.
-- Madd-timing is a timestamp **heuristic**, not a phonetic measurement. It flags
-  obviously rushed elongations; it does not judge makharij or ghunnah quality.
-- The model downloads once (about 67 MB) and is slower on older phones without
-  a usable graphics chip; the browser's speech service stands in where it
-  cannot run.
+  "You" to hear yourself).
+- Short vowels (fatha, kasra, damma) are judged too, on a computer by a second
+  model that checks them against the sound. Measured in December 2026 by
+  running the app's engine on recordings, outside the browser: on 6 reciters
+  the vowel model was not trained on (163 minutes, 5 881 words) it called 2
+  right words a wrong vowel. Of 56 deliberate vowel mistakes read by a
+  synthetic voice it showed 41 (34 the way a phone does it). In 405 clips from
+  a public set of recitation mistakes, ones in which a listener had marked no
+  mistake, it called 11 of 2 430 words a wrong vowel (42 the way a phone does
+  it), and on 159 students' recordings of one verse 3 of 1 159; nobody has
+  listened again to hear which of these were slips. It has not been measured
+  on children, or on a person reciting to the app in a room. Three of the six
+  reciters may have helped its author choose which version of the model to
+  keep; the other three played no part (per reciter:
+  `lib/listen/vowel-measured.ts`). It was trained on correct recitation only,
+  so it can lean toward the right vowel, and earlier numbers here ("no false
+  alarm on 14 masters") were from reciters it was trained on, so they said
+  little.
+- On a phone, for now, the vowels come from what the listening model wrote.
+  The same goes for a piece on a computer when the vowel model never got to a
+  piece in time (it waits up to a minute after you stop) or failed on it; the
+  result says how many words were checked which way. While the
+  browser's own speech service listens, the vowels are not checked, only the
+  words.
+- The ending of a word you pause on, or of a verse, is never judged (waqf), nor
+  a vowel before a long vowel, nor any vowel in a word the listening model
+  could not make out.
+- Tajweed: Measured in December 2026 by running the app's engine on
+  recordings, outside the browser. It misses most slips: on 159 students'
+  recordings of one verse, marked by an expert, it caught 12 of 39 rushed
+  munfaṣil madds, 15 of 58 missing qalqalahs, 12 of 94 clear noons where
+  ikhfāʾ belongs and 4 of 11 short natural madds, with 1 remark on something
+  that was right. On 7 reciters it is not known to have been trained on (271
+  minutes) it remarked on 13 of 5 632 places, and on 7 of 150 munfaṣil madds,
+  all in one reciter's voice. On 55 recordings from a public set of recitation
+  mistakes, in clips a listener had marked no mistake in, it remarked on 4 of
+  563 places and on 1 of 15 munfaṣil madds; 11 of the 55 got no verdict at
+  all. Muttaṣil, lāzim, shaddah and idghām have not been measured on real
+  slips. It would rather stay silent than be wrong. The first and last word of
+  a verse are mostly judged only when you pause for about a second between
+  verses. It never says a madd was too long, does not judge the madd at a stop
+  (2, 4 and 6 are all right), nor heavy and light letters, nor makharij.
+  Ghunnah, iqlāb and ikhfāʾ shafawī are judged but not shown until a teacher
+  has listened to the places it flags. Madd munfaṣil is only judged for who
+  chose 4 to 5 counts in Options.
+- On a phone the tajweed model is off until it has been tried on real phones
+  (open the page once with `?tajweed=on` to try it).
+- The model downloads once (about 67 MB; the vowel model on a computer about
+  241 MB more, the tajweed model 26 MB) and is slower on older phones without a usable graphics chip;
+  the browser's speech service stands in where it cannot run.
 - **Always learn tajweed with a qualified teacher.** This is a practice aid.
 
 ---
@@ -235,13 +292,17 @@ lib/
   reciter-store.ts         Shared, persisted "current Sheikh" choice
   prayer-times.ts          On-device prayer times (adhan lib, MWL + 1/7-night)
   adhan-audio.ts           Adhan recording catalogue
-  quran/fatiha.ts          Verified text + per-word tajweed metadata
+  quran/fatiha.ts          Verified text + transliteration of Al-Fatiha
+  quran/rules/<surah>.json Tajweed rules per word (from cpfair, CC BY 4.0, changed)
   arabic.ts                Normalisation, tokenisation, similarity
   align.ts                 Needleman–Wunsch word alignment (heard vs expected)
-  analyze.ts               Orchestrates alignment + timing + scoring (client-side)
+  analyze.ts               Orchestrates alignment + scoring (client-side)
   speech/recognizer.ts     Web Speech API wrapper (Fast engine)
-  tajweed/rules.ts         Rule colours + descriptions
-  tajweed/timing.ts        Madd-timing engine (Whisper word timestamps)
+  tajweed/table.ts         Reads the rule table onto the words
+  tajweed/rules.ts         Rule colours + descriptions (colours in app/globals.css)
+  tajweed/sound-text.ts    How the words should sound, in the tajweed model's signs
+  tajweed/judge.ts         The tajweed judge: likelihood ratios and lengths, no model
+  tajweed/limits.ts        When a rule counts as broken
 ```
 
 Recognition + analysis both run in the browser, so the deployed app needs no
@@ -284,8 +345,7 @@ detail in the cloud).
 
 ## Roadmap
 
-- Quran-tuned acoustic model + real phonetic tajweed (makharij, ghunnah,
-  qalqalah) beyond the current madd-timing heuristic.
+- Tajweed on phones, and ghunnah shown, once each has been tried for real.
 - Listen-then-recite drill loops per verse (play the qari, recite, auto-check,
   advance on three clean passes).
 - Real push reminders if the project ever gets a (free) backend worker.

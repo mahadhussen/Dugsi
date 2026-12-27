@@ -11,7 +11,7 @@ export default function PrayerPage() {
   return (
     <>
       <PageHeader title="Prayer times" sub="Gothenburg" />
-      <main className="mx-auto max-w-3xl px-4 pb-24 pt-4">
+      <main className="page pb-8 pt-4">
         <PrayerView />
       </main>
     </>

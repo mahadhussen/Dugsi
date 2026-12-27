@@ -30,7 +30,9 @@ function initials(r: Reciter): string {
  */
 export default function ReciterAvatar({ reciter, size = 44, className = "" }: { reciter: Reciter; size?: number; className?: string }) {
   const article = reciter.wikipedia;
-  const [photo, setPhoto] = useState<string | null | undefined>(() => (article ? cachedPhoto(article) : null));
+  // The kept portrait is read after the first paint: the page was written
+  // without it, and React must find what was written.
+  const [photo, setPhoto] = useState<string | null | undefined>(article ? undefined : null);
   useEffect(() => {
     if (!article) return;
     let cancelled = false;

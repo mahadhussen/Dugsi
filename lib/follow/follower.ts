@@ -19,7 +19,7 @@ import { tokenize } from "@/lib/arabic";
 import { alignWindow, placePiece, type Alignment } from "./align";
 import { CLOSE, CORRECT, spoken, wordSim } from "./phonetic";
 import { isQuranWord } from "./lexicon";
-import { vowelSlip, type VowelSlip } from "./harakat";
+import { hasShortVowel, vowelSlip, type VowelSlip } from "./harakat";
 import type { RefText } from "./text";
 
 /** One decoded piece, as the pipeline delivers it. Times are seconds on the
@@ -68,8 +68,42 @@ export interface PieceRecord {
   confirmsHeld?: boolean;
 }
 
+/** A wrong vowel the vowel model heard on one text word. */
+export interface CtcVowel {
+  slip: VowelSlip;
+  /** The word as said: the text word with the vowel heard. */
+  said: string;
+}
+
+/** What the vowel model made of one piece. */
+export interface PieceVowels {
+  /** The text words whose vowels it weighed. A word of the piece that is not
+   *  here was not heard as itself: nothing is known about its vowels. */
+  weighed: ReadonlySet<number>;
+  /** Those of them said with a wrong vowel. */
+  wrong: ReadonlyMap<number, CtcVowel>;
+}
+
+/** What the vowel model judged, and what it still has to, by piece (input id).
+ *  A piece in neither was never judged (too slow, a failed run, a crash): its
+ *  vowels are the listening model's to tell, as where there is no vowel model. */
+export interface VowelBook {
+  pieces: ReadonlyMap<number, PieceVowels>;
+  /** Waiting for an answer: nothing is said about these vowels yet. */
+  pending: ReadonlySet<number>;
+}
+
+/**
+ * How a word's vowels were checked: against the sound (the vowel model), only
+ * against the marks the listening model wrote, or not at all.
+ */
+export type VowelCheck = "sound" | "written" | "none";
+
 export interface FollowState {
   ref: RefText;
+  /** Present when the vowel model judges this attempt: it alone decides the
+   *  vowels of the pieces it judged. */
+  vowels?: VowelBook;
   /** The practised part of the text, [start, end) word indices. */
   start: number;
   end: number;
@@ -367,6 +401,8 @@ export interface Mark {
   heard: string | null;
   /** Said with another short vowel than the text has (letters right). */
   vowel?: VowelSlip;
+  /** How its vowels were checked (a word whose letters were heard). */
+  vowels?: VowelCheck;
   /** How alike the heard word was (0 for a skipped word). */
   sim: number;
   piece: number;
@@ -389,19 +425,36 @@ export function bestMarks(state: FollowState): Map<number, Mark> {
         : joined === "wrong" && !isQuranWord(heard.replace(/ /g, ""))
           ? "unclear"
           : joined;
-      // Letters right, a vowel wrong: the model writes the vowels it hears.
-      // Not at a pause, where the ending is not voiced (waqf).
+      // Letters right, a vowel wrong. The vowel model where it judged this
+      // piece; else the vowels the listening model wrote. Never at a pause,
+      // where the ending is not voiced (waqf).
       let said = heard;
       let vowel: VowelSlip | undefined;
-      if (one && (st === "correct" || st === "close") && p.input.words?.length) {
-        const raw = p.input.words[p.tokenWord[pair.heard]]?.text ?? "";
-        const k = pair.ref;
-        const paused = pair === p.align.pairs[p.align.pairs.length - 1] || k + 1 >= state.ref.norm.length || state.ref.ayah[k + 1] !== state.ref.ayah[k];
-        const slip = raw ? vowelSlip(raw, state.ref.uthmani[k], paused) : null;
-        if (slip) {
-          st = "wrong";
-          said = raw;
-          vowel = slip;
+      let check: VowelCheck | undefined;
+      if (st === "correct" || st === "close") {
+        const judged = state.vowels?.pieces.get(p.input.id);
+        const raw = one ? (p.input.words?.[p.tokenWord[pair.heard]]?.text ?? "") : "";
+        check = "none";
+        if (judged) {
+          const v = pair.refEnd - pair.ref === 1 ? judged.wrong.get(pair.ref) : undefined;
+          let all = true;
+          for (let k = pair.ref; k < pair.refEnd; k++) all &&= judged.weighed.has(k);
+          if (all) check = "sound";
+          if (v) {
+            st = "wrong";
+            said = v.said;
+            vowel = v.slip;
+          }
+        } else if (!state.vowels?.pending.has(p.input.id) && hasShortVowel(raw)) {
+          check = "written";
+          const k = pair.ref;
+          const paused = pair === p.align.pairs[p.align.pairs.length - 1] || k + 1 >= state.ref.norm.length || state.ref.ayah[k + 1] !== state.ref.ayah[k];
+          const slip = vowelSlip(raw, state.ref.uthmani[k], paused);
+          if (slip) {
+            st = "wrong";
+            said = raw;
+            vowel = slip;
+          }
         }
       }
       for (let k = pair.ref; k < pair.refEnd; k++) {
@@ -409,7 +462,7 @@ export function bestMarks(state: FollowState): Map<number, Mark> {
         const prev = out.get(k);
         if (!prev || RANK[st] > RANK[prev.status]) {
           // Said wrong once, right later (in any number of steps): corrected.
-          out.set(k, { status: st, heard: said, vowel, sim: pair.sim, piece: pi, corrected: st !== "wrong" && everWrong.has(k) });
+          out.set(k, { status: st, heard: said, vowel, vowels: check, sim: pair.sim, piece: pi, corrected: st !== "wrong" && everWrong.has(k) });
         }
       }
     }

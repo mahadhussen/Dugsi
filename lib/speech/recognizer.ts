@@ -1,9 +1,9 @@
-// Free, on-device speech recognition using the browser's Web Speech API.
-// No API key, no server, no per-use cost — the audio never leaves the device.
+// Free speech recognition through the browser's Web Speech API: no key, no cost.
+// Where the sound goes is the browser's business (Chrome sends it to Google),
+// and the screen says so.
 //
-// The API recognises live (not record-then-send) and gives no word-level
-// timestamps, so the experimental madd-timing feature is simply skipped for
-// this engine. Accuracy on classical/Quranic Arabic is decent but not perfect.
+// It recognises live (not record-then-send) and gives no word times and no
+// vowel marks, so neither vowels nor tajweed are checked with it.
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 

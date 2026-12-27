@@ -8,7 +8,13 @@
 // don't line up one-to-one.
 
 import { normalizeWord, similarity } from "@/lib/arabic";
-import type { TimedWord } from "@/lib/tajweed/timing";
+
+/** A word with its times in the recording. */
+export interface TimedWord {
+  word: string;
+  start: number;
+  end: number;
+}
 
 export interface HeardWord {
   refIndex: number;

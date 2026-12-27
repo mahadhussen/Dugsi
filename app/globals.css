@@ -8,8 +8,16 @@
    opacity. ---- */
 :root {
   --font-ui: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
-  --font-arabic: "Amiri", "Scheherazade New", serif;
+  /* Named apart from the variable next/font sets on <html>: the same name here
+     would hide it, and the phone's own font would draw the Arabic instead. */
+  --font-arabic: var(--font-amiri), "Amiri", "Scheherazade New", serif;
   --font-quran: var(--font-hafs), var(--font-amiri-quran), "Amiri", "Scheherazade New", serif;
+
+  /* The page fills the screen: a narrow margin, never a frame in the middle. */
+  --gutter: clamp(16px, 3vw, 48px);
+  --rail: 6.25rem;
+  /* Where floating controls rest: above the tabs, or near the edge without them. */
+  --dock: 5.6rem;
 
   --c-ink: 46 38 30;
   --c-shell: 245 239 226;
@@ -18,9 +26,29 @@
   --c-paper: 255 253 248;
   --c-paper-deep: 240 232 216;
   --c-paper-ink: 33 27 22;
-  --c-gold-soft: 154 116 38;
+  --c-gold-soft: 128 94 26;
   --c-emerald-bright: 14 106 79;
   --c-shadow: 70 50 20;
+
+  /* tajweed colours: at least 4.5:1 on paper and card (scripts/tajweed-contrast.ts) */
+  --tj-madd-lazim: 142 14 14;
+  --tj-madd-muttasil: 196 22 28;
+  --tj-madd-munfasil: 194 24 91;
+  --tj-madd-aarid: 163 74 116;
+  --tj-madd-natural: 150 84 92;
+  --tj-ghunnah: 31 122 31;
+  --tj-ikhfa: 0 108 120;
+  --tj-iqlab: 20 102 143;
+  --tj-idgham-ghunnah: 90 107 0;
+  --tj-idgham: 88 103 118;
+  --tj-ikhfa-shafawi: 0 117 90;
+  --tj-idgham-shafawi: 79 115 80;
+  --tj-lam-jalalah: 107 47 196;
+  --tj-sun-letter: 117 104 90;
+  --tj-moon-letter: 133 87 0;
+  --tj-qalqalah: 31 69 201;
+  --tj-tafkheem: 163 70 8;
+  --tj-shaddah: 139 44 143;
 
   --good: #17915f;
   --bad: #d0382c;
@@ -46,6 +74,26 @@
   --c-emerald-bright: 92 210 160;
   --c-shadow: 0 0 0;
 
+  /* tajweed colours: at least 4.5:1 on paper and card (scripts/tajweed-contrast.ts) */
+  --tj-madd-lazim: 255 92 92;
+  --tj-madd-muttasil: 255 139 115;
+  --tj-madd-munfasil: 255 127 176;
+  --tj-madd-aarid: 238 170 202;
+  --tj-madd-natural: 230 184 176;
+  --tj-ghunnah: 116 218 116;
+  --tj-ikhfa: 79 211 227;
+  --tj-iqlab: 124 196 238;
+  --tj-idgham-ghunnah: 188 210 90;
+  --tj-idgham: 163 179 196;
+  --tj-ikhfa-shafawi: 69 214 168;
+  --tj-idgham-shafawi: 166 205 162;
+  --tj-lam-jalalah: 189 157 255;
+  --tj-sun-letter: 185 170 152;
+  --tj-moon-letter: 227 178 92;
+  --tj-qalqalah: 138 168 255;
+  --tj-tafkheem: 255 160 92;
+  --tj-shaddah: 227 140 230;
+
   --good: #5ad39f;
   --bad: #ff7b6e;
   --warn: #f5c451;
@@ -57,6 +105,35 @@
   --chart-2: #1f8a66;
   --chart-3: #2ab388;
   --chart-4: #5ad39f;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --dock: 1.25rem;
+  }
+}
+
+/* A phone on its side: the header scrolls away and the tabs lie flat, so the
+   text keeps most of the screen. */
+@media (max-height: 480px) and (max-width: 1023px) {
+  :root {
+    --dock: 2.9rem;
+  }
+  .page-header {
+    position: static;
+  }
+  .main-tabs a {
+    flex-direction: row;
+    justify-content: center;
+    padding-block: 0.25rem;
+  }
+  .main-tabs a > span {
+    width: 2.25rem;
+  }
+  .dua-player .card {
+    flex-wrap: nowrap;
+    padding-block: 0.25rem;
+  }
 }
 
 html {
@@ -80,6 +157,20 @@ body {
   direction: rtl;
   font-family: var(--font-arabic);
   line-height: 2.2;
+}
+
+.page {
+  padding-inline: var(--gutter);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+:focus-visible {
+  outline: 3px solid rgb(var(--c-emerald-bright));
+  outline-offset: 2px;
 }
 
 /* ---- Big, friendly controls ---- */
@@ -143,6 +234,63 @@ body {
   border-radius: 0.3rem;
 }
 
+/* ---- Tajweed: one colour per rule (lib/tajweed/rules.ts). Plain CSS, so no
+   class is purged, and listed before the recitation marks, which win. ---- */
+.tj-madd-lazim {
+  color: rgb(var(--tj-madd-lazim));
+}
+.tj-madd-muttasil {
+  color: rgb(var(--tj-madd-muttasil));
+}
+.tj-madd-munfasil {
+  color: rgb(var(--tj-madd-munfasil));
+}
+.tj-madd-aarid {
+  color: rgb(var(--tj-madd-aarid));
+}
+.tj-madd-natural {
+  color: rgb(var(--tj-madd-natural));
+}
+.tj-ghunnah {
+  color: rgb(var(--tj-ghunnah));
+}
+.tj-ikhfa {
+  color: rgb(var(--tj-ikhfa));
+}
+.tj-iqlab {
+  color: rgb(var(--tj-iqlab));
+}
+.tj-idgham-ghunnah {
+  color: rgb(var(--tj-idgham-ghunnah));
+}
+.tj-idgham {
+  color: rgb(var(--tj-idgham));
+}
+.tj-ikhfa-shafawi {
+  color: rgb(var(--tj-ikhfa-shafawi));
+}
+.tj-idgham-shafawi {
+  color: rgb(var(--tj-idgham-shafawi));
+}
+.tj-lam-jalalah {
+  color: rgb(var(--tj-lam-jalalah));
+}
+.tj-sun-letter {
+  color: rgb(var(--tj-sun-letter));
+}
+.tj-moon-letter {
+  color: rgb(var(--tj-moon-letter));
+}
+.tj-qalqalah {
+  color: rgb(var(--tj-qalqalah));
+}
+.tj-tafkheem {
+  color: rgb(var(--tj-tafkheem));
+}
+.tj-shaddah {
+  color: rgb(var(--tj-shaddah));
+}
+
 /* Recitation marks colour the letters themselves, like a teacher's pen:
    green said right, yellow said wrong, grey skipped, faded not heard.
    While reciting, the green flows along under the voice ("reading": passed,
@@ -180,6 +328,12 @@ body {
 .word-unclear {
   color: var(--muted);
   opacity: 0.55;
+}
+/* a tajweed remark: a dotted line under the word, whatever colour it has */
+.word-remark {
+  text-decoration: underline dotted 0.09em;
+  text-decoration-color: rgb(var(--c-gold-soft));
+  text-underline-offset: 0.42em;
 }
 /* the next word to recite while following live: a soft green line under it */
 .word-active {

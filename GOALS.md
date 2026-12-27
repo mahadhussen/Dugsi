@@ -50,3 +50,11 @@ och sparande.
 - [ ] Kräsen, Heisenberg mot BOB, Naadir CLEAN
 - [x] README, THIRD_PARTY och /about uppdaterade
 - [ ] PR med före- och efter-bevis
+
+## S8 — Dua och hela appens form (Mahad 2026-12-27)
+- [x] Alla 267 duor: arabiska, translitteration, översättning, inspelning
+- [x] Rätt duor för stunden, räknat ur bönetiderna
+- [x] Filter på tid, ämne, längd, Koranen och sparade, plus sökning på tre språk
+- [x] Lyssna på en dua eller hela listan, räkna, spara, dela
+- [x] Ny startsida med himlen över Göteborg, hel skärm överallt, list till vänster på dator
+- [ ] Naadir CLEAN och Mahads ja till produktion

@@ -64,15 +64,15 @@ export default function RecordingsPanel() {
     refresh();
   };
 
-  if (!recs) return <p className="text-xs text-ink/40">Loading…</p>;
+  if (!recs) return <p className="text-xs text-ink/70">Loading…</p>;
   if (recs.length === 0) {
-    return <p className="text-sm text-ink/55">No recordings on this device yet. Every recitation is recorded automatically so you can listen back — your audio never leaves your device.</p>;
+    return <p className="text-sm text-ink/70">No recordings on this device yet. Every recitation is recorded automatically so you can listen back — your audio never leaves your device.</p>;
   }
   const total = recs.reduce((a, r) => a + r.blob.size, 0);
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink/55">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink/70">
         <span>
           {recs.length} recording{recs.length > 1 ? "s" : ""} · {(total / 1024 / 1024).toFixed(1)} MB on this device · latest per surah
         </span>
@@ -82,7 +82,7 @@ export default function RecordingsPanel() {
             <button
               key={v}
               onClick={() => changeRate(v)}
-              className={`rounded-full px-2 py-0.5 font-medium ring-1 ${rate === v ? "bg-ink text-white ring-ink" : "ring-ink/15 hover:bg-ink/5"}`}
+              className={`rounded-full px-2 py-0.5 font-medium ring-1 ${rate === v ? "bg-ink text-surface ring-ink" : "ring-ink/15 hover:bg-ink/5"}`}
             >
               {v}×
             </button>
@@ -97,7 +97,7 @@ export default function RecordingsPanel() {
             <li key={r.surah} className="flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2 ring-1 ring-ink/5">
               <div className="min-w-0">
                 <div className="truncate text-sm font-medium text-ink">{meta?.transliteration ?? `Surah ${r.surah}`}</div>
-                <div className="text-xs text-ink/50">
+                <div className="text-xs text-ink/70">
                   {new Date(r.createdAt).toLocaleString()} · {(r.blob.size / 1024 / 1024).toFixed(1)} MB
                   {words > 0 ? ` · ${words} words timed` : ""}
                 </div>
@@ -106,7 +106,7 @@ export default function RecordingsPanel() {
                 <button
                   onClick={() => play(r)}
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition ${
-                    playing === r.surah ? "bg-ink text-white ring-ink" : "text-ink/80 ring-ink/20 hover:bg-ink/5"
+                    playing === r.surah ? "bg-ink text-surface ring-ink" : "text-ink/80 ring-ink/20 hover:bg-ink/5"
                   }`}
                 >
                   {playing === r.surah ? "■ Stop" : "▶ Play"}
@@ -114,7 +114,7 @@ export default function RecordingsPanel() {
                 <Link href={`/quran?surah=${r.surah}`} className="hidden rounded-full px-2.5 py-1 text-xs font-semibold text-emerald ring-1 ring-emerald/30 sm:inline">
                   Recite
                 </Link>
-                <button onClick={() => download(r)} aria-label="Download" title="Download" className="rounded-full px-2 py-1 text-xs text-ink/60 ring-1 ring-ink/15 hover:bg-ink/5">
+                <button onClick={() => download(r)} aria-label="Download" title="Download" className="rounded-full px-2 py-1 text-xs text-ink/70 ring-1 ring-ink/15 hover:bg-ink/5">
                   ⤓
                 </button>
                 <button onClick={() => void remove(r)} aria-label="Delete" title="Delete" className="rounded-full px-2 py-1 text-xs text-red-500 ring-1 ring-red-500/30 hover:bg-red-500/100/10">

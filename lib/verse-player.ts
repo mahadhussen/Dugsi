@@ -8,6 +8,7 @@ import { getListenState, onListenChange, pause as pauseListening, repeatRange, s
 import { getSelectedReciterId } from "./reciter-store";
 import { getReading } from "./reading-store";
 import { hasSurahTiming } from "./listen/surah-timing";
+import { claimSound } from "./sound-focus";
 
 let audio: HTMLAudioElement | null = null;
 let playingKey: string | null = null;
@@ -29,6 +30,7 @@ export function stopVerse(): void {
 
 /** Toggle playback of one verse. Plays from the device when the surah is saved. */
 export function toggleVerse(surah: number, verse: number): void {
+  claimSound(stopVerse);
   const key = verseKey(surah, verse);
   // Listening: a tapped verse is where the Sheikh carries on from.
   if (getReading().mode === "listen") {
@@ -103,6 +105,7 @@ export function usePlayingVerse(): string | null {
  * in his own voice; others from their verse file.
  */
 export function playVerseOnce(surah: number, verse: number): void {
+  claimSound(stopVerse);
   const reciter = getSelectedReciterId();
   stopVerse();
   if (hasSurahTiming(reciter)) {
