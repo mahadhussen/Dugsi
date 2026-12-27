@@ -106,6 +106,34 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-27 — Hitta i Koranen, versmenyn och uppslaget
+
+Mahad skickade luqmaninstitute.net och quran-desktop.com: "använd dessa och
+hitta egna quran sidor för att göra den bästa appen". Sedda: de två, quran.com,
+quranwbw.com, quranflash, tanzil.net och tarteel.ai (KSU:s läsare laddade
+aldrig). Det Dugsi saknade och nu har:
+
+- **Sök i hela Koranen**: surans namn, "67:5", "page 440", "juz 30" eller ord på
+  arabiska, latinska bokstäver, engelska, svenska och somaliska. Juz och sparade
+  verser i samma ruta (`SurahPicker`, `lib/quran/search.ts`).
+- **Tryck på en vers**: betydelse, lyssna, upprepa, öva, spara, kopiera, dela som
+  bild (`VerseSheet`). Spärrad medan mikrofonen är på, och för verser med dolda
+  ord. Versmärket spelar som förut.
+- **Uppslag på dator** (från 1200 px): udda sidan till höger. Med översättning
+  står betydelsen bredvid versen. Spelaren tar en rad.
+- **Fortsätt där du slutade** på startsidan (`reader-store`, bara i telefonen).
+- **Svenska och somaliska** från QuranEnc, oförändrade, med noter och version.
+
+Rättat på vägen:
+- Engelskan i Al-Fatiha var inte Saheeh Internationals ord fast appen sa det, och
+  5 745 verser saknade skiljetecken i slutet. Nu tas allt ordagrant från Tanzil
+  (`scripts/build-english.py`) och låses med SHA-256. Arabiskan är orörd.
+- En rad i mushafen kunde bli 3 px för bred: versmärkenas marginaler räknades inte.
+- Fel ord har också ett streck under sig, för den som inte ser skillnad på färgerna.
+
+Valt bort: ord för ord (oklara eller icke-kommersiella licenser) och inbyggd
+tafsir (upphovsrätt). Versmenyn länkar till tafsir på quran.com i stället.
+
 ## 2026-12-27 Fel, överhoppade och ohörda ord går att se
 
 Mahad sa ja till guldbrunt för fel i ljust läge och tydligare grå ord.

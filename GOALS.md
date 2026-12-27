@@ -58,3 +58,10 @@ och sparande.
 - [x] Lyssna på en dua eller hela listan, räkna, spara, dela
 - [x] Ny startsida med himlen över Göteborg, hel skärm överallt, list till vänster på dator
 - [ ] Naadir CLEAN och Mahads ja till produktion
+
+## S9 — Hitta i Koranen (Mahad 2026-12-27)
+- [x] Svensk och somalisk översättning av alla 6 236 verser
+- [x] Sök i hela Koranen, hopp till vers, sida och juz
+- [x] Versmenyn: betydelse, lyssna, öva, spara, kopiera, dela som bild
+- [x] Uppslag på dator, fortsätt där du slutade
+- [ ] Naadir CLEAN och Mahads ja till produktion

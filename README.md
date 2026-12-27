@@ -30,6 +30,11 @@ app says so on screen.
    times which ones belong to this moment (morning adhkar, after Dhuhr, before
    sleep), and you can filter by time, topic, length or Quran, search in English,
    Swedish, Arabic or transliteration, play one or the whole list, count and save.
+1c. **Find anything in the Quran.** Type a surah, `67:5`, `page 440`, `juz 30`, or
+   words in Arabic, transliteration, English, Swedish or Somali. Tap a verse for
+   what it means, to hear it, practise it, copy it or share it as a picture. On a
+   wide screen the mushaf lies open as two pages, and Home takes you back to where
+   you stopped.
 2. **One engine, chosen for you.** The Quran model when it can run here;
    otherwise the browser's speech service, said plainly on screen.
 3. **Tajweed heard, not guessed.** On a computer a small model (26 MB, on your
@@ -255,6 +260,8 @@ components/
   QuranTrainer.tsx         Surah picker, verse range, deep links
   VerseRange.tsx           Practise a verse range of a long surah
   SurahView.tsx            Ayah rendering with tajweed colours / result overlay
+  SurahPicker.tsx          Find in the Quran: surah, verse, page, juz, words, saved
+  VerseSheet.tsx           One verse: meaning, listen, repeat, practise, copy, share
   BookmarkButton.tsx       Per-verse bookmark toggle
   ProgressPanel.tsx        Compact "today" card on the home page
   ProgressDashboard.tsx    The /progress page (tabs)

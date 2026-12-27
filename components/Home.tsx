@@ -51,7 +51,11 @@ export default function Home() {
 
   return (
     <main className="page space-y-8 pb-8 pt-3 lg:pt-[var(--gutter)]">
-      <SurahPicker current={reading.surah} onSelect={(id) => setReading({ surah: id, verse: undefined })} />
+      <SurahPicker current={reading.surah} onSelect={(id, verse) => {
+          if (!verse) return setReading({ surah: id, verse: undefined });
+          setReading({ surah: id, verse, range: null, mode: "listen" });
+          router.push("/quran");
+        }} />
       <ReciterPicker />
 
       <div>
@@ -65,9 +69,18 @@ export default function Home() {
       </div>
 
       <section aria-labelledby="quran-h">
-        <h2 id="quran-h" className="text-2xl font-extrabold tracking-tight text-ink">
-          Learn the Quran
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h2 id="quran-h" className="text-2xl font-extrabold tracking-tight text-ink">
+            Learn the Quran
+          </h2>
+          <button
+            onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))}
+            className="flex min-h-12 w-full items-center gap-3 rounded-xl border-2 border-ink/15 bg-surface px-3 text-left text-lg font-semibold text-ink/70 transition-colors hover:border-emerald/50 md:w-96"
+          >
+            <NavIcon name="search" className="h-6 w-6 shrink-0" />
+            Search the Quran
+          </button>
+        </div>
         <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1.1fr]">
           <button
             onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))}

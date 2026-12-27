@@ -159,7 +159,9 @@ export default function QuranReader() {
     return surah.ayat.filter((a) => a.number >= range.from && a.number <= range.to);
   }, [surah, range, reading.surah]);
 
-  const selectSurah = (id: number) => {
+  const selectSurah = (id: number, verse?: number) => {
+    // A verse was asked for: SurahView goes to it, in this surah or another.
+    if (verse) return setReading({ surah: id, verse, range: null });
     if (id === reading.surah) return;
     setReading({ surah: id, verse: undefined });
     if (typeof window !== "undefined") window.scrollTo({ top: 0 });
@@ -191,9 +193,17 @@ export default function QuranReader() {
             <NavIcon name="chevron" className="h-5 w-5 shrink-0 rotate-90 text-ink/70" />
           </button>
         }
-        sub={`Surah ${meta.id} · Page ${pos.surah === meta.id && pos.page ? pos.page : "…"} · Verse ${pos.surah === meta.id ? pos.verse : 1}`}
+        sub={
+          <>
+            <span className="hidden sm:inline">Surah {meta.id} · </span>
+            Page {pos.surah === meta.id && pos.page ? pos.page : "…"} · Verse {pos.surah === meta.id ? pos.verse : 1}
+          </>
+        }
         right={
           <>
+            <button onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))} aria-label="Search the Quran" className="icon-btn">
+              <NavIcon name="search" className="h-7 w-7" />
+            </button>
             <button
               onClick={() => window.dispatchEvent(new Event("dugsi:open-reciters"))}
               aria-label={`Sheikh: ${reciter.name}. Change`}
