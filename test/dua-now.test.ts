@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { duaNow } from "../lib/dua/now";
@@ -136,10 +137,26 @@ test("the right dua comes first: into or out of, before or after", () => {
     ["efter toaletten", 7], ["efter toa", 7], ["after the bathroom", 7], ["komma ut från toaletten", 7],
     ["efter ruku", 18], ["after ruku", 18], ["klä av mig", 5], ["ta av kläder", 5], ["taking off clothes", 5],
     ["klä på mig", 2], ["scared", 126], ["begrava", 59], ["bröllopsnatten", 80], ["starting prayer", 16],
+    ["travel", 96], ["travel dua", 96], ["dua for travel", 96], ["before travel", 96], ["sleep", 28], ["food", 69], ["trip", 96],
+    ["get in the car", 95], ["getting into the car", 95], ["bil", 95], ["start eating", 69], ["börja äta", 69], ["starta bönen", 16],
+    ["دعاء خلع الملابس", 5], ["دعاء لبس الملابس", 2], ["coming home from travel", 105], ["coming back from travel", 105],
+    ["när vi kommer hem", 11], ["åka hem", 105], ["resa mig från ruku", 18], ["put on new clothes", 3], ["going up a hill", 102],
     ["mat", 69], ["witr", 32], ["كابوس", 31], ["دعاء رمضان", 68], ["دعاء النكاح", 79], ["دعاء شرب اللبن", 72],
   ];
   const wrong = asked.filter(([q, ch]) => first(q) !== ch).map(([q, ch]) => `${q}: ${first(q)}, not ${ch}`);
   assert.deepEqual(wrong, []);
+});
+
+test("438 questions a reviewer asked still find the right dua first", () => {
+  // Another search word can push out a question that worked. When a question
+  // here breaks, it is the search that is wrong, not the list.
+  const asked = JSON.parse(readFileSync(new URL("./fixtures/dua-questions.json", import.meta.url), "utf8")) as Record<string, number[]>;
+  const wrong = Object.entries(asked).filter(([q, ok]) => !ok.includes(first(q)!)).map(([q, ok]) => `${q}: ${first(q)}, not ${ok}`);
+  assert.deepEqual(wrong, []);
+});
+
+test("the nights the book has no dua for give none, not the wedding night", () => {
+  for (const q of ["ليلة القدر", "دعاء ليلة القدر", "ليلة الجمعة", "laylatul qadr"]) assert.deepEqual(ids(q), [], q);
 });
 
 test("an Arabic search keeps its answers while the last word is typed", () => {

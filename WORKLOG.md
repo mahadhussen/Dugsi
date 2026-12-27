@@ -70,8 +70,14 @@ Runda 3 gav CLEAN på 29aefe7 med tre fel kvar, alla i sökningens ordning.
 - Arabiska sökningar fylls på medan sista ordet skrivs. Nya sökord: rädd på
   engelska, begrava, bröllopsnatten, ramadan, nikah, mardröm på arabiska.
   Borttagna: gravid (duan gäller ett fött barn), kyrkogård på begravningsbönen.
-- Naadirs egna 264 frågor: 68 fick fel dua först, nu 23. Åtta ger noll, de flesta
-  för att boken saknar duan. 34 frågor är nya testfall.
+- **Första försöket (901b9ba) dömdes NOT CLEAN:** nya sökord slog ut frågor som
+  fungerade. "Travel" gav hemresan, `ليلة القدر` bröllopsnatten, "get in the car"
+  att komma till en stad, "start eating" bönens inledning, `خلع الملابس` inget.
+- En riktning räknas nu bara när kapitlet självt är nämnt, inte när ordet bara
+  står i duans text. "Start" och "börja" är riktningen före, inte sökord.
+- **Lärdom:** ett nytt sökord kan slå ut en gammal fråga utan att ett test märker
+  det. Naadirs frågor som svarar rätt är nu ett test (`dua-questions.json`).
+- Hans 514 frågor: rätt dua först i 438, mot 336 i 29aefe7 och 423 i 901b9ba.
 
 ## 2026-12-27 Dua: Naadirs villkor (runda 3)
 

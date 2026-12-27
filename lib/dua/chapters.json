@@ -66,14 +66,14 @@
    "title": "Getting dressed",
    "ar": "دعاء لبس الثوب",
    "topic": "home",
-   "words": "kläder clothes لبس الثوب اللباس byta om put klä klär dress wear"
+   "words": "kläder clothes لبس الثوب اللباس byta om put klä klär dress wear الملابس ملابس"
   },
   {
    "n": 3,
    "title": "Wearing something new",
    "ar": "دعاء لبس الثوب الجديد",
    "topic": "home",
-   "words": "nya kläder clothes ny الثوب الجديد"
+   "words": "nya kläder clothes ny الثوب الجديد put"
   },
   {
    "n": 4,
@@ -87,7 +87,7 @@
    "title": "Undressing",
    "ar": "ما يقول إذا وضع ثوبه",
    "topic": "home",
-   "words": "klä av sig خلع الثوب kläder clothes ta byta undress"
+   "words": "klä av sig خلع الثوب kläder clothes ta byta undress الملابس ملابس"
   },
   {
    "n": 6,
@@ -164,7 +164,7 @@
    "title": "Opening the prayer",
    "ar": "دعاء الاستفتاح",
    "topic": "prayer",
-   "words": "istiftah början bön salah inleda الاستفتاح الصلاة start starta starting börja"
+   "words": "istiftah början bön salah inleda الاستفتاح الصلاة"
   },
   {
    "n": 17,
@@ -437,7 +437,7 @@
    "title": "In the funeral prayer",
    "ar": "الدعاء للميت في الصلاة عليه",
    "topic": "sick",
-   "words": "janazah begravning död avliden dött dog avlidit الميت الجنازة dör died dead death المتوفي"
+   "words": "janazah begravning död avliden dött dog avlidit الميت الجنازة dör died death المتوفي"
   },
   {
    "n": 56,
@@ -458,7 +458,7 @@
    "title": "Placing the dead in the grave",
    "ar": "الدعاء عند إدخال الميت القبر",
    "topic": "sick",
-   "words": "begravning burial القبر الميت"
+   "words": "begravning burial القبر الميت put dead"
   },
   {
    "n": 59,
@@ -612,7 +612,7 @@
    "title": "The wedding night",
    "ar": "دعاء المتزوج و شراء الدابة",
    "topic": "family",
-   "words": "bröllop marriage gifta brudgum fru الزواج bröllopsnatten الزفاف ليلة"
+   "words": "bröllop marriage gifta brudgum fru الزواج bröllopsnatten الزفاف"
   },
   {
    "n": 81,
@@ -724,7 +724,7 @@
    "title": "Travelling",
    "ar": "دعاء السفر",
    "topic": "travel",
-   "words": "resa safar journey bil flyg reser السفر المسافر flygplan airplane åka"
+   "words": "resa safar journey flyg reser السفر المسافر åka trip"
   },
   {
    "n": 97,
@@ -752,21 +752,21 @@
    "title": "From the traveller to those at home",
    "ar": "دعاء المسافر للمقيم",
    "topic": "travel",
-   "words": "resa hejdå goodbye"
+   "words": "resa hejdå goodbye farväl avsked farewell goodbye"
   },
   {
    "n": 101,
    "title": "To someone who is travelling",
    "ar": "دعاء المقيم للمسافر",
    "topic": "travel",
-   "words": "resa hejdå goodbye"
+   "words": "resa hejdå goodbye farväl avsked farewell goodbye"
   },
   {
    "n": 102,
    "title": "Going uphill and downhill",
    "ar": "التكبير و التسبيح في سير السفر",
    "topic": "travel",
-   "words": "backe takbir السفر التكبير"
+   "words": "backe takbir السفر التكبير hill up down"
   },
   {
    "n": 103,
@@ -787,7 +787,7 @@
    "title": "Returning from a journey",
    "ar": "ذكر الرجوع من السفر",
    "topic": "travel",
-   "words": "resa hemkomst återvända الرجوع السفر hemresa home travel travelling trip"
+   "words": "resa hemkomst återvända الرجوع السفر hemresa home åka trip"
   },
   {
    "n": 106,
