@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BUILD_VERSION } from "@/lib/version";
 import PageHeader from "@/components/PageHeader";
 import { VOWELS_MEASURED } from "@/lib/listen/vowel-measured";
+import { TAJWEED_MEASURED } from "@/lib/tajweed/measured";
 
 export const metadata = {
   title: "Dugsi — About, sources & licences",
@@ -106,9 +107,16 @@ const MODELS: Source[] = [
     licence: "Apache-2.0 at the revision used; the author changed later versions to CC BY-NC 4.0 (2026-12-10)",
     url: "https://huggingface.co/rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final",
   },
+  {
+    name: "tajweed-v2 (Hisnlabs)",
+    what: "Writes down how each sound was made and how long it was held, on your device; whether a tajweed rule was kept is then decided by plain arithmetic, not by the model. Changed for Dugsi: its matrix weights are stored in 8 bits so that it can run in a browser. Dugsi serves the file itself.",
+    licence: "Apache-2.0",
+    url: "https://huggingface.co/Hisnlabs/tajweed-v2",
+  },
 ];
 
 const LIBS: Source[] = [
+  { name: "quran-transcript (obadx)", what: "Wrote out how every word of the Quran sounds in Hafs, which the tajweed check compares your voice with.", licence: "MIT", url: "https://github.com/obadx/quran-transcript" },
   { name: "Transformers.js (Hugging Face)", what: "Runs the Quran models in the browser, in background workers.", licence: "Apache-2.0", url: "https://github.com/huggingface/transformers.js" },
   { name: "ONNX Runtime Web (Microsoft)", what: "Runs the model (on the graphics chip where the browser allows it).", licence: "MIT", url: "https://github.com/microsoft/onnxruntime" },
   { name: "adhan-js (Batoul Apps)", what: "Prayer time calculation.", licence: "MIT", url: "https://github.com/batoulapps/adhan-js" },
@@ -147,7 +155,7 @@ export default function AboutPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink/75">
           <li>Speech recognition can misread classical Arabic. A word marked wrong may be the recogniser, not you.</li>
           <li>When the Quran model is ready on your device, it does all the listening and your voice stays on the device. Until it has downloaded the first time — or where it cannot run, or if you switch it off — your browser&apos;s speech service listens instead, and in Chrome that service sends the audio to Google to turn it into text.</li>
-          <li>Madd timing is a heuristic from word timestamps, not a phonetic measurement.</li>
+          <li>Tajweed remarks are hints from a small model, on a computer for now. {TAJWEED_MEASURED} It would rather stay silent than be wrong, so no remark does not mean no slip. It does not judge heavy and light letters or where a letter is made in the mouth.</li>
           <li>Always learn tajweed with a qualified teacher. Dugsi is a practice aid.</li>
         </ul>
       </section>
@@ -161,7 +169,7 @@ export default function AboutPage() {
         <h2 className="mb-2 text-lg font-extrabold text-ink">Speech & AI models</h2>
         <List items={MODELS} />
         <p className="mt-2 text-xs text-ink/50">
-          The model downloads from Hugging Face / jsDelivr on first use and is cached by your browser. Dugsi itself uploads no audio; the one exception is the browser speech service described above.
+          The models download on first use (from Hugging Face and jsDelivr, the tajweed model from Dugsi itself) and are cached by your browser. Dugsi itself uploads no audio; the one exception is the browser speech service described above.
         </p>
       </section>
 

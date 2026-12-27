@@ -121,11 +121,44 @@ cpfair/quran-tajweed (CC BY 4.0, ändrad, se `THIRD_PARTY.md`). `loadSurah` häm
 den tillsammans med surans text, och `lib/tajweed/table.ts` lägger den på orden:
 `hamzat_wasl` och `silent` färgas aldrig, `madd_natural` bara i Al-Fatiha, och
 `shaddah` läses ur texten. Al-Fatiha följer samma tabell; bara tafkhim är märkt
-för hand. Sexräkningskravet (`Word.madd = "lazim"`) kommer ur tabellen.
+för hand. Tabellen färgar bara; det är tajweedörat nedan som dömer.
 
 Ett ord får en färg: den första regeln i `PRIORITY` (`lib/tajweed/rules.ts`).
 Färgerna är variabler i `app/globals.css`, en uppsättning per tema, med minst
 4,5:1 mot papper och kort (`test/tajweed-colours.test.ts`).
+
+## Tajweedörat
+
+```
+placerad bit (ljud + textord) ─► tajweed-worker: tajweed-v2, 42 tecken per 20 ms
+                                        │
+public/sounds/<sura>.json ─► expectedSound (så ska orden låta, andetag för andetag)
+                                        │
+                                        ▼
+                    judgeSound: felets sannolikhet mot rättens + längd i egna räkningar
+                                        │
+                                        ▼
+            tajweedReport ─► anmärkningar bredvid poängen, aldrig i den
+```
+
+- Modellen dömer aldrig. Den skriver hur det lät; `lib/tajweed/judge.ts` räknar.
+  En regel är bruten bara när felet förklarar ljudet klart bättre än den rätta
+  läsningen **och** ljudet var kortare än gränsen i läsarens egna räkningar
+  (halva medianen av hans naturliga madd). Alla gränser bor i `lib/tajweed/limits.ts`.
+- `public/sounds/` håller varje ord i fyra former (mitt i, stannar, börjar,
+  ensamt), byggda av `scripts/tajweed/build-sounds.py`. De hämtas per sura och
+  ligger utanför bygget: 13 MB genom webpack tog slut på minnet. Sex verser har
+  annan ordindelning än källan och döms inte (`test/tajweed-sounds.test.ts`).
+- `lib/tajweed/piece.ts` avgör vad som får dömas: bara placerade bitar, aldrig
+  ord som hördes som något annat eller deras grannar. Sägs ett ord flera gånger
+  gäller den bästa. `lib/listen/tajweed-pass.ts` kör modellen när de andra två
+  är lediga, högst 30 s efter stopp.
+- `components/TajweedReview.tsx` visar anmärkningarna, `lib/tajweed/remark.ts`
+  äger orden. Kontrollerades inget sägs det, med skälet.
+- På dator förvalt på. På telefon av tills det provats (`?tajweed=on`), med samma
+  krockvakt som vokalmodellen (`lib/crashGuard.ts`). Ghunnah döms men visas inte
+  (`HELD_BACK`) förrän en lärare lyssnat på de flaggade ställena.
+- Vad det mättes till: `lib/tajweed/measured.ts`, kört med `scripts/eval/tajweed.ts`.
 
 ## Lyssna (shejken)
 
@@ -193,6 +226,10 @@ för aya från everyayah i stället.
   mikrofon, och varje bit väntas in. Skriver också vad domen blir utan
   vokalmodellen (telefonen). Talen som README och /about nämner bor i
   `lib/listen/vowel-measured.ts`.
+- Tajweeddomaren mot facit: `test/tajweed-judge.test.ts` (sju inspelningar, mel,
+  kvoter och längder mot den Pythonkod som gränserna mättes med),
+  `test/tajweed-sounds.test.ts` (hela Koranens ljudskrift mot texten på skärmen)
+  och motortestet (`test/recite-engine.test.ts`).
 - `scripts/eval/transcribe.ts` kör segmenter → modell på riktiga ljudfiler i
   Node och skriver fixturer; `scripts/eval/follow.ts` skriver domen för varje
   fixtur. Körs för hand, inte i CI.

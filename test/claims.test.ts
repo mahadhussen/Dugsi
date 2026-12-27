@@ -51,3 +51,27 @@ test("Tanzil's notice goes with its text, and /about names it and links to it", 
   assert.match(about, /https:\/\/tanzil\.net/);
   assert.match(about, /Copyright \(C\) 2007-\d{4} Tanzil Project/);
 });
+
+test("README and /about quote the measured tajweed numbers, and say what was not measured", async () => {
+  const { TAJWEED_MEASURED, STUDENTS, UNSEEN_RECITERS } = await import("../lib/tajweed/measured");
+  const { LIMITS, HELD_BACK } = await import("../lib/tajweed/limits");
+  assert.ok(flat("README.md").includes(TAJWEED_MEASURED), `README must say: ${TAJWEED_MEASURED}`);
+  assert.ok(read("app/about/page.tsx").includes("{TAJWEED_MEASURED}"));
+  assert.match(TAJWEED_MEASURED, /have not been measured on real slips/);
+  assert.ok(UNSEEN_RECITERS.flagged / UNSEEN_RECITERS.places < 0.005);
+  for (const [rule, r] of Object.entries(STUDENTS.rules)) {
+    assert.ok(rule in LIMITS && r.caught <= r.judged, rule);
+    // A rule that is shown must not have called a right place wrong here.
+    if (!HELD_BACK.has(rule as never)) assert.equal(r.falseAlarms, 0, rule);
+  }
+});
+
+test("the licences go with what Dugsi serves of others' work", async () => {
+  const { TAJWEED_MODEL } = await import("../lib/listen/tajweed-model");
+  const { createHash } = await import("node:crypto");
+  const file = readFileSync(`public/${TAJWEED_MODEL.file}`);
+  assert.equal(file.length, TAJWEED_MODEL.bytes);
+  assert.equal(createHash("sha256").update(file).digest("hex"), TAJWEED_MODEL.sha256);
+  assert.match(read("public/models/LICENSE-tajweed-v2.txt"), /Changed by Dugsi[\s\S]*Apache License/);
+  assert.match(read("public/sounds/NOTICE.txt"), /quran-transcript[\s\S]*Permission is hereby granted/);
+});
