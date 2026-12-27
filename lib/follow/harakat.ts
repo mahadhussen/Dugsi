@@ -37,6 +37,9 @@ const MARK: Record<string, Vowel | "0"> = {
   "\u06E1": "0", // sukun (Uthmani)
 };
 
+/** Did the model write a short vowel on any letter of this word? */
+export const hasShortVowel = (word: string) => [...word.normalize("NFC")].some((c) => MARK[c] !== undefined && MARK[c] !== "0");
+
 const SOFT = new Set(["ا", "و", "ي"]);
 const GLIDE = new Set(["و", "ي"]);
 

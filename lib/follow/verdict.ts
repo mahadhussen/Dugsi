@@ -13,7 +13,7 @@ import type { Word } from "@/lib/quran/types";
 import { alignWindow } from "./align";
 import { CLOSE, CORRECT } from "./phonetic";
 import { isQuranWord } from "./lexicon";
-import { bestMarks, voicedSeconds, type FollowState, type PieceRecord } from "./follower";
+import { bestMarks, voicedSeconds, type FollowState, type PieceRecord, type VowelCheck } from "./follower";
 
 /** Voice the model produced no word for, at least this long, makes the words
  *  around it unclear instead of skipped. */
@@ -46,6 +46,8 @@ export interface Verdict {
   reliable: boolean;
   /** Words in the recited span we could not hear well enough to judge. */
   unclear: number;
+  /** How the vowels of the words heard were checked (words, not vowels). */
+  vowels: Record<VowelCheck, number>;
   /** Where each recited word sits in the recording (for "hear yourself"). */
   clips: Record<number, TimeRange>;
   /** Mistakes with their kind, in text order. */
@@ -202,6 +204,14 @@ export function verdictOf(state: FollowState, opts: VerdictOptions): Verdict {
     else if (m?.corrected) mistakes.push({ refIndex: w.refIndex, kind: "corrected", heard: null });
   }
 
+  // Only words whose letters were heard: a word said as another, skipped or
+  // unheard has no vowels to speak of.
+  const vowels: Verdict["vowels"] = { sound: 0, written: 0, none: 0 };
+  for (const w of words) {
+    const m = best.get(w.refIndex);
+    if (m?.vowels && (w.status === "correct" || w.status === "close" || (w.status === "wrong" && m.vowel))) vowels[m.vowels]++;
+  }
+
   const jumps = aligned
     .filter((p) => p.jumped && p.align)
     .map((p) => ({ fromVerse: state.ref.ayah[Math.min(p.from, state.ref.ayah.length - 1)], toVerse: state.ref.ayah[p.align!.start] }));
@@ -217,6 +227,7 @@ export function verdictOf(state: FollowState, opts: VerdictOptions): Verdict {
     matchRate,
     reliable,
     unclear,
+    vowels,
     clips,
     mistakes,
     jumps,

@@ -7,7 +7,7 @@ import { loadSurah } from "../lib/quran";
 import { flattenAyat } from "../lib/quran/types";
 import { loadCtcText } from "../lib/quran/ctc-text";
 import { buildRef } from "../lib/follow/text";
-import { applyPiece, bestMarks, createFollower, type FollowState, type PieceInput } from "../lib/follow/follower";
+import { applyPiece, bestMarks, createFollower, type CtcVowel, type FollowState, type PieceInput, type VowelBook } from "../lib/follow/follower";
 import { verdictOf } from "../lib/follow/verdict";
 import { pieceVowelWords } from "../lib/listen/vowel-pass";
 import { VOWEL_MODEL } from "../lib/listen/vowel-model";
@@ -20,6 +20,12 @@ async function surah(id: number) {
   const ctc = await loadCtcText(id);
   return { ayat: s.ayat, vowelWords: s.ayat.flatMap((a) => ctc[a.number - 1]) };
 }
+
+/** The vowel model judged these pieces: every word weighed, these said wrong. */
+const book = (...pieces: [id: number, wrong: [number, CtcVowel][]][]): VowelBook => ({
+  pieces: new Map(pieces.map(([id, wrong]) => [id, { weighed: new Set(Array.from({ length: 29 }, (_, k) => k)), wrong: new Map(wrong) }])),
+  pending: new Set(),
+});
 
 const modelPiece = (id: number, words: string[], t0 = id * 5): PieceInput => ({
   id,
@@ -52,7 +58,7 @@ test("an Uthmani word the model writes as two is one text word", async () => {
   assert.deepEqual([...w.verseEnds], [w.words.length - 1], "only the last model word ends the verse");
 });
 
-test("once the vowel model judges, only it decides vowels", async () => {
+test("a piece the vowel model judged: only it decides its vowels", async () => {
   const { ayat } = await surah(1);
   const words = flattenAyat(ayat).map((f) => f.word);
   // The listening model wrote al-ḥamda (a wrong ending, not at a pause).
@@ -61,12 +67,16 @@ test("once the vowel model judges, only it decides vowels", async () => {
   const id = s.pieces.at(-1)!.input.id;
   assert.equal(bestMarks(s).get(4)!.vowel?.heard, "a", "the listening model's vowel, with no vowel model");
 
-  const judged: FollowState = { ...s, vowels: { pieces: new Map([[id, new Map()]]) } };
+  const judged: FollowState = { ...s, vowels: book([id, []]) };
   assert.equal(bestMarks(judged).get(4)!.status, "correct", "the vowel model heard it right");
+
+  // On, but this piece never reached it: what the listening model wrote stands.
+  const unjudged: FollowState = { ...s, vowels: { pieces: new Map(), pending: new Set() } };
+  assert.equal(bestMarks(unjudged).get(4)!.vowel?.heard, "a");
 
   const wrong: FollowState = {
     ...s,
-    vowels: { pieces: new Map([[id, new Map([[5, { slip: { at: 0, want: "i", heard: "u", ending: false }, said: "لُلَّهِ" }]])]]) },
+    vowels: book([id, [[5, { slip: { at: 0, want: "i", heard: "u", ending: false }, said: "لُلَّهِ" }]]]),
   };
   const m = bestMarks(wrong);
   assert.equal(m.get(4)!.status, "correct");
@@ -85,7 +95,7 @@ test("a later piece that says the word right corrects a wrong vowel", async () =
   s = applyPiece(s, modelPiece(2, ["الْحَمْدُ", "لِلَّهِ", "رَبِّ", "الْعَالَمِينَ"]));
   const [a, b] = s.pieces.map((p) => p.input.id);
   const slip = { slip: { at: 0, want: "i" as const, heard: "u" as const, ending: false }, said: "لُلَّهِ" };
-  const state: FollowState = { ...s, vowels: { pieces: new Map([[a, new Map([[5, slip]])], [b, new Map()]]) } };
+  const state: FollowState = { ...s, vowels: book([a, [[5, slip]]], [b, []]) };
   const m = bestMarks(state).get(5)!;
   assert.equal(m.status, "correct");
   assert.equal(m.corrected, true);

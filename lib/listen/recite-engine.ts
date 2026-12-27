@@ -12,12 +12,14 @@
 //
 // Vowels: when a second model, the vowel model, is given its words
 // (opts.vowelWords) and is ready, every piece the follower placed is scored
-// by it too, after the listening model, and only it judges vowels.
+// by it too, after the listening model. Its book says which pieces it judged;
+// a piece it never got to (the wait at the end is capped, a run can fail, the
+// worker can die) keeps the vowels the listening model wrote.
 
 import type { Word } from "@/lib/quran/types";
 import { Recognizer, isSpeechSupported } from "@/lib/speech/recognizer";
 import { pickBestAlternative } from "@/lib/speech/pickBest";
-import { applyHint, applyPiece, createFollower, fitScore, type CtcVowel, type FollowState, type PieceInput } from "@/lib/follow/follower";
+import { applyHint, applyPiece, createFollower, fitScore, type FollowState, type PieceInput, type PieceVowels } from "@/lib/follow/follower";
 import type { RefText } from "@/lib/follow/text";
 import { verdictOf, type Verdict } from "@/lib/follow/verdict";
 import { tokenize } from "@/lib/arabic";
@@ -31,6 +33,8 @@ import { pieceVowelWords, vowelsOfPiece } from "./vowel-pass";
 const SR = 16000;
 export const HESITATION_MS = 2500;
 const RING_SECONDS = 30; // audio kept for joined re-decodes
+/** At stop, how long the reciter waits for vowels still being judged. */
+export const VOWEL_WAIT_MS = 60_000;
 const QUEUE_LIMIT_SECONDS = 300; // pieces kept while the model is still downloading
 
 export type EnginePhase = "idle" | "starting" | "listening" | "finishing" | "done" | "error";
@@ -69,6 +73,8 @@ export interface EngineResult {
   mode: JudgeMode;
   /** The model was still downloading when the reciter stopped (first use). */
   modelPending: boolean;
+  /** Where the vowel model ran, when it judged any of this attempt. */
+  vowelDevice: typeof vowels.device;
 }
 
 export interface EngineOptions {
@@ -133,11 +139,11 @@ export class ReciteEngine {
   private browserJudges = false;
   private modelPending = false;
   private stoppedAt = 0;
-  // The vowel model's work: pieces waiting (their audio), and its findings
-  // per piece. Runs only while the listening model has nothing to do.
+  // The vowel model's work: pieces waiting (their audio), the one it is on,
+  // and what it made of each. Runs only while the listening model is idle.
   private vowelJobs: { inputId: number; audio: Float32Array }[] = [];
-  private vowelBusy = false;
-  private vowelBook = new Map<number, ReadonlyMap<number, CtcVowel>>();
+  private vowelNow: number | null = null;
+  private vowelBook = new Map<number, PieceVowels>();
   private vowelWaiters: (() => void)[] = [];
   private vowelUnsub: (() => void) | null = null;
   private lastSegEnd = 0; // seconds, end of the last closed piece
@@ -195,6 +201,8 @@ export class ReciteEngine {
       this.vowelUnsub = vowels.subscribe(() => {
         if (this.session !== my) return;
         if (vowels.status === "ready") this.vowelsOn();
+        if (vowels.status === "failed") this.vowelJobs = []; // no one to judge them
+        this.writeVowelBook();
         this.emit();
         void this.pumpVowels();
       });
@@ -442,10 +450,21 @@ export class ReciteEngine {
     }
   }
 
-  /** The vowel model is ready: from now on only it judges vowels. */
+  /** The vowel model is ready: from now on it judges the vowels. */
   private vowelsOn() {
     if (this.follow.vowels || this.phase === "done" || this.phase === "idle") return;
-    this.follow = { ...this.follow, vowels: { pieces: new Map(this.vowelBook) } };
+    this.follow = { ...this.follow, vowels: { pieces: new Map(), pending: new Set() } };
+    this.writeVowelBook();
+  }
+
+  /** The follower's copy of the book: what is judged, and what is still to
+   *  come. `closed`: nothing more will come; what was not judged never was. */
+  private writeVowelBook(closed = false) {
+    if (!this.follow.vowels) return;
+    const waiting = this.vowelJobs.map((j) => j.inputId);
+    if (this.vowelNow !== null) waiting.push(this.vowelNow);
+    const pending = new Set(closed || vowels.status !== "ready" ? [] : waiting);
+    this.follow = { ...this.follow, vowels: { pieces: new Map(this.vowelBook), pending } };
   }
 
   private queueVowels(inputId: number, audio: Float32Array) {
@@ -460,10 +479,11 @@ export class ReciteEngine {
         break;
       }
     }
+    this.writeVowelBook();
   }
 
   private vowelsSettled(): boolean {
-    return !this.follow.vowels || vowels.status !== "ready" || (!this.vowelBusy && this.vowelJobs.length === 0);
+    return !this.follow.vowels || vowels.status !== "ready" || (this.vowelNow === null && this.vowelJobs.length === 0);
   }
   private wakeVowelWaiters() {
     if (!this.vowelsSettled()) return;
@@ -473,7 +493,7 @@ export class ReciteEngine {
   }
 
   private async pumpVowels(): Promise<void> {
-    if (this.vowelBusy) return;
+    if (this.vowelNow !== null) return;
     if (vowels.status !== "ready" || !this.follow.vowels) return this.wakeVowelWaiters();
     // The listening model first: following the reciter matters more.
     if (this.busy || this.queue.some((j) => j.kind !== "partial")) return;
@@ -481,17 +501,16 @@ export class ReciteEngine {
     if (!job) return this.wakeVowelWaiters();
     const piece = this.follow.pieces.find((p) => p.input.id === job.inputId);
     const words = piece && this.opts.vowelWords ? pieceVowelWords(piece, this.opts.vowelWords, this.follow.ref.ayah) : null;
-    if (!words) return this.pumpVowels(); // replaced by a join, or not placed
-    const my = this.session;
-    this.vowelBusy = true;
-    const lp = await vowels.logProbs(job.audio);
-    this.vowelBusy = false;
-    if (this.session !== my || this.phase === "done") return;
-    if (lp) {
-      this.vowelBook.set(job.inputId, vowelsOfPiece(lp, words));
-      this.follow = { ...this.follow, vowels: { pieces: new Map(this.vowelBook) } };
-      this.emit();
-    }
+    if (words) {
+      const my = this.session;
+      this.vowelNow = job.inputId;
+      const lp = await vowels.logProbs(job.audio);
+      this.vowelNow = null;
+      if (this.session !== my || this.phase === "done") return;
+      if (lp) this.vowelBook.set(job.inputId, vowelsOfPiece(lp, words));
+    } // else: replaced by a join, or not placed
+    this.writeVowelBook();
+    this.emit();
     if (this.phase === "finishing") this.emitProgress?.(this.vowelJobs.length);
     void this.pumpVowels();
   }
@@ -563,9 +582,9 @@ export class ReciteEngine {
     if (this.session !== my) return null;
     // Then the vowel model, on what is left (it waits for the listening model).
     if (!this.vowelsSettled()) {
-      onProgress?.(this.vowelJobs.length + (this.vowelBusy ? 1 : 0));
+      onProgress?.(this.vowelJobs.length + (this.vowelNow !== null ? 1 : 0));
       await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, 60_000);
+        const timer = setTimeout(resolve, VOWEL_WAIT_MS);
         this.vowelWaiters.push(() => {
           clearTimeout(timer);
           resolve();
@@ -583,6 +602,7 @@ export class ReciteEngine {
       h.beforeRefIndex = next?.align?.start ?? -1;
       if (next) h.seconds = Math.max(h.seconds, +(next.input.t0 - h.at).toFixed(1));
     }
+    this.writeVowelBook(true);
     const verdict = verdictOf(this.follow, {
       words: this.opts.words,
       engine: this.mode === "model" ? "Tarteel's Quran model, on your device" : "your browser's speech service",
@@ -598,6 +618,7 @@ export class ReciteEngine {
       seconds,
       mode: this.mode,
       modelPending: this.modelPending,
+      vowelDevice: this.vowelBook.size ? vowels.device : null,
     };
   }
 

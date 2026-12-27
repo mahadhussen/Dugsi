@@ -3,8 +3,8 @@
 // words. Pure; the engine runs the model and keeps the book.
 
 import type { LogProbs } from "@/lib/follow/ctc";
-import type { CtcVowel, PieceRecord } from "@/lib/follow/follower";
-import { judgeVowels, type CtcVocab } from "@/lib/follow/vowel-judge";
+import type { CtcVowel, PieceRecord, PieceVowels } from "@/lib/follow/follower";
+import { vowelSlots, weighVowels, type CtcVocab } from "@/lib/follow/vowel-judge";
 import { VOWEL_MODEL } from "./vowel-model";
 
 export const VOWEL_VOCAB: CtcVocab = { ids: VOWEL_MODEL.vocab, blank: VOWEL_MODEL.blank, delimiter: VOWEL_MODEL.delimiter };
@@ -43,15 +43,24 @@ export function pieceVowelWords(piece: PieceRecord, vowelWords: readonly string[
   return words.length ? { words, owner, verseEnds } : null;
 }
 
-/** The wrong vowels the model heard in a piece's audio, by reference word. */
-export function vowelsOfPiece(lp: LogProbs, piece: PieceWords, vocab: CtcVocab = VOWEL_VOCAB): Map<number, CtcVowel> {
-  const out = new Map<number, CtcVowel>();
-  for (const f of judgeVowels(lp, piece.words, vocab, { verseEnds: piece.verseEnds })) {
+/** What the model made of a piece's vowels, by reference word: the wrong ones
+ *  it heard, and which words it could weigh at all. */
+export function vowelsOfPiece(lp: LogProbs, piece: PieceWords, vocab: CtcVocab = VOWEL_VOCAB): PieceVowels {
+  const heard = weighVowels(lp, piece.words, vocab, { verseEnds: piece.verseEnds });
+  const wrong = new Map<number, CtcVowel>();
+  for (const f of heard.findings) {
     const k = piece.owner[f.word];
-    if (out.has(k)) continue; // one finding per text word (يَٰقَوۡمِ is two model words)
+    if (wrong.has(k)) continue; // one finding per text word (يَٰقَوۡمِ is two model words)
     // What was said: the text word's model words, the one heard wrong replaced.
     const said = piece.words.map((w, i) => (i === f.word ? f.said : w)).filter((_, i) => piece.owner[i] === k).join(" ");
-    out.set(k, { slip: { at: f.base, want: f.want, heard: f.heard, ending: f.ending }, said });
+    wrong.set(k, { slip: { at: f.base, want: f.want, heard: f.heard, ending: f.ending }, said });
   }
-  return out;
+  // A text word is weighed when each of its model words was (or has no short
+  // vowel to weigh). Nothing was weighed at all when the audio fitted nothing.
+  const left = new Set<number>();
+  piece.words.forEach((w, i) => {
+    if (!heard.weighed.has(i) && vowelSlots(w, piece.verseEnds.has(i)).length) left.add(piece.owner[i]);
+  });
+  const weighed = new Set(heard.weighed.size ? piece.owner.filter((k) => !left.has(k)) : []);
+  return { weighed, wrong };
 }
