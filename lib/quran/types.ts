@@ -4,15 +4,22 @@
 export type RuleId =
   | "sun_letter"
   | "moon_letter"
-  | "madd_natural"
-  | "madd_lazim"
-  | "leen"
   | "lam_jalalah"
-  | "tafkheem"
+  | "madd_natural"
+  | "madd_munfasil"
+  | "madd_muttasil"
+  | "madd_aarid"
+  | "madd_lazim"
   | "ghunnah"
+  | "ikhfa"
+  | "iqlab"
+  | "idgham_ghunnah"
+  | "idgham"
+  | "ikhfa_shafawi"
+  | "idgham_shafawi"
   | "qalqalah"
-  | "shaddah"
-  | "izhar";
+  | "tafkheem"
+  | "shaddah";
 
 export interface Word {
   /** Uthmani spelling with full diacritics, for display. */

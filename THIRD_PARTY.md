@@ -36,6 +36,13 @@ deliberately *not* added.
 | [MP3Quran.net](https://mp3quran.net) | Whole-surah recordings plus verse timings from their documented `ayat_timing` API (33 Sheikhs, fixed recording ids in `lib/listen/surah-timing.ts`), so a surah plays as one file with no pause between verses; and Sheikhs never published ayah by ayah (Al Zain Mohammad Ahmad). Read and streamed in the listener's browser, never copied or re-hosted | Free public archive | Attribution |
 | [cpfair/quran-align](https://github.com/cpfair/quran-align) | Word-level timestamps for Alafasy, Husary Muallim, Shuraim, Minshawi (`lib/quran/timings/`) | CC BY 4.0 | Attribution on `/about`; only ayat whose segmentation matched our text were kept (≈99%). Sudais data in the release is corrupt and was skipped; reciters whose EveryAyah bitrate differs from ours were skipped too, so timings always match the audio we play |
 
+## Tajweed rules
+
+| Source | Used for | Licence | Obligations |
+|---|---|---|---|
+| [cpfair/quran-tajweed](https://github.com/cpfair/quran-tajweed) | Where each tajweed rule falls (`lib/quran/rules/`), which colours the page | CC BY 4.0 | Attribution and "changed" on `/about`. Changes: positions moved from character offsets in the Tanzil text to Dugsi's word positions; a rule across two words kept on the word where it starts; the two-letter merges (mutajanisayn, mutaqaribayn) counted as idgham; yā Ādam and the first madd of hāʾulāʾ changed to munfasil and tabūʾa (5:29) to muttasil; some sun, moon and Allah lāms corrected |
+| [Tanzil Project](https://tanzil.net), *Uthmani* text | The text cpfair's positions are counted in; used to build the table, neither shipped nor shown | CC BY 3.0 | Attribution and link on `/about` |
+
 ## Speech and AI models (all run on the device)
 
 | Source | Stars | Used for | Licence |

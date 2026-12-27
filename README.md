@@ -31,7 +31,9 @@ app says so on screen.
    six-count madd held for less than half its length (⏱) — e.g. in
    *aḍ-ḍāāāllīn*. Two-count madds are not judged: the timestamps are too coarse.
 4. **Tajweed guide.** The surah is rendered with colour-coded tajweed rules
-   (madd, sun/moon letters, leen, lām of Allah, tafkhīm, …) to learn as you read.
+   (four kinds of long madd, ikhfāʾ, iqlāb, idghām, ghunnah, qalqalah,
+   sun/moon letters, lām of Allah, …) to learn as you read. The positions come
+   from a table (cpfair/quran-tajweed, changed), not from guessing at the letters.
 5. **Listen to the whole Quran, in your Sheikh's voice.** A reciter library
    of 40+ qaris, all Hafs ʿan ʿĀṣim, from Alafasy, Al-Husary, Abdul Basit and
    Al-Minshawi (murattal, mujawwad and teaching recordings) to the imams of the
@@ -260,12 +262,14 @@ lib/
   reciter-store.ts         Shared, persisted "current Sheikh" choice
   prayer-times.ts          On-device prayer times (adhan lib, MWL + 1/7-night)
   adhan-audio.ts           Adhan recording catalogue
-  quran/fatiha.ts          Verified text + per-word tajweed metadata
+  quran/fatiha.ts          Verified text + transliteration of Al-Fatiha
+  quran/rules/<surah>.json Tajweed rules per word (from cpfair, CC BY 4.0, changed)
   arabic.ts                Normalisation, tokenisation, similarity
   align.ts                 Needleman–Wunsch word alignment (heard vs expected)
   analyze.ts               Orchestrates alignment + timing + scoring (client-side)
   speech/recognizer.ts     Web Speech API wrapper (Fast engine)
-  tajweed/rules.ts         Rule colours + descriptions
+  tajweed/table.ts         Reads the rule table onto the words
+  tajweed/rules.ts         Rule colours + descriptions (colours in app/globals.css)
   tajweed/timing.ts        Madd-timing engine (Whisper word timestamps)
 ```
 
