@@ -111,13 +111,13 @@ export default function RecordingsPanel() {
                 >
                   {playing === r.surah ? "■ Stop" : "▶ Play"}
                 </button>
-                <Link href={`/quran?surah=${r.surah}`} className="hidden rounded-full px-2.5 py-1 text-xs font-semibold text-emerald ring-1 ring-emerald/30 sm:inline">
+                <Link href={`/quran?surah=${r.surah}`} className="hidden rounded-full px-2.5 py-1 text-xs font-semibold text-emerald-bright ring-1 ring-emerald-bright/40 sm:inline">
                   Recite
                 </Link>
                 <button onClick={() => download(r)} aria-label="Download" title="Download" className="rounded-full px-2 py-1 text-xs text-ink/70 ring-1 ring-ink/15 hover:bg-ink/5">
                   ⤓
                 </button>
-                <button onClick={() => void remove(r)} aria-label="Delete" title="Delete" className="rounded-full px-2 py-1 text-xs text-red-500 ring-1 ring-red-500/30 hover:bg-red-500/100/10">
+                <button onClick={() => void remove(r)} aria-label="Delete" title="Delete" className="rounded-full px-2 py-1 text-xs text-bad ring-1 ring-red-500/30 hover:bg-red-500/100/10">
                   ✕
                 </button>
               </div>

@@ -1119,7 +1119,7 @@ function ScoreRing({ score }: { score: number }) {
           strokeDashoffset={offset}
         />
       </svg>
-      <span className="absolute inset-0 grid place-items-center text-3xl font-extrabold" style={{ color }}>
+      <span className="absolute inset-0 grid place-items-center text-3xl font-extrabold" style={{ color: score >= 60 && score < 85 ? "rgb(var(--c-gold-soft))" : color }}>
         {score}
       </span>
     </div>

@@ -64,8 +64,9 @@
   --tj-tafkheem: 163 70 8;
   --tj-shaddah: 139 44 143;
 
-  --good: #17915f;
-  --bad: #d0382c;
+  /* the text of a verdict: at least 4.5:1 on every background (test/contrast.test.ts) */
+  --good: #10774e;
+  --bad: #b92d22;
   --warn: #d59a00;
   --muted: #8f877c;
   --track: #e7dfcd;
@@ -436,7 +437,7 @@ div + div > .mpage {
   font-family: var(--font-ui);
   font-size: 0.8rem;
   letter-spacing: 0.08em;
-  color: rgb(var(--c-paper-ink) / 0.5);
+  color: rgb(var(--c-paper-ink) / 0.7);
 }
 /* words of another surah, or outside the practised range */
 .word-far {

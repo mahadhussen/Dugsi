@@ -50,7 +50,7 @@ export default function StreakCalendar({ days, now = new Date() }: { days: Recor
     <div className="overflow-x-auto">
       <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="block" role="img" aria-label="Recitation activity, last 16 weeks">
         {monthLabels.map((m) => (
-          <text key={m.col + m.label} x={m.col * (size + gap)} y={10} fontSize="9" fill="var(--chart-text)" opacity="0.55">
+          <text key={m.col + m.label} x={m.col * (size + gap)} y={10} fontSize="9" fill="var(--chart-text)" opacity="0.8">
             {m.label}
           </text>
         ))}

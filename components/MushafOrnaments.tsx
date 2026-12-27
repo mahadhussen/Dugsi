@@ -28,7 +28,7 @@ export function AyahMarker({ surah, verse, size = 34 }: { surah: number; verse: 
       title={playing ? "Stop" : "Play this verse"}
       aria-label={`Verse ${verse}${playing ? ", playing" : ""}`}
       className={`ayah-marker mx-0.5 inline-grid place-items-center align-middle transition ${
-        playing ? "text-emerald" : "text-paper-ink"
+        playing ? "text-emerald-bright" : "text-paper-ink"
       }`}
       style={{ width: size, height: size, verticalAlign: "middle" }}
     >

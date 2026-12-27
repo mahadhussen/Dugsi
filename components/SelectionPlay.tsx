@@ -55,7 +55,7 @@ export default function SelectionPlay() {
         <button onClick={() => play(1)} className="rounded-full bg-emerald px-3 py-1.5 text-sm font-extrabold text-white">
           ▶ Hear {label}
         </button>
-        <button onClick={() => play(3)} className="rounded-full px-3 py-1.5 text-sm font-extrabold text-emerald ring-2 ring-emerald/30">
+        <button onClick={() => play(3)} className="rounded-full px-3 py-1.5 text-sm font-extrabold text-emerald-bright ring-2 ring-emerald-bright/40">
           ×3
         </button>
       </div>

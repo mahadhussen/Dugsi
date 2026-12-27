@@ -48,9 +48,57 @@ test("faded text can be read on every background of the app, light and dark", ()
   assert.ok(seen.size > 2);
 });
 
-test("the reciting screen has no text in Tailwind's fixed amber and red", () => {
-  for (const file of ["components/Reciter.tsx", "components/MistakeReview.tsx", "components/TajweedReview.tsx"])
-    assert.doesNotMatch(readFileSync(file, "utf8"), /(?<![\w-])text-(amber|red)-\d/, file);
+/** A verdict colour, written as a hex value. */
+function hex(name: string, dark: boolean): Rgb {
+  const m = new RegExp(`--${name}: #(..)(..)(..);`).exec(css.slice(dark ? DARK : 0));
+  assert.ok(m, name);
+  return [1, 2, 3].map((i) => parseInt(m[i], 16)) as Rgb;
+}
+
+test("the colours of text can be read on every background, light and dark", () => {
+  for (const dark of [false, true])
+    for (const back of ["shell", "surface", "surface-2", "paper"]) {
+      const b = token(back, dark);
+      for (const [name, c] of [
+        ["good", hex("good", dark)],
+        ["bad", hex("bad", dark)],
+        ["gold-soft", token("gold-soft", dark)],
+        ["emerald-bright", token("emerald-bright", dark)],
+      ] as [string, Rgb][])
+        assert.ok(contrast(c, b) >= 4.5, `${name} on ${back}${dark ? " (dark)" : ""} is ${contrast(c, b).toFixed(2)}`);
+    }
+});
+
+test("a nearly right word can be read on the page", () => {
+  for (const dark of [false, true]) {
+    const close = over(hex("good", dark), hex("warn", dark), 0.7);
+    for (const back of ["paper", "surface"]) assert.ok(contrast(close, token(back, dark)) >= 4.5, `${back} ${dark}`);
+  }
+});
+
+test("faded text in globals.css can be read, apart from words outside the chosen range", () => {
+  let seen = 0;
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const m = /(?:^|[;\s])color: rgb\(var\(--c-([\w-]+)\) \/ ([\d.]+)\)/.exec(body);
+    if (!m || selector.includes(".word-far")) continue;
+    seen++;
+    for (const dark of [false, true])
+      for (const back of ["paper", "surface"]) {
+        const b = token(back, dark);
+        const got = contrast(over(token(m[1], dark), b, Number(m[2])), b);
+        assert.ok(got >= 4.5, `${selector.trim()} on ${back}${dark ? " (dark)" : ""} is ${got.toFixed(2)}`);
+      }
+  }
+  assert.ok(seen > 0);
+});
+
+test("text uses the app's own colours, which follow light and dark", () => {
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    assert.doesNotMatch(text, /(?<![\w-])text-(amber|red|yellow|orange|green)-\d/, file);
+    assert.doesNotMatch(text, /(?<![\w-])text-emerald(?!-bright)/, file);
+    assert.doesNotMatch(text, /tone="(var\(--(warn|muted)\)|#)/, file);
+  }
 });
 
 test("a build never has to fetch a typeface", () => {

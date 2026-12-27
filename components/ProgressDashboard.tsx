@@ -194,13 +194,13 @@ export default function ProgressDashboard() {
                 <li key={`${b.surah}:${b.verse}`} className="flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-base font-semibold ring-1 ring-ink/5">
                   <Link href={`/quran?surah=${b.surah}&verse=${b.verse}`} className="min-w-0 truncate text-ink hover:underline">
                     {meta?.transliteration ?? `Surah ${b.surah}`} · verse {b.verse}
-                    <span className="ayah ml-2 text-lg text-emerald" dir="rtl">
+                    <span className="ayah ml-2 text-lg text-emerald-bright" dir="rtl">
                       {meta?.nameArabic}
                     </span>
                   </Link>
                   <button
                     onClick={() => toggleBookmark(b.surah, b.verse, user?.id ?? null)}
-                    className="shrink-0 text-xs text-ink/70 hover:text-red-500"
+                    className="shrink-0 text-xs text-ink/70 hover:text-bad"
                     aria-label="Remove bookmark"
                   >
                     remove
@@ -261,9 +261,9 @@ function Overview({ stats }: { stats: Stats }) {
         <div className="grid grid-cols-2 gap-3 text-center text-sm sm:grid-cols-5">
           <Mini value={stats.totals.correct} label="correct words" tone="var(--good)" />
           <Mini value={stats.totals.wrong} label="wrong" tone="var(--bad)" />
-          <Mini value={stats.totals.missing} label="skipped" tone="var(--warn)" />
-          <Mini value={stats.totals.extra} label="added" tone="var(--warn)" />
-          <Mini value={stats.totals.peeks} label="peeks" tone="#a9842f" />
+          <Mini value={stats.totals.missing} label="skipped" tone="rgb(var(--c-gold-soft))" />
+          <Mini value={stats.totals.extra} label="added" tone="rgb(var(--c-gold-soft))" />
+          <Mini value={stats.totals.peeks} label="peeks" tone="rgb(var(--c-ink) / 0.7)" />
         </div>
       </Card>
 
