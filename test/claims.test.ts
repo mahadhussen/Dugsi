@@ -16,10 +16,13 @@ test("README and /about quote the measured vowel numbers, and nothing else", asy
 });
 
 test("the numbers say whose voices they come from, and what was not measured", async () => {
-  const { VOWELS_MEASURED, UNSEEN_VOICES } = await import("../lib/listen/vowel-measured");
+  const { VOWELS_MEASURED, UNSEEN_VOICES, EVERYDAY } = await import("../lib/listen/vowel-measured");
   assert.match(VOWELS_MEASURED, /not trained on/);
   assert.match(VOWELS_MEASURED, /synthetic voice/);
-  assert.match(VOWELS_MEASURED, /not (been )?measured on (learners|students)/i);
+  // The worse numbers are said too, not only the reciters'.
+  for (const r of [EVERYDAY.clips, EVERYDAY.students]) assert.ok(VOWELS_MEASURED.includes(`${r.alarms} of ${String(r.words).replace(/(\d)(\d{3})$/, "$1 $2")}`));
+  assert.match(VOWELS_MEASURED, /nobody has listened again/);
+  assert.match(VOWELS_MEASURED, /not been measured on children/);
   assert.equal(new Set(UNSEEN_VOICES.map((v) => v.name)).size, 6);
 });
 

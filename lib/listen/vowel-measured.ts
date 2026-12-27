@@ -31,6 +31,16 @@ export const UNSEEN_VOICES: {
  *  and what the vowel judge finds on its own. */
 export const MISTAKES = { clips: 56, computer: 41, phone: 34, vowelModelAlone: 48 };
 
+/** Not professional reciters. Nobody has listened again to hear which alarms
+ *  are the model's mistakes and which are slips the reciter made. */
+export const EVERYDAY = {
+  /** sobolev210/quran-recitation-errors, Hafs, clips where its listener marked
+   *  no mistake. Its listeners hardly ever marked vowels. */
+  clips: { count: 405, words: 2430, alarms: 11, alarmsPhone: 42 },
+  /** The QDAT bench: the end of 5:109, one recording each. Vowels not marked. */
+  students: { count: 159, words: 1159, alarms: 3, alarmsPhone: 10 },
+} as const;
+
 const sum = (k: "minutes" | "words" | "alarms" | "alarmsPhone") => UNSEEN_VOICES.reduce((n, v) => n + v[k], 0);
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
 
@@ -39,4 +49,6 @@ export const VOWELS_MEASURED =
   `Measured in December 2026 by running the app's engine on recordings, outside the browser: on ${UNSEEN_VOICES.length} reciters the vowel model was not trained on ` +
   `(${Math.round(sum("minutes"))} minutes, ${thousands(sum("words"))} words) it called ${sum("alarms")} right word${sum("alarms") === 1 ? "" : "s"} a wrong vowel. ` +
   `Of ${MISTAKES.clips} deliberate vowel mistakes read by a synthetic voice it showed ${MISTAKES.computer} (${MISTAKES.phone} the way a phone does it). ` +
-  `It has not been measured on learners, on children or through a real microphone.`;
+  `In ${EVERYDAY.clips.count} clips from a public set of recitation mistakes, ones in which a listener had marked no mistake, it called ${EVERYDAY.clips.alarms} of ${thousands(EVERYDAY.clips.words)} words a wrong vowel (${EVERYDAY.clips.alarmsPhone} the way a phone does it), ` +
+  `and on ${EVERYDAY.students.count} students' recordings of one verse ${EVERYDAY.students.alarms} of ${thousands(EVERYDAY.students.words)}; nobody has listened again to hear which of these were slips. ` +
+  `It has not been measured on children, or on a person reciting to the app in a room.`;
