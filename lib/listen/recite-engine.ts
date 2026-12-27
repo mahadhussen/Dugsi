@@ -15,8 +15,13 @@
 // by it too, after the listening model. Its book says which pieces it judged;
 // a piece it never got to (the wait at the end is capped, a run can fail, the
 // worker can die) keeps the vowels the listening model wrote.
+//
+// Tajweed: with opts.tajweed a third, small model hears every placed piece last
+// (tajweed-pass.ts). Its remarks stand beside the verdict and never change it.
 
 import type { Word } from "@/lib/quran/types";
+import type { TajweedReport } from "@/lib/tajweed/piece";
+import type { SoundWord } from "@/lib/tajweed/sound-text";
 import { Recognizer, isSpeechSupported } from "@/lib/speech/recognizer";
 import { pickBestAlternative } from "@/lib/speech/pickBest";
 import { applyHint, applyPiece, createFollower, fitScore, type FollowState, type PieceInput, type PieceVowels } from "@/lib/follow/follower";
@@ -28,6 +33,8 @@ import { CaptureUnavailable, openMic, type Mic } from "./capture";
 import { isJoinCandidate, preferJoined } from "./policy";
 import { Segmenter, type Segment } from "./segmenter";
 import { vowels } from "./vowels";
+import { tajweedEar } from "./tajweed-model";
+import { TajweedPass } from "./tajweed-pass";
 import { pieceVowelWords, vowelsOfPiece } from "./vowel-pass";
 
 const SR = 16000;
@@ -35,6 +42,8 @@ export const HESITATION_MS = 2500;
 const RING_SECONDS = 30; // audio kept for joined re-decodes
 /** At stop, how long the reciter waits for vowels still being judged. */
 export const VOWEL_WAIT_MS = 60_000;
+/** And for the tajweed ear, which is quicker. */
+export const TAJWEED_WAIT_MS = 30_000;
 const QUEUE_LIMIT_SECONDS = 300; // pieces kept while the model is still downloading
 
 export type EnginePhase = "idle" | "starting" | "listening" | "finishing" | "done" | "error";
@@ -55,6 +64,8 @@ export interface EngineSnapshot {
   model: { status: typeof asr.status; percent: number; device: typeof asr.device };
   /** The vowel model, when this attempt uses one. */
   vowelModel: { status: typeof vowels.status; percent: number; device: typeof vowels.device } | null;
+  /** The tajweed ear, when this attempt uses it. */
+  tajweedModel: { status: typeof tajweedEar.status; percent: number } | null;
   /** Pieces still waiting for the model. */
   waiting: number;
   /** The last words heard, for the line under the mic. */
@@ -75,6 +86,8 @@ export interface EngineResult {
   modelPending: boolean;
   /** Where the vowel model ran, when it judged any of this attempt. */
   vowelDevice: typeof vowels.device;
+  /** What the tajweed ear found; null when it judged nothing of this attempt. */
+  tajweed: TajweedReport | null;
 }
 
 export interface EngineOptions {
@@ -88,6 +101,9 @@ export interface EngineOptions {
   /** The vowel model's spelling of each reference word (lib/quran/ctc-text):
    *  given, the vowel model judges vowels once it is ready. */
   vowelWords?: readonly string[];
+  /** How each reference word sounds (lib/quran/phonetic), and how long this
+   *  reciter holds madd munfasil: given, the tajweed ear listens too. */
+  tajweed?: { sounds: readonly (SoundWord | null)[]; munfasil: 2 | 4 };
   /** Stop by itself after this much silence (ms), or null. */
   autoStopMs: number | null;
   onUpdate: (s: EngineSnapshot) => void;
@@ -146,6 +162,8 @@ export class ReciteEngine {
   private vowelBook = new Map<number, PieceVowels>();
   private vowelWaiters: (() => void)[] = [];
   private vowelUnsub: (() => void) | null = null;
+  private tajweed: TajweedPass | null = null;
+  private tajweedUnsub: (() => void) | null = null;
   private lastSegEnd = 0; // seconds, end of the last closed piece
   private segmentsClosed = 0;
 
@@ -167,6 +185,7 @@ export class ReciteEngine {
       mode: this.mode,
       model: { status: asr.status, percent: asr.percent, device: asr.device },
       vowelModel: this.opts.vowelWords ? { status: vowels.status, percent: vowels.percent, device: vowels.device } : null,
+      tajweedModel: this.tajweed ? { status: tajweedEar.status, percent: tajweedEar.percent } : null,
       waiting: this.queue.filter((j) => j.kind !== "partial").length + (this.busy ? 1 : 0),
       heard: tail.slice(-12).join(" "),
       extras: this.follow.pieces.reduce(
@@ -207,6 +226,15 @@ export class ReciteEngine {
         void this.pumpVowels();
       });
       if (vowels.status === "ready") this.vowelsOn();
+    }
+    if (this.opts.tajweed && tajweedEar.supported()) {
+      this.tajweed = new TajweedPass(this.opts.tajweed.sounds, this.opts.tajweed.munfasil);
+      void tajweedEar.load();
+      this.tajweedUnsub = tajweedEar.subscribe(() => {
+        if (this.session !== my) return;
+        this.emit();
+        void this.pumpTajweed();
+      });
     }
     this.unsub = asr.subscribe(() => {
       if (this.session !== my) return;
@@ -417,6 +445,7 @@ export class ReciteEngine {
       this.before.set(input.id, this.follow);
       this.follow = applyPiece(this.follow, input);
       this.queueVowels(input.id, job.audio);
+      this.tajweed?.add(input.id, job.audio);
       const tokens = tokenize(res.text).length;
       if (prev && isJoinCandidate(prev, input, tokens)) {
         const from = Math.round(prev.t0 * SR);
@@ -445,6 +474,7 @@ export class ReciteEngine {
         this.before.set(joined.id, start); // a later join can build on this one
         this.follow = applyPiece(this.follow, joined);
         this.queueVowels(joined.id, job.audio);
+        this.tajweed?.add(joined.id, job.audio);
         if (this.lastPieceInput?.id === job.b.id) this.lastPieceInput = joined;
       }
     }
@@ -494,11 +524,17 @@ export class ReciteEngine {
 
   private async pumpVowels(): Promise<void> {
     if (this.vowelNow !== null) return;
-    if (vowels.status !== "ready" || !this.follow.vowels) return this.wakeVowelWaiters();
+    if (vowels.status !== "ready" || !this.follow.vowels) {
+      this.wakeVowelWaiters();
+      return this.pumpTajweed();
+    }
     // The listening model first: following the reciter matters more.
     if (this.busy || this.queue.some((j) => j.kind !== "partial")) return;
     const job = this.vowelJobs.shift();
-    if (!job) return this.wakeVowelWaiters();
+    if (!job) {
+      this.wakeVowelWaiters();
+      return this.pumpTajweed();
+    }
     const piece = this.follow.pieces.find((p) => p.input.id === job.inputId);
     const words = piece && this.opts.vowelWords ? pieceVowelWords(piece, this.opts.vowelWords, this.follow.ref.ayah) : null;
     if (words) {
@@ -512,6 +548,18 @@ export class ReciteEngine {
     this.writeVowelBook();
     this.emit();
     if (this.phase === "finishing") this.emitProgress?.(this.vowelJobs.length);
+    void this.pumpVowels();
+  }
+
+  /** The tajweed ear goes last: one piece, then the others are asked again. */
+  private async pumpTajweed(): Promise<void> {
+    if (!this.tajweed?.waiting || this.tajweed.running) return;
+    if (this.busy || this.vowelNow !== null || this.queue.some((j) => j.kind !== "partial")) return;
+    if (tajweedEar.status !== "ready") return this.tajweed.wake();
+    const my = this.session;
+    await this.tajweed.step(() => this.follow);
+    if (this.session !== my || this.phase === "done") return;
+    if (this.phase === "finishing") this.emitProgress?.(this.tajweed.waiting);
     void this.pumpVowels();
   }
 
@@ -593,6 +641,13 @@ export class ReciteEngine {
       });
     }
     if (this.session !== my) return null;
+    // The tajweed ear last. Slow or stuck, it costs its remarks, not the verdict.
+    if (this.tajweed) {
+      if (this.tajweed.waiting) onProgress?.(this.tajweed.waiting);
+      void this.pumpTajweed();
+      await this.tajweed.finish(TAJWEED_WAIT_MS);
+      if (this.session !== my) return null;
+    }
     // Give the browser's final words a moment to land when it is the judge.
     if (this.mode === "browser") await new Promise((r) => setTimeout(r, 400));
     const seconds = (this.stoppedAt - this.started) / 1000;
@@ -607,9 +662,12 @@ export class ReciteEngine {
       words: this.opts.words,
       engine: this.mode === "model" ? "Tarteel's Quran model, on your device" : "your browser's speech service",
     });
+    const tajweed = this.tajweed?.report(this.follow) ?? null;
+    this.tajweed?.close();
     this.phase = "done";
     this.unsub?.();
     this.vowelUnsub?.();
+    this.tajweedUnsub?.();
     this.emit();
     return {
       verdict,
@@ -619,6 +677,7 @@ export class ReciteEngine {
       mode: this.mode,
       modelPending: this.modelPending,
       vowelDevice: this.vowelBook.size ? vowels.device : null,
+      tajweed,
     };
   }
 
@@ -652,6 +711,8 @@ export class ReciteEngine {
     this.tick = null;
     this.unsub?.();
     this.vowelUnsub?.();
+    this.tajweedUnsub?.();
+    this.tajweed?.close();
     this.queue = [];
     this.vowelJobs = [];
   }
