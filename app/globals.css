@@ -2,16 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Arial at Nunito's size, shown while Nunito loads so that nothing jumps. By
+   hand: next/font would measure the thinnest weight in the file, which is 3 %
+   narrower than what the app writes with. */
+@font-face {
+  font-family: "Nunito stand-in";
+  src: local("Arial");
+  ascent-override: 99.71%;
+  descent-override: 34.82%;
+  line-gap-override: 0%;
+  size-adjust: 101.39%;
+}
+
 /* ---- One design for the whole app: a warm, old-fashioned book.
    Cream paper, brown ink, one deep green, a little gold. Big type, big
    buttons, few controls. Tokens are RGB triplets so Tailwind can apply
    opacity. ---- */
 :root {
-  --font-ui: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
+  /* A typeface comes in one part per script (app/layout.tsx). The part with the
+     widest range, and the stand-in shown while it loads, goes last. */
+  --font-ui: var(--font-nunito-ext), var(--font-nunito), "Nunito stand-in", ui-rounded, "Segoe UI", system-ui, sans-serif;
   /* Named apart from the variable next/font sets on <html>: the same name here
      would hide it, and the phone's own font would draw the Arabic instead. */
-  --font-arabic: var(--font-amiri), "Amiri", "Scheherazade New", serif;
-  --font-quran: var(--font-hafs), var(--font-amiri-quran), "Amiri", "Scheherazade New", serif;
+  --font-arabic: var(--font-amiri-latin), var(--font-amiri-ext), var(--font-amiri), "Amiri", "Scheherazade New", serif;
+  --font-quran: var(--font-hafs), var(--font-amiri-quran-latin), var(--font-amiri-quran), "Amiri", "Scheherazade New", serif;
 
   /* The page fills the screen: a narrow margin, never a frame in the middle. */
   --gutter: clamp(16px, 3vw, 48px);
@@ -218,7 +232,7 @@ body {
   }
 }
 .basmala {
-  font-family: var(--font-amiri-quran), var(--font-quran);
+  font-family: var(--font-amiri-quran-latin), var(--font-amiri-quran), var(--font-quran);
   font-size: min(2.3rem, 5.8vw);
   line-height: 1.8;
   color: rgb(var(--c-paper-ink));

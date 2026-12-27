@@ -197,13 +197,13 @@ const FlowBlock = memo(function FlowBlock(p: FlowProps) {
           <div key={a.number} data-verse={a.number} className="border-b border-paper-ink/8 py-2 last:border-0">
             <p className="ayah">{words(i)}</p>
             {translit && (
-              <p className="mt-1 text-sm italic text-paper-ink/60" dir="ltr">
+              <p className="mt-1 text-sm italic text-paper-ink/70" dir="ltr">
                 {translit}
               </p>
             )}
             {translation && (
               <p className="mt-1 text-[13px] leading-relaxed text-paper-ink/70" dir="ltr">
-                <span className="mr-1 text-[10px] font-semibold text-paper-ink/50">{a.number}</span>
+                <span className="mr-1 text-[10px] font-semibold text-paper-ink/70">{a.number}</span>
                 {translation}
               </p>
             )}

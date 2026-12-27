@@ -106,6 +106,19 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-27 Läsbara rader på recitationssidan, typsnitten i repot
+
+- Statusraderna, ställningen och resultatets småtext hade `ink/40` till `ink/60`,
+  kontrast 2,3 till 4,1 mot kortet. Nu `ink/70` (5,2 till 5,5). Bärnstensfärgad
+  text (3,1) är guldbrun, röd feltext är bläck i en röd ruta, eftersom den röda
+  var för mörk i mörkt läge. Ordet som är dolt på sidan är blekt med flit.
+- `test/contrast.test.ts` räknar varje `text-ink/N` mot appens bakgrunder i båda
+  lägena och kräver 4,5.
+- Typsnitten hämtades från Google vid varje bygge, och första publiceringen av
+  PR 14 föll på det. Filerna ligger nu i `app/fonts`, samma bytes som förut.
+- Kvar: `text-amber-600` och `text-red-500` på framstegssidorna är också svaga i
+  ljust läge. Rörs inte här.
+
 ## 2026-12-27 De fyra delarna slås ihop
 
 Mahad sa ja till att publicera PR 10, 11, 12 och 13. De slås ihop på

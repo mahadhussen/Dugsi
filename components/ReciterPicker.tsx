@@ -220,7 +220,7 @@ function Row({ r, current, fav, onPick }: { r: Reciter; current: boolean; fav: b
         onClick={() => toggleFavouriteReciter(r.id)}
         aria-pressed={fav}
         aria-label={fav ? "Remove from favourites" : "Add to favourites"}
-        className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl transition ${fav ? "text-gold-deep" : "text-ink/25 hover:text-gold-deep"}`}
+        className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl transition ${fav ? "text-gold-deep" : "text-ink/70 hover:text-gold-deep"}`}
       >
         {fav ? "★" : "☆"}
       </button>

@@ -74,9 +74,18 @@ Replaced 2026-10-25 and why (measured, see `WORKLOG.md`): `YunusZJ/whisper-base-
 ## npm dependencies
 
 Next.js (MIT), React (MIT), Tailwind CSS (MIT), react-virtuoso (MIT),
-@supabase/supabase-js (MIT), adhan (MIT). Amiri font via Google Fonts (SIL OFL 1.1) for
-UI Arabic and as the fallback while the Complex's typeface loads; Nunito via Google
-Fonts (SIL OFL 1.1) for the interface.
+@supabase/supabase-js (MIT), adhan (MIT).
+
+## Typefaces in `app/fonts`
+
+| Typeface | Used for | Licence |
+|---|---|---|
+| Nunito, the Nunito Project Authors | The interface | SIL OFL 1.1, `OFL-nunito.txt` |
+| Amiri, the Amiri Project Authors | Arabic in the interface | SIL OFL 1.1, `OFL-amiri.txt` |
+| Amiri Quran, the Amiri Quran Project Authors | The basmala glyph, and the fallback while the Complex's typeface loads | SIL OFL 1.1, `OFL-amiri-quran.txt` |
+
+The files are the ones Google Fonts serves, unchanged, one per script. They are in the
+repository so that a build does not depend on Google answering.
 
 ## Things we looked at and did not use
 

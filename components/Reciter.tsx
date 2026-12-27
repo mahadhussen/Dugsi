@@ -646,7 +646,7 @@ export default function Reciter({
   if (phase === "unsupported") {
     return (
       <div>
-        <div className="rounded-2xl border border-amber-400/30 bg-amber-400/15 p-4 text-sm text-amber-700">
+        <div className="rounded-2xl border border-amber-400/30 bg-amber-400/15 p-4 text-sm text-ink">
           Your browser can&apos;t use the microphone here. Open Dugsi in <strong>Chrome</strong> or <strong>Safari</strong>{" "}
           to recite — you can still read the surah below.
         </div>
@@ -661,7 +661,7 @@ export default function Reciter({
 
   return (
     <div className="space-y-4">
-      {error && <div className="animate-in rounded-2xl border-2 border-red-500/30 bg-red-500/10 p-4 text-base font-semibold text-red-700">{error}</div>}
+      {error && <div className="animate-in rounded-2xl border-2 border-red-500/30 bg-red-500/10 p-4 text-base font-semibold text-ink">{error}</div>}
 
       {feedback && phase === "done" && (
         <div ref={resultsRef} className="scroll-mt-20">
@@ -753,7 +753,7 @@ export default function Reciter({
           )}
           <span className="min-w-[4.5rem] text-sm font-bold text-ink/70">
             {recording ? (
-              <span className="inline-flex items-center gap-1.5 text-red-600">
+              <span className="inline-flex items-center gap-1.5 text-ink">
                 <span className="rec-dot h-2 w-2 rounded-full bg-red-500" />
                 {formatTime(seconds)}
               </span>
@@ -769,7 +769,7 @@ export default function Reciter({
           </span>
           <button
             onClick={() => setDockOpen((o) => !o)}
-            className="grid h-9 w-9 place-items-center rounded-full text-ink/60 transition hover:bg-ink/5"
+            className="grid h-9 w-9 place-items-center rounded-full text-ink/70 transition hover:bg-ink/5"
             aria-label={dockOpen ? "Hide options" : "More options"}
             aria-expanded={dockOpen}
           >
@@ -844,27 +844,27 @@ function EngineStatus({
   const vowelText = allowed && model.status === "idle" ? null : vowelStatusLine(quranModel, vowelModel);
   return (
     <>
-      <p className="mt-2 text-center text-xs font-semibold text-ink/45">{text}</p>
+      <p className="mt-2 text-center text-xs font-semibold text-ink/70">{text}</p>
       {vowelsCrashed && (
-        <p className="mt-1 text-center text-xs font-semibold text-ink/45">
+        <p className="mt-1 text-center text-xs font-semibold text-ink/70">
           The vowel checker was switched off on this phone: the page reloaded while it ran (too little memory).{" "}
           <button onClick={onRetryVowels} className="font-semibold text-emerald-bright underline underline-offset-2">
             Try it again
           </button>
         </p>
       )}
-      {vowelText && <p className="mt-1 text-center text-xs font-semibold text-ink/45">{vowelText}</p>}
+      {vowelText && <p className="mt-1 text-center text-xs font-semibold text-ink/70">{vowelText}</p>}
       {earCrashed && (
-        <p className="mt-1 text-center text-xs font-semibold text-ink/45">
+        <p className="mt-1 text-center text-xs font-semibold text-ink/70">
           The tajweed ear was switched off on this phone: the page reloaded while it ran (too little memory).{" "}
           <button onClick={onRetryEar} className="font-semibold text-emerald-bright underline underline-offset-2">
             Try it again
           </button>
         </p>
       )}
-      {quranModel && ear?.status === "ready" && <p className="mt-1 text-center text-xs font-semibold text-ink/45">Tajweed is listened for too, and shown after you finish.</p>}
+      {quranModel && ear?.status === "ready" && <p className="mt-1 text-center text-xs font-semibold text-ink/70">Tajweed is listened for too, and shown after you finish.</p>}
       {quranModel && ear?.status === "loading" && (
-        <p className="mt-1 text-center text-xs font-semibold text-ink/45">
+        <p className="mt-1 text-center text-xs font-semibold text-ink/70">
           Getting the tajweed ear ready… {ear.percent}% (about {TAJWEED_MODEL.approxMb} MB, only once).
         </p>
       )}
@@ -912,12 +912,12 @@ function LiveTally({
       <span className="text-emerald-bright">✓ {correct}</span>
       {detecting ? (
         <>
-          <span className={wrong > 0 ? "font-semibold text-amber-600" : "text-ink/40"}>✗ {wrong} wrong</span>
-          <span className={missing > 0 ? "font-semibold text-ink/60" : "text-ink/40"}>↷ {missing} skipped</span>
-          <span className={extra > 0 ? "font-semibold text-amber-600" : "text-ink/40"}>+ {extra} added</span>
+          <span className={wrong > 0 ? "font-extrabold text-gold-soft" : "text-ink/70"}>✗ {wrong} wrong</span>
+          <span className={missing > 0 ? "font-extrabold text-ink" : "text-ink/70"}>↷ {missing} skipped</span>
+          <span className={extra > 0 ? "font-extrabold text-gold-soft" : "text-ink/70"}>+ {extra} added</span>
         </>
       ) : (
-        <span className="text-ink/40">Recite at your own pace.</span>
+        <span className="text-ink/70">Recite at your own pace.</span>
       )}
     </div>
   );
@@ -1002,7 +1002,7 @@ function ResultsPanel({
           </button>
           <HearYourselfButton recordingUrl={recordingUrl} />
         </div>
-        <details className="mt-4 text-xs text-ink/40">
+        <details className="mt-4 text-xs text-ink/70">
           <summary className="cursor-pointer">What we heard</summary>
           <p className="ayah mt-1 text-lg" dir="rtl">
             {feedback.transcript || "—"}
@@ -1041,16 +1041,16 @@ function ResultsPanel({
       </div>
 
       {feedback.unclear > 0 && (
-        <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-ink/60">
+        <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-ink/70">
           The faded words on the page are ones we could not hear clearly — noise, a quiet stretch, or the model missing
           them. They are not counted against you. Recite them again if you like.
         </p>
       )}
 
-      {vowelLine?.short && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-ink/60">{vowelLine.text}</p>}
+      {vowelLine?.short && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-ink/70">{vowelLine.text}</p>}
 
       {feedback.extras.length > 0 && (
-        <p className="mt-2 text-sm font-semibold text-ink/50">
+        <p className="mt-2 text-sm font-semibold text-ink/70">
           Words heard that are not in the text:{" "}
           <span className="font-arabic text-sm text-ink/70" dir="rtl">
             {feedback.extras.slice(0, 12).join(" · ")}
@@ -1060,8 +1060,8 @@ function ResultsPanel({
 
       {hesitations.length > 0 && (
         <div className="mt-4 rounded-xl border-2 border-ink/10 bg-surface p-3 text-sm">
-          <p className="text-xs font-extrabold uppercase tracking-wide text-ink/50">Hesitations ({hesitations.length})</p>
-          <p className="mt-1 text-sm font-semibold text-ink/55">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-ink/70">Hesitations ({hesitations.length})</p>
+          <p className="mt-1 text-sm font-semibold text-ink/70">
             You paused for a while before these words — the places memory is still thin.
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
@@ -1070,7 +1070,7 @@ function ResultsPanel({
                 <span className="ayah text-lg" dir="rtl">
                   {h.word}
                 </span>
-                <span className="ml-2 text-xs text-ink/45">
+                <span className="ml-2 text-xs text-ink/70">
                   verse {h.verse} · {h.seconds.toFixed(1)} s
                 </span>
               </li>
@@ -1084,11 +1084,11 @@ function ResultsPanel({
       {tajweedSays && <TajweedReview line={tajweedSays} notes={tajweedNotes} surahNumber={surahNumber} recordingUrl={recordingUrl} />}
 
       <details className="mt-4 text-base">
-        <summary className="cursor-pointer font-bold text-ink/55 transition hover:text-ink/80">What we heard (transcript)</summary>
+        <summary className="cursor-pointer font-bold text-ink/70 transition hover:text-ink/80">What we heard (transcript)</summary>
         <p className="ayah mt-2 text-xl" dir="rtl">
           {feedback.transcript}
         </p>
-        <p className="mt-1 text-xs text-ink/40">
+        <p className="mt-1 text-xs text-ink/70">
           Heard by {feedback.engine}. {vowelLine && !vowelLine.short ? `${vowelLine.text} ` : ""}The ending of a word you paused on is
           not judged. Recognition can still slip — if a word is marked wrong but you said it right, it may
           be the recogniser, not you. Tap “You” to hear yourself.
@@ -1138,14 +1138,14 @@ function Stat({
   /** A second, smaller line (words that were nearly right). */
   note?: string;
 }) {
-  const color = tone === "good" ? "var(--good)" : tone === "bad" ? "var(--bad)" : tone === "warn" ? "var(--warn)" : "var(--muted)";
+  const color = tone === "good" ? "var(--good)" : tone === "bad" ? "var(--bad)" : tone === "warn" ? "rgb(var(--c-gold-soft))" : "rgb(var(--c-ink) / 0.7)";
   return (
     <div className="rounded-2xl border-2 border-ink/10 bg-surface-2 p-3 text-center">
       <div className="text-3xl font-extrabold" style={{ color }}>
         {value}
       </div>
-      <div className="text-sm font-bold text-ink/60">{label}</div>
-      {note && <div className="mt-0.5 text-xs font-semibold text-ink/50">{note}</div>}
+      <div className="text-sm font-bold text-ink/70">{label}</div>
+      {note && <div className="mt-0.5 text-xs font-semibold text-ink/70">{note}</div>}
     </div>
   );
 }

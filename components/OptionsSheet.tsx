@@ -106,7 +106,7 @@ export default function OptionsSheet({
             <Row>
               <fieldset>
                 <legend className="text-base font-bold text-ink">Madd munfaṣil</legend>
-                <p className="text-sm font-semibold text-ink/60">
+                <p className="text-sm font-semibold text-ink/70">
                   A long vowel before a hamza in the next word, as in{" "}
                   <span className="ayah whitespace-nowrap text-xl leading-none text-ink" dir="rtl">بِمَآ أُنزِلَ</span>. Both lengths are known readings: choose the one you were taught.
                 </p>
@@ -158,7 +158,7 @@ function Switch({ label, hint, on, disabled, onChange }: { label: string; hint?:
   return (
     <label className={`flex items-center justify-between gap-4 px-4 py-3 ${disabled ? "" : "cursor-pointer"}`}>
       <span className="min-w-0">
-        <span className={`block text-base font-bold ${disabled ? "text-ink/60" : "text-ink"}`}>{label}</span>
+        <span className={`block text-base font-bold ${disabled ? "text-ink/70" : "text-ink"}`}>{label}</span>
         {hint && <span className="block text-sm font-semibold text-ink/70">{hint}</span>}
       </span>
       <button
