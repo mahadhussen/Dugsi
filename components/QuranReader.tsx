@@ -198,7 +198,7 @@ export default function QuranReader() {
         sub={
           <>
             <span className="sm:hidden">
-              {meta.id}:{verseNow} · Page {pageNow}
+              {meta.id}:{verseNow} · p. {pageNow}
             </span>
             <span className="hidden sm:inline">
               Surah {meta.id} · Page {pageNow} · Verse {verseNow}
