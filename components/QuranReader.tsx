@@ -176,10 +176,10 @@ export default function QuranReader() {
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const [recording, setRecording] = useState(false);
   const showing = ready && !loading && surah && ayat;
   // The verse asked for belongs to the surah asked for, not to the one still on screen.
   const asked = surah?.number === reading.surah ? reading.verse : undefined;
-
 
   return (
     <>
@@ -241,13 +241,13 @@ export default function QuranReader() {
             <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
           </div>
         ) : reading.mode === "recite" ? (
-          <Reciter ayat={ayat} surahNumber={reading.surah} trackProgress={trackProgress} startVerse={range ? undefined : asked} wordOffset={wordOffset} />
+          <Reciter ayat={ayat} surahNumber={reading.surah} trackProgress={trackProgress} startVerse={range ? undefined : asked} wordOffset={wordOffset} onRecordingChange={setRecording} />
         ) : (
           <ListenSection surah={surah} surahId={surah.number} startVerse={asked} onSurahChange={followSurah} />
         )}
 
         <SelectionPlay />
-        <VerseSheet />
+        <VerseSheet disabled={recording} />
 
         {settings.showTajweed && showing && (
           <div className="mt-8">

@@ -53,8 +53,10 @@ test("source and version follow Swedish and Somali, with the notes unchanged", a
   }
 });
 
-test("Al-Fatiha's English is not put in Saheeh International's name", async () => {
-  assert.doesNotMatch((await loadVerse(1, 1, "en")).by, /Saheeh/);
+test("the English named as Saheeh International's is theirs, in Al-Fatiha too", async () => {
+  const first = await loadVerse(1, 1, "en");
+  assert.equal(first.by, "Saheeh International");
+  assert.equal(first.translation, "In the name of Allah, the Entirely Merciful, the Especially Merciful.");
   assert.equal((await loadVerse(2, 1, "en")).by, "Saheeh International");
   assert.match((await loadVerse(1, 1, "sv")).by, /QuranEnc\.com/);
 });

@@ -73,6 +73,7 @@ export default function Reciter({
   trackProgress = false,
   startVerse,
   wordOffset = 0,
+  onRecordingChange,
 }: {
   ayat: Ayah[];
   surahNumber: number;
@@ -83,11 +84,18 @@ export default function Reciter({
    *  mid-surah). Everything saved is keyed on the whole surah, so history,
    *  weak spots and recordings stay right whichever range was practised. */
   wordOffset?: number;
+  /** Told when the microphone is on, so nothing else opens or plays over it. */
+  onRecordingChange?: (on: boolean) => void;
 }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const settings = useSettings();
   const [phase, setPhase] = useState<Phase>("idle");
+  const busy = phase === "recording" || phase === "processing";
+  useEffect(() => {
+    onRecordingChange?.(busy);
+    return () => onRecordingChange?.(false);
+  }, [busy, onRecordingChange]);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Verdict | null>(null);
   const [vowelDevice, setVowelDevice] = useState<VowelDevice>(null);

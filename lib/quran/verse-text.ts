@@ -36,12 +36,6 @@ async function rawVerse(surah: number, verse: number): Promise<RawVerse> {
   return data.verses[verse - 1];
 }
 
-/** The English of Al-Fatiha in fatiha.ts is not Saheeh International's wording,
- *  so their name must not be put on it. */
-export function creditFor(surah: number, lang: Lang): string {
-  return surah === 1 && lang === "en" ? "English translation, translator not recorded" : translationOf(lang).by;
-}
-
 export async function loadVerse(surah: number, verse: number, lang: Lang): Promise<VerseContent> {
   const meta = surahMeta(surah);
   if (!meta || verse < 1 || verse > meta.ayahCount) throw new Error(`No verse ${surah}:${verse}`);
@@ -56,7 +50,7 @@ export async function loadVerse(surah: number, verse: number, lang: Lang): Promi
     translit: raw.translit,
     translation: a.translation ?? "",
     notes: a.notes,
-    by: creditFor(surah, lang),
+    by: translationOf(lang).by,
   };
 }
 

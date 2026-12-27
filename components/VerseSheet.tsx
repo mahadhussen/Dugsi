@@ -142,13 +142,13 @@ function useVersePlayback(): { play: Play; stopPill: React.ReactNode } {
 
   const stopPill =
     started && listen.playing && reading.mode === "recite" ? (
-      <div className="fixed inset-x-0 top-[4.75rem] z-40 flex justify-center px-3">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--dock)+5.5rem)] z-40 flex justify-center px-3">
         <button
           onClick={() => {
             pause();
             setStarted(null);
           }}
-          className="flex min-h-[2.75rem] items-center gap-2 rounded-full border-2 border-emerald/30 bg-surface px-4 text-sm font-extrabold text-emerald-bright shadow-soft"
+          className="pointer-events-auto flex min-h-[2.75rem] items-center gap-2 rounded-full border-2 border-emerald/30 bg-surface px-4 text-sm font-extrabold text-emerald-bright shadow-soft"
         >
           <NavIcon name="pause" className="h-5 w-5" />
           Stop {verseReference(started.surah, started.verse)}

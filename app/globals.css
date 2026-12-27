@@ -339,6 +339,10 @@ body {
 .word-wrong {
   color: var(--wrong);
   text-shadow: 0 0 0.5em color-mix(in srgb, var(--wrong) 30%, transparent);
+  /* A line as well: colour alone does not tell every eye wrong from nearly. */
+  text-decoration: underline var(--wrong);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.35em;
 }
 .word-missing {
   color: var(--muted);

@@ -28,6 +28,14 @@ for (const lang of ["sv", "so"] as const) {
   });
 }
 
+test("en: every verse, Al-Fatiha too, is word for word what Tanzil distributes", async () => {
+  const lines: string[] = [];
+  for (const s of SURAHS) for (const a of (await loadSurah(s.id)).ayat) lines.push(a.translation!);
+  assert.equal(lines.length, 6236);
+  // sha256 of the verses of https://tanzil.net/trans/en.sahih (April 24, 2011), one a line
+  assert.equal(crypto.createHash("sha256").update(lines.join("\n")).digest("hex"), "36f7882553c029d4528488e844113bbf23954567127e5a734f014ab56306e01f");
+});
+
 test("a surah is shown in the chosen language, with the Arabic untouched", async () => {
   const mulk = await loadSurah(67);
   const sv = await withTranslation(mulk, "sv");
