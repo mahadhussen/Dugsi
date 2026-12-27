@@ -192,7 +192,7 @@ function MistakeRow({
             <span className="text-ink/70">skipped</span>
           ) : m.vowel ? (
             <>
-              <span className="font-semibold text-amber-600">wrong vowel</span>: you said{" "}
+              <span className="font-semibold text-gold-soft">wrong vowel</span>: you said{" "}
               <span className="font-arabic text-ink/70" dir="rtl">{m.heard}</span> ({VOWEL_NAME[m.vowel.heard]}, the text has{" "}
               {VOWEL_NAME[m.vowel.want]})
             </>
@@ -329,7 +329,7 @@ export function HearChips({
         (time ? (
           <AudioChip label="You" active={playing === "you"} tone="ink" onClick={playYou} />
         ) : (
-          <span className="text-[10px] text-ink/35" title="This word isn't in the recording of that recitation">
+          <span className="text-[10px] text-ink/70" title="This word isn't in the recording of that recitation">
             no clip
           </span>
         ))}

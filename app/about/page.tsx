@@ -131,6 +131,7 @@ const LIBS: Source[] = [
   { name: "ONNX Runtime Web (Microsoft)", what: "Runs the model (on the graphics chip where the browser allows it).", licence: "MIT", url: "https://github.com/microsoft/onnxruntime" },
   { name: "adhan-js (Batoul Apps)", what: "Prayer time calculation.", licence: "MIT", url: "https://github.com/batoulapps/adhan-js" },
   { name: "Amiri typeface (Khaled Hosny)", what: "Arabic in the interface, the basmala glyph, and the fallback while the mushaf typeface loads.", licence: "SIL Open Font License 1.1", url: "https://github.com/aliftype/amiri" },
+  { name: "Nunito typeface (the Nunito Project Authors)", what: "The letters of the interface.", licence: "SIL Open Font License 1.1", url: "https://github.com/googlefonts/nunito" },
   { name: "Next.js, React, Tailwind CSS, react-virtuoso, Supabase JS", what: "The app framework and UI.", licence: "MIT / Apache-2.0", url: "https://github.com/vercel/next.js" },
 ];
 
