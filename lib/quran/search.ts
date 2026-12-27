@@ -68,13 +68,13 @@ export function parseGoto(query: string): Goto[] {
   let m: RegExpMatchArray | null;
   if ((m = q.match(/^(?:page|pg|p|sida|sidan|bog|bogga|صفحة|صفحه)\.? ?(\d+)$/))) return pageAt(Number(m[1]));
   if ((m = q.match(/^(?:juz['’]?|jus|juzu|jusu|para|الجزء|جزء) ?(\d+)$/))) return juzAt(Number(m[1]));
-  if ((m = q.match(/^(\d+)(?: ?[:.\/] ?| | ?(?:verse|vers|v|ayah|ayat|aya|aayad)\.? ?)(\d+)$/))) return verseAt(Number(m[1]), Number(m[2]));
+  if ((m = q.match(/^(\d+)(?: ?[:.\/] ?| | ?(?:verse|vers|v|ayah|ayat|aya|aayad)\.? ?)(\d+)(?: ?[-–] ?\d+)?$/))) return verseAt(Number(m[1]), Number(m[2]));
   if (/^\d+$/.test(q)) {
     const n = Number(q);
     return [...surahAt(n), ...pageAt(n), ...juzAt(n)];
   }
   // A surah's name and a verse number: "al-mulk 5".
-  if ((m = q.match(/^(\D+?)(?: ?: ?| (?:verse |vers |v |ayah |ayat |aya |aayad )?)(\d+)$/))) {
+  if ((m = q.match(/^(\D+?)(?: ?: ?| (?:verse |vers |v |ayah |ayat |aya |aayad )?)(\d+)(?: ?[-–] ?\d+)?$/))) {
     const found = matchSurahs(m[1]);
     const asked = ARABIC.test(m[1]) ? arabicName(m[1]) : nameKey(m[1]);
     const exact = found.filter((s) => (ARABIC.test(m![1]) ? arabicName(s.nameArabic) : nameKey(s.transliteration)) === asked);

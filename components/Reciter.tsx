@@ -382,22 +382,16 @@ export default function Reciter({
   };
 
   // Resume point (from the account or this device).
-  const [initialTopVerse, setInitialTopVerse] = useState(0);
+  const [furthest, setFurthest] = useState({ surah: 0, verse: 0 });
+  const initialTopVerse = trackProgress && furthest.surah === surahNumber ? furthest.verse : 0;
   useEffect(() => {
-    if (startVerse && startVerse > 0) {
-      setInitialTopVerse(startVerse);
-      return;
-    }
-    if (!trackProgress) {
-      setInitialTopVerse(0);
-      return;
-    }
+    if (!trackProgress) return;
     let cancelled = false;
-    loadFurthest(userId, surahNumber).then((v) => !cancelled && setInitialTopVerse(v));
+    loadFurthest(userId, surahNumber).then((verse) => !cancelled && setFurthest({ surah: surahNumber, verse }));
     return () => {
       cancelled = true;
     };
-  }, [trackProgress, surahNumber, userId, startVerse]);
+  }, [trackProgress, surahNumber, userId]);
   const handleTopVerseChange = useCallback(
     (verse: number) => {
       topVerseRef.current = verse;

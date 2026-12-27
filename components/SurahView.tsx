@@ -1,14 +1,14 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 import type { Ayah, Surah } from "@/lib/quran/types";
 import { loadSurah } from "@/lib/quran";
 import { lastPageOf, loadPages, pageOf, surahsOnPages, isSegments, type Page } from "@/lib/quran/layout";
 import { primaryRuleColor } from "@/lib/tajweed/rules";
 import type { WordStatus } from "@/lib/align";
-import { rememberPlace, setReaderPosition } from "@/lib/reader-store";
-import { useReading } from "@/lib/reading-store";
+import { getReaderPosition, placeIn, rememberPlace, setReaderPosition } from "@/lib/reader-store";
+import { jumpLanded, jumpPending, movedOn, useReading } from "@/lib/reading-store";
 import { useWide } from "@/lib/use-wide";
 import { isMaskedSlot } from "@/lib/hifz";
 import { AyahMarker, SurahBanner, Basmala } from "./MushafOrnaments";
@@ -262,6 +262,12 @@ interface Book {
   texts: Map<number, Surah>;
 }
 
+/** How far down the screen a verse gone to is placed, clear of the header. */
+const LANDING = 110;
+/** On a phone lying down the header scrolls away, and there is little room. */
+const LANDING_LOW = 24;
+const HANDS = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+
 /** Placeholder with the shape of a page while its layout loads. */
 function PageSkeleton() {
   return (
@@ -364,7 +370,7 @@ export default function SurahView({
     };
   }, [flowing, surahNumber, ayat, across]);
   const pageMode = flowing && !bookFailed;
-  const ready = book !== null && book.ayat === ayat;
+  const ready = book !== null && book.ayat === ayat && book.across === across;
 
   const virtuosoRef = useRef<VirtuosoHandle>(null);
   const lastActiveVerse = useRef(-1);
@@ -401,15 +407,26 @@ export default function SurahView({
   // Tell the top bar where we are: the first verse still visible under the
   // header as the page scrolls (throttled), and the verse being recited.
   const holdPlace = useRef(0);
+  const stand = useCallback(
+    (verse: number) => {
+      const page = pageOf(surahNumber, verse);
+      setReaderPosition(surahNumber, verse, page);
+      rememberPlace(surahNumber, verse, page);
+      movedOn(surahNumber, verse);
+    },
+    [surahNumber],
+  );
   const activeRef = useRef(activeIndex);
   activeRef.current = activeIndex;
   useEffect(() => {
-    if (ayat.length > 0) setReaderPosition(surahNumber, ayat[0].number, pageOf(surahNumber, ayat[0].number));
+    const here = getReaderPosition();
+    if (ayat.length > 0 && (here.surah !== surahNumber || !ayahIndex.has(here.verse)))
+      setReaderPosition(surahNumber, ayat[0].number, pageOf(surahNumber, ayat[0].number));
     if (typeof window === "undefined") return;
     let raf = 0;
     const update = () => {
       raf = 0;
-      if (activeRef.current !== undefined) return; // reciting: the active verse wins
+      if (activeRef.current !== undefined || performance.now() < holdPlace.current) return; // the verse being read, or gone to, wins
       const els = document.querySelectorAll<HTMLElement>("[data-verse]");
       const top = 64; // below the sticky header
       let best: number | null = null;
@@ -420,24 +437,23 @@ export default function SurahView({
           break;
         }
       }
-      if (best !== null) setReaderPosition(surahNumber, best, pageOf(surahNumber, best));
       return best;
     };
     const onScroll = () => {
       if (!raf)
         raf = requestAnimationFrame(() => {
-          if (performance.now() < holdPlace.current) return void (raf = 0);
           const verse = update();
-          if (verse) rememberPlace(surahNumber, verse, pageOf(surahNumber, verse));
+          if (!verse) return;
+          fresh.current = false;
+          stand(verse);
         });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    update();
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [surahNumber, ayat]);
+  }, [surahNumber, ayat, ayahIndex, stand]);
 
   // Follow the reciter, book-style: keep the verse being recited in view.
   useEffect(() => {
@@ -453,8 +469,7 @@ export default function SurahView({
     if (v === lastActiveVerse.current) return;
     lastActiveVerse.current = v;
     const verse = ayat[v]?.number ?? 1;
-    setReaderPosition(surahNumber, verse, pageOf(surahNumber, verse));
-    rememberPlace(surahNumber, verse, pageOf(surahNumber, verse));
+    stand(verse);
 
     if (typeof document === "undefined") return;
     const el = document.querySelector<HTMLElement>(`[data-verse="${verse}"]`);
@@ -468,44 +483,151 @@ export default function SurahView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIndex, wordOffsets, virtualized, ready]);
 
-  // Open at the verse asked for (a search, a bookmark, a mistake), also when
-  // the surah is already on screen, and show for a moment which one it is.
-  const { jump } = useReading();
-  const jumped = useRef(0);
-  const [found, setFound] = useState<number | null>(null);
+  // Going to a verse. One goal at a time, whatever set it: a verse asked for (a
+  // search, a bookmark, a mistake), the place where the reader last was, or the
+  // same place again when the page is laid out anew (a turned tablet, the
+  // translation switched on). The goal stands until the verse has lain still.
+  const { jump, verse: asked, surah: askedIn } = useReading();
+  const layout = `${pageMode ? across : 0}:${ayat.length}`;
+  const was = useRef({ surah: 0, layout: "" });
+  const goal = useRef<{ verse: number; mark: boolean } | null>(null);
+  /** Opened at the top for want of a better place; a saved one may still arrive. */
+  const fresh = useRef(false);
+  const [trip, setTrip] = useState(0);
+  const [found, setFound] = useState<{ verse: number } | null>(null);
+  const [away, setAway] = useState(false);
   const settled = !pageMode || ready;
+  const go = useCallback((verse: number, mark: boolean) => {
+    goal.current = { verse, mark };
+    fresh.current = false;
+    holdPlace.current = Infinity;
+    setTrip((n) => n + 1);
+  }, []);
+  useLayoutEffect(() => {
+    if (ayat.length === 0) return;
+    const first = ayat[0].number;
+    const inView = (v?: number): v is number => v !== undefined && ayahIndex.has(v);
+    const mounted = was.current.surah === 0;
+    const opened = was.current.surah !== surahNumber;
+    const relaid = !opened && was.current.layout !== layout;
+    was.current = { surah: surahNumber, layout };
+    const wanted = askedIn === surahNumber && inView(asked) ? asked : undefined;
+    if (wanted !== undefined && jumpPending()) return go(wanted, wanted > 1);
+    if (opened) {
+      const place = placeIn(surahNumber);
+      const to = wanted ?? (inView(place) ? place : first);
+      if (mounted && to === first) return void (fresh.current = true);
+      if (mounted) setAway(true);
+      go(to, false);
+      fresh.current = to === first && wanted === undefined;
+      return;
+    }
+    if (relaid && !goal.current) {
+      const here = getReaderPosition();
+      go(here.surah === surahNumber && inView(here.verse) ? here.verse : first, false);
+    }
+  }, [jump, asked, askedIn, surahNumber, ayat, ayahIndex, layout, go]);
+  // The place saved with the account, when this device knows no better.
   useEffect(() => {
-    if (!jump || jumped.current === jump || !settled || !initialTopVerse) return;
-    const i = ayahIndex.get(initialTopVerse);
-    if (i === undefined) return;
-    jumped.current = jump;
-    if (initialTopVerse > 1) setFound(initialTopVerse);
-    let tries = 0;
-    const page = pageOf(surahNumber, initialTopVerse);
-    let timer: ReturnType<typeof setTimeout>;
-    const go = () => {
-      const el = document.querySelector<HTMLElement>(`.mushaf [data-sv="${surahNumber}:${initialTopVerse}"]`);
-      const box = (el?.firstElementChild ?? el)?.getBoundingClientRect();
-      // Getting there is not reading on: the place stays the verse asked for.
-      holdPlace.current = performance.now() + 700;
-      setReaderPosition(surahNumber, initialTopVerse, page);
-      rememberPlace(surahNumber, initialTopVerse, page);
-      if (box) return window.scrollTo({ top: initialTopVerse === 1 ? 0 : window.scrollY + box.top - 110 });
-      if (virtualized) virtuosoRef.current?.scrollToIndex({ index: itemOfVerse(i), align: "start" });
-      if (++tries < 20) timer = setTimeout(go, 100);
+    if (fresh.current && initialTopVerse && initialTopVerse > 1 && ayahIndex.has(initialTopVerse)) go(initialTopVerse, false);
+  }, [initialTopVerse, ayahIndex, go]);
+  // Turned or resized: the lines break elsewhere, the verse stays.
+  useEffect(() => {
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      const here = getReaderPosition();
+      const atTop = window.scrollY < 8 && here.verse === ayat[0]?.number;
+      if (!goal.current && !atTop && here.surah === surahNumber && ayahIndex.has(here.verse)) go(here.verse, false);
     };
-    timer = setTimeout(go, 0);
-    return () => clearTimeout(timer);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [surahNumber, ayat, ayahIndex, go]);
+
+  useEffect(() => {
+    const to = goal.current;
+    if (!to || !settled) return;
+    const i = ayahIndex.get(to.verse);
+    if (i === undefined) return;
+    const started = performance.now();
+    const down = window.innerHeight <= 480 ? LANDING_LOW : LANDING;
+    const atStart = i === 0 && to.verse === 1;
+    let calm = 0;
+    let lastY = -1;
+    let there = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const stop = () => {
+      clearTimeout(timer);
+      if (goal.current === to) goal.current = null;
+      holdPlace.current = performance.now() + 150;
+      setAway(false);
+      for (const e of HANDS) window.removeEventListener(e, hands);
+    };
+    // The reader takes over: never pull the page out of their hands.
+    const hands = () => void (there && stop());
+    const step = () => {
+      const el = document.querySelector<HTMLElement>(`.mushaf [data-sv="${surahNumber}:${to.verse}"]`);
+      const box = (el?.firstElementChild ?? el)?.getBoundingClientRect();
+      const y = window.scrollY;
+      if (atStart) window.scrollTo({ top: 0 });
+      if (box) {
+        const off = atStart ? y : box.top - down;
+        // Near the end of the surah there may be no further to go: then it is
+        // enough that the verse can be seen.
+        const atEnd = y >= document.documentElement.scrollHeight - window.innerHeight - 2;
+        const lies = Math.abs(off) <= 2 || (atEnd && off > 0 && box.top < window.innerHeight * 0.75);
+        if (!lies && !atStart) {
+          const item = virtualized ? el?.closest("[data-item-index]") : null;
+          // The list keeps correcting its own scrolling while it measures, so it
+          // is asked for the exact height; moving the page beside it would only
+          // have the two pulling against each other.
+          if (item) virtuosoRef.current?.scrollToIndex({ index: itemOfVerse(i), align: "start", offset: box.top - item.getBoundingClientRect().top - down });
+          else window.scrollTo({ top: Math.max(0, y + off) });
+        }
+        calm = y === lastY && lies ? calm + 1 : 0;
+        lastY = y;
+        if (!there) {
+          there = true;
+          setReaderPosition(surahNumber, to.verse, pageOf(surahNumber, to.verse));
+          if (to.mark) {
+            rememberPlace(surahNumber, to.verse, pageOf(surahNumber, to.verse));
+            setFound({ verse: to.verse });
+          }
+          jumpLanded();
+          setAway(false);
+        }
+      } else if (virtualized && !atStart) {
+        calm = 0;
+        virtuosoRef.current?.scrollToIndex({ index: itemOfVerse(i), align: "start" });
+      }
+      // The pages above are measured as they are drawn and may push the verse
+      // about, so it is watched until it has lain still for a while.
+      if (calm >= 10 || performance.now() - started > 5000) stop();
+      else timer = setTimeout(step, 80);
+    };
+    step();
+    // Not at once: the key press that asked for the verse is still on its way.
+    const listen = setTimeout(() => {
+      for (const e of HANDS) window.addEventListener(e, hands, { passive: true });
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(listen);
+      for (const e of HANDS) window.removeEventListener(e, hands);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jump, settled, initialTopVerse, ayahIndex]);
+  }, [trip, settled, ayahIndex, virtualized]);
   useEffect(() => {
     if (found === null) return;
     const t = setTimeout(() => setFound(null), 4000);
     return () => clearTimeout(t);
   }, [found]);
   const foundCss = found !== null && (
-    <style>{`.mushaf [data-sv="${surahNumber}:${found}"]:not(.contents), .mushaf [data-sv="${surahNumber}:${found}"] .word { background: rgb(var(--c-gold-soft) / 0.22); border-radius: 0.2em; }`}</style>
+    <style>{`.mushaf [data-sv="${surahNumber}:${found.verse}"]:not(.contents), .mushaf [data-sv="${surahNumber}:${found.verse}"] .word { background: rgb(var(--c-gold-soft) / 0.22); border-radius: 0.2em; }`}</style>
   );
+  // Not shown until it is at the right place, when it opens somewhere else.
+  const shell = `mushaf px-3 py-4 sm:px-8 sm:py-7 ${away ? "invisible" : ""}`;
 
   const renderPage = (i: number) =>
     book?.pages[i] && (
@@ -571,7 +693,7 @@ export default function SurahView({
   // A few pages or a short surah: render plainly — no need to virtualise.
   if (!virtualized) {
     return (
-      <div className="mushaf px-3 py-4 sm:px-8 sm:py-7">
+      <div className={shell}>
         {foundCss}
         <Header />
         {Array.from({ length: itemCount }, (_, i) => (
@@ -581,23 +703,20 @@ export default function SurahView({
     );
   }
 
-  const startVerseIdx = initialTopVerse && initialTopVerse > 1 ? (ayahIndex.get(initialTopVerse) ?? 0) : 0;
   return (
-    <div className="mushaf px-3 py-4 sm:px-8 sm:py-7">
+    <div className={shell}>
       {foundCss}
       <Virtuoso
-        key={perItem}
+        key={`${pageMode}${perItem}`}
         ref={virtuosoRef}
         useWindowScroll
         totalCount={itemCount}
         overscan={600}
         increaseViewportBy={300}
         components={pageMode ? NO_COMPONENTS : { Header }}
-        initialTopMostItemIndex={startVerseIdx > 0 ? { index: itemOfVerse(startVerseIdx), align: "start" } : 0}
         rangeChanged={(r) => {
           const verse = firstVerseOfItem(r.startIndex);
           onTopVerseChange?.(verse);
-          if (activeIndex === undefined && performance.now() >= holdPlace.current) setReaderPosition(surahNumber, verse, pageOf(surahNumber, verse));
         }}
         itemContent={(i) => renderItem(i)}
       />

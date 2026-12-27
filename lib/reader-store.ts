@@ -31,6 +31,12 @@ export function getPlace(): Place | null {
   return place;
 }
 
+/** Where the reader last was in this surah, if that is the one last read. */
+export function placeIn(surah: number): number | undefined {
+  const p = getPlace();
+  return p?.surah === surah ? p.verse : undefined;
+}
+
 /** The reader scrolled or was read to this verse (not merely opened the surah). */
 export function rememberPlace(surah: number, verse: number, page: number): void {
   const p = getPlace();

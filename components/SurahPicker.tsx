@@ -102,13 +102,21 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
   const verses = useMemo(() => (search && index && words ? search.searchVerses(index, asked, shown) : null), [search, index, words, asked, shown]);
   const nothing = words && verses?.total === 0 && surahs.length === 0 && named.length === 0;
 
+  // Enter pressed before the results were in opens the first one when they are.
+  const [enter, setEnter] = useState<string | null>(null);
+  const answered = asked !== "" && !!search && (!words || !!verses || surahs.length > 0 || named.length > 0);
+  useEffect(() => {
+    if (enter === null || enter !== asked || !answered) return;
+    setEnter(null);
+    list.current?.querySelector<HTMLButtonElement>("[data-hit]")?.click();
+  }, [enter, asked, answered]);
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.nativeEvent.isComposing) return;
     const hits = Array.from(list.current?.querySelectorAll<HTMLButtonElement>("[data-hit]") ?? []);
     const at = hits.indexOf(document.activeElement as HTMLButtonElement);
     if (e.key === "Enter" && e.target === input.current) {
-      // Only when what is on screen answers what is in the field.
-      if (query.trim() && query.trim() === asked) hits[0]?.click();
+      setEnter(query.trim() || null);
     } else if (e.key === "ArrowDown") {
       hits[Math.min(hits.length - 1, at + 1)]?.focus();
     } else if (e.key === "ArrowUp" && at >= 0) {
@@ -128,6 +136,7 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
+              setEnter(null);
               setShown(PAGE_SIZE);
               list.current?.scrollTo({ top: 0 });
             }}
@@ -352,7 +361,7 @@ function SurahRow({ id, on, onOpen }: { id: number; on: boolean; onOpen: Open })
 
 function Saved({ onOpen }: { onOpen: Open }) {
   const bookmarks = useBookmarks();
-  if (bookmarks.length === 0) return <Note>No saved verses yet. While reading, open Options to save the verse you are on.</Note>;
+  if (bookmarks.length === 0) return <Note>No saved verses yet. While reading, tap a verse and choose Save.</Note>;
   return (
     <ul>
       {bookmarks.map((b) => (

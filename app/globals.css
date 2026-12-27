@@ -469,8 +469,9 @@ div + div > .mpage {
 div + div > .spread {
   border-top: 1px solid rgb(var(--c-paper-ink) / 0.12);
 }
-/* The player keeps to one line on a wide screen, so the page is seen. */
-@media (min-width: 1200px) {
+/* The player keeps to one line on a wide screen or a phone on its side, so
+   the page is seen. */
+@media (min-width: 1200px), (min-width: 640px) and (max-height: 480px) {
   .listen-card {
     display: flex;
     flex-wrap: wrap;

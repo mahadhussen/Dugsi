@@ -47,7 +47,7 @@ export default function OptionsSheet({
     <Sheet title="Options" onClose={onClose} tall={false}>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Group title="On the page">
-          <Switch label="Translation" hint="What each verse means, under it" on={settings.showTranslation} onChange={(v) => set({ showTranslation: v })} />
+          <Switch label="Translation" hint="What each verse means, next to it" on={settings.showTranslation} onChange={(v) => set({ showTranslation: v })} />
           <Row>
             <fieldset>
               <legend className="text-base font-bold text-ink">Language of the translation</legend>

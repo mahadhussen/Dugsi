@@ -106,6 +106,25 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-27 — Naadirs NOT CLEAN på PR 18: hoppen och platsen
+
+Sju fynd. I Recite gick bara första hoppet fram, en gammal sökning kom tillbaka
+och skrev över "Continue", en vriden platta tappade platsen, och på bred skärm
+landade hopp bakom spelaren. Roten var en och samma: fyra ställen flyttade sidan
+var för sig, och Virtuoso drog emot.
+
+Nu finns ett mål i taget i `SurahView`: en vers någon bett om, platsen man läste
+på, eller samma vers när sidan läggs om. Målet står tills versen legat still.
+- Ett hopp görs en gång (`jumpLanded`), och en sökt vers glöms när man läst vidare
+  (`movedOn`). Att öppna en sura räknas inte som att ha läst den.
+- Listan flyttas bara genom Virtuosos `scrollToIndex` med exakt höjd. Flyttar man
+  fönstret bredvid drar de åt varsitt håll, uppmätt 80 gånger i sekunden.
+- `scripts/browser/places.py` prövar allt detta i Chrome.
+
+Dessutom: surans namn får plats på 360 px (namnet öppnar sökningen där), sökning
+och surabyte är spärrade under inspelning, Enter fungerar innan träffarna kommit,
+och spelaren tar en rad på liggande telefon.
+
 ## 2026-12-27 — Hitta i Koranen, versmenyn och uppslaget
 
 Mahad skickade luqmaninstitute.net och quran-desktop.com: "använd dessa och

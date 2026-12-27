@@ -13,7 +13,8 @@ export interface Reading {
   surah: number;
   range: Range | null;
   mode: Mode;
-  /** Verse to open at (a bookmark, a mistake to practise); cleared once used. */
+  /** The verse asked for (a search, a bookmark, a mistake to practise). It is
+   *  forgotten as soon as the reader has moved on to another. */
   verse?: number;
   /** Counts the times a verse was asked for, so the same one can be asked for again. */
   jump?: number;
@@ -68,6 +69,23 @@ export function setReading(patch: Partial<Reading>): void {
   if (patch.verse) next.jump = (cur.jump ?? 0) + 1;
   if (patch.surah !== undefined && patch.surah !== cur.surah && patch.range === undefined) next.range = null;
   write(next);
+}
+
+// The last jump the page has made. Each is made once: coming back to the page,
+// or switching between listening and reciting, does not make it again.
+let landed = 0;
+export function jumpPending(): boolean {
+  const r = read();
+  return !!r.verse && (r.jump ?? 0) > landed;
+}
+export function jumpLanded(): void {
+  landed = read().jump ?? 0;
+}
+
+/** The reader is at this verse now, so an earlier one asked for is history. */
+export function movedOn(surah: number, verse: number): void {
+  const r = read();
+  if (r.verse && r.surah === surah && r.verse !== verse && !jumpPending()) write({ ...r, verse: undefined });
 }
 
 function subscribe(cb: () => void): () => void {

@@ -156,7 +156,7 @@ test("nothing to find gives nothing", () => {
 
 test("places named by number", () => {
   const places = (q: string) => parseGoto(q).map((g) => (g.type === "page" ? `page ${g.page}` : g.type === "juz" ? `juz ${g.juz}` : `${g.type} ${g.surah}:${g.ayah}`));
-  for (const q of ["67:5", "67 5", " 67 : 5 ", "67.5", "٦٧:٥", "surah 67 verse 5", "al-mulk 5", "Al Mulk 5", "mulk:5", "الملك 5"])
+  for (const q of ["67:5", "67 5", " 67 : 5 ", "67.5", "٦٧:٥", "surah 67 verse 5", "67:5-10", "al-mulk 5–10", "al-mulk 5", "Al Mulk 5", "mulk:5", "الملك 5"])
     assert.deepEqual(places(q), ["verse 67:5"], q);
   assert.deepEqual(places("2 255"), ["verse 2:255"]);
   for (const q of ["page 440", "p 440", "p440", "sida 440", "Page 440"]) assert.deepEqual(places(q), ["page 440"], q);

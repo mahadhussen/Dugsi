@@ -1,5 +1,7 @@
 "use client";
 
+import { placeIn } from "@/lib/reader-store";
+import { useReading } from "@/lib/reading-store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReciter } from "@/lib/reciter-store";
 import { hasPerAyahAudio } from "@/lib/audio-quran";
@@ -75,7 +77,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
   const opening = useRef({ surahId, startVerse });
   useEffect(() => {
     const { surahId: s, startVerse: v } = opening.current;
-    seek({ surah: s, verse: v && v >= 1 ? v : 1 });
+    seek({ surah: s, verse: v ?? placeIn(s) ?? 1 });
     return () => enginePause();
   }, []);
 
@@ -87,7 +89,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
   useEffect(() => {
     if (surahId === shownSurah.current) return;
     shownSurah.current = surahId;
-    seek({ surah: surahId, verse: 1 });
+    seek({ surah: surahId, verse: placeIn(surahId) ?? 1 });
   }, [surahId]);
 
   useEffect(() => {
@@ -102,14 +104,13 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
   }, [listen.at.surah, onSurahChange]);
 
   // A bookmark or a deep link opens at its verse.
-  const linkedVerse = useRef(startVerse);
+  const { jump } = useReading();
+  const linked = useRef(jump);
   useEffect(() => {
-    if (startVerse === linkedVerse.current) return;
-    linkedVerse.current = startVerse;
-    if (startVerse && startVerse >= 1 && startVerse <= ayahCount) {
-      seek({ surah: surahId, verse: startVerse });
-    }
-  }, [startVerse, surahId, ayahCount]);
+    if (jump === linked.current || !startVerse) return;
+    linked.current = jump;
+    if (startVerse <= ayahCount) seek({ surah: surahId, verse: startVerse });
+  }, [jump, startVerse, surahId, ayahCount]);
 
   // Word timings for this Sheikh + surah (quran-align data), for read-along.
   useEffect(() => {
@@ -248,7 +249,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
             )}
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 max-[374px]:gap-0">
             <button onClick={enginePrev} aria-label={perAyah ? "Previous verse" : "Previous surah"} className="icon-btn h-14 w-14">
               <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor" aria-hidden>
                 <path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z" />

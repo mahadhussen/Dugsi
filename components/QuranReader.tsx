@@ -15,9 +15,9 @@ import Legend from "./Legend";
 import { NavIcon, type IconName } from "./BottomNav";
 import { surahMeta, loadSurah, type Surah } from "@/lib/quran";
 import { withTranslation } from "@/lib/quran/translations";
-import { getReading, useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
+import { useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
 import { useReciter } from "@/lib/reciter-store";
-import { getPlace, useReaderPosition } from "@/lib/reader-store";
+import { placeIn, useReaderPosition } from "@/lib/reader-store";
 import { useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/supabase/AuthProvider";
 
@@ -96,10 +96,6 @@ export default function QuranReader() {
 
   useEffect(() => {
     applyUrl();
-    // The book opens where it was last closed.
-    const r = getReading();
-    const place = getPlace();
-    if (!r.verse && r.mode === "listen" && place?.surah === r.surah && place.verse > 1) setReading({ verse: place.verse });
     setReady(true);
   }, []);
 
@@ -134,6 +130,11 @@ export default function QuranReader() {
       setResumeVerse(0);
       return;
     }
+    const place = placeIn(reading.surah);
+    if (place) {
+      setResumeVerse(place);
+      return;
+    }
     let cancelled = false;
     loadFurthest(userId, reading.surah).then((v) => !cancelled && setResumeVerse(v));
     return () => {
@@ -163,19 +164,18 @@ export default function QuranReader() {
     // A verse was asked for: SurahView goes to it, in this surah or another.
     if (verse) return setReading({ surah: id, verse, range: null });
     if (id === reading.surah) return;
-    setReading({ surah: id, verse: undefined });
-    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+    // Listening starts a surah over; reciting carries on where you were.
+    setReading({ surah: id, verse: reading.mode === "listen" ? 1 : undefined });
   };
   // The recitation flowing into the next surah moves the reader with it.
   const followSurah = useCallback((id: number) => {
     setReading({ surah: id, verse: undefined });
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
   const setMode = (mode: Mode) => setReading({ mode });
   const startOver = () => {
     if (trackProgress) resetFurthest(userId, reading.surah);
     setResumeVerse(0);
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+    setReading({ verse: 1 });
   };
 
   const [recording, setRecording] = useState(false);
@@ -190,9 +190,15 @@ export default function QuranReader() {
       <PageHeader
         back={{ href: "/", label: "Home" }}
         title={
-          <button onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))} className="flex max-w-full items-center gap-1 text-left" aria-label="Change surah">
+          <button
+            onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))}
+            disabled={recording}
+            className="flex max-w-full items-center gap-1 text-left"
+            aria-label={`${meta.transliteration}. Change surah or search the Quran`}
+          >
             <span className="truncate">{meta.transliteration}</span>
-            <NavIcon name="chevron" className="h-5 w-5 shrink-0 rotate-90 text-ink/70" />
+            <NavIcon name="search" className="h-5 w-5 shrink-0 text-ink/70 sm:hidden" />
+            <NavIcon name="chevron" className="hidden h-5 w-5 shrink-0 rotate-90 text-ink/70 sm:block" />
           </button>
         }
         sub={
@@ -207,9 +213,12 @@ export default function QuranReader() {
         }
         right={
           <>
-            <button onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))} aria-label="Search the Quran" className="icon-btn">
-              <NavIcon name="search" className="h-7 w-7" />
-            </button>
+            {/* On a phone the surah's name needs the room, and opens the search too. */}
+            <span className="hidden sm:block">
+              <button onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))} disabled={recording} aria-label="Search the Quran" className="icon-btn disabled:opacity-40">
+                <NavIcon name="search" className="h-7 w-7" />
+              </button>
+            </span>
             <button
               onClick={() => window.dispatchEvent(new Event("dugsi:open-reciters"))}
               aria-label={`Sheikh: ${reciter.name}. Change`}
@@ -257,7 +266,7 @@ export default function QuranReader() {
             <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
           </div>
         ) : reading.mode === "recite" ? (
-          <Reciter ayat={ayat} surahNumber={reading.surah} trackProgress={trackProgress} startVerse={range ? undefined : asked} wordOffset={wordOffset} onRecordingChange={setRecording} />
+          <Reciter ayat={ayat} surahNumber={surah.number} trackProgress={trackProgress} startVerse={range ? undefined : asked} wordOffset={wordOffset} onRecordingChange={setRecording} />
         ) : (
           <ListenSection surah={surah} surahId={surah.number} startVerse={asked} onSurahChange={followSurah} />
         )}
