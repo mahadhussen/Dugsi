@@ -181,6 +181,8 @@ export default function QuranReader() {
   const [recording, setRecording] = useState(false);
   const showing = ready && !loading && surah && ayat;
   // The verse asked for belongs to the surah asked for, not to the one still on screen.
+  const verseNow = pos.surah === meta.id ? pos.verse : 1;
+  const pageNow = pos.surah === meta.id && pos.page ? pos.page : "…";
   const asked = surah?.number === reading.surah ? reading.verse : undefined;
 
   return (
@@ -195,8 +197,12 @@ export default function QuranReader() {
         }
         sub={
           <>
-            <span className="hidden sm:inline">Surah {meta.id} · </span>
-            Page {pos.surah === meta.id && pos.page ? pos.page : "…"} · Verse {pos.surah === meta.id ? pos.verse : 1}
+            <span className="sm:hidden">
+              {meta.id}:{verseNow} · Page {pageNow}
+            </span>
+            <span className="hidden sm:inline">
+              Surah {meta.id} · Page {pageNow} · Verse {verseNow}
+            </span>
           </>
         }
         right={
@@ -207,7 +213,7 @@ export default function QuranReader() {
             <button
               onClick={() => window.dispatchEvent(new Event("dugsi:open-reciters"))}
               aria-label={`Sheikh: ${reciter.name}. Change`}
-              className="flex shrink-0 items-center gap-2 rounded-full border-2 border-ink/10 bg-surface py-0.5 pl-0.5 pr-3 transition hover:border-emerald/50"
+              className="flex shrink-0 items-center gap-2 rounded-full border-2 border-ink/10 bg-surface p-0.5 transition hover:border-emerald/50 sm:pr-3"
             >
               <ReciterAvatar reciter={reciter} size={36} />
               <span className="hidden max-w-[7rem] truncate text-sm font-bold text-ink sm:block">{reciter.name}</span>
