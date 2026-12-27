@@ -187,9 +187,13 @@ updated.
   running the app's engine on recordings, outside the browser: on 6 reciters
   the vowel model was not trained on (163 minutes, 5 881 words) it called 2
   right words a wrong vowel. Of 56 deliberate vowel mistakes read by a
-  synthetic voice it showed 41 (34 the way a phone does it). It has not been
-  measured on learners, on children or through a real microphone. Three of the
-  six reciters may have helped its author choose which version of the model to
+  synthetic voice it showed 41 (34 the way a phone does it). In 405 clips from
+  a public set of recitation mistakes, ones in which a listener had marked no
+  mistake, it called 11 of 2 430 words a wrong vowel (42 the way a phone does
+  it), and on 159 students' recordings of one verse 3 of 1 159; nobody has
+  listened again to hear which of these were slips. It has not been measured
+  on children, or on a person reciting to the app in a room. Three of the six
+  reciters may have helped its author choose which version of the model to
   keep; the other three played no part (per reciter:
   `lib/listen/vowel-measured.ts`). It was trained on correct recitation only,
   so it can lean toward the right vowel, and earlier numbers here ("no false

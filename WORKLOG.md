@@ -70,6 +70,12 @@
    och inne i ord 22 av 27 av vokaldomaren för sig, utan falsklarm hos 14
    mästare (alla röster modellen är tränad på, se runda 7). Frågan gäller nu
    främst telefonen (NEEDS-DECISION 8).
+13. **Ska vokaldomarens gräns höjas från 5 till 8?** (11 och 12 står i PR 12.)
+   Hos vanliga läsare gav den 11 larm på 2 430 ord. Med gräns 8 hade det blivit
+   2, och 37 av 56 avsiktliga fel fångats i stället för 41. Alternativ: (a) som
+   nu, (b) gräns 8 efter ny mätning på annat ljud. Rekommendation: (b), eftersom
+   fel dom är värre än ingen dom. Bäst vore att en kunnig läsare lyssnade på de
+   11 ställena först. Mahads beslut.
 10. **Får ett vokalfel visas på ett ord som lyssningsmodellen inte fick ihop?**
    Runda 7 mätte hela appen: vokaldomaren för sig hör 48 av 56 fel, men skärmen
    visar 41. Sex av de sju som försvinner hör vokalmodellen tydligt (marginal 9
@@ -240,7 +246,8 @@ innan det rättades.
     precis över tröskeln). Ytterligare en marginal låg över 5 (11,7, 2:8, ett
     ord kapat av 15 s-taket) men visades inte, eftersom nästa bit hörde ordet
     rätt. På rätt läsning gav telefonens sätt 1 larm, datorns 2: vinsten med
-    vokalmodellen är fler fångade fel (41 mot 34), inte färre falska.
+    vokalmodellen är fler fångade fel (41 mot 34), och hos vanliga läsare också
+    färre larm (se nedan).
   - Samma läsningar, bokstäver: 11 ord falskt "fel ord", 2 falskt överhoppade,
     45 "kunde inte höra". Det är lyssningsmodellen, inte vokalerna, och större
     än vokallarmen.
@@ -258,9 +265,24 @@ innan det rättades.
     minuts väntan. I Node: 0 av 29. Webbläsaren hör alltså något sämre än
     mätningen ovan. Tre klipp med vokalfel: två fångade, det tredje blev "kunde
     inte höra".
-  - **Inte mätt:** elever, barn och Mahads egna inspelningar (mappen
-    `~/Desktop/dugsi-prov` finns inte), riktiga vokalfel av riktiga människor,
-    riktig mikrofon och rum, telefon, och större skala på WebGPU.
+  - **Vanliga läsare, klart sämre än mästarna.** Samma motor, samma skript:
+
+    | Ljud | Ord | Larm dator | Larm som telefon |
+    |---|---|---|---|
+    | `sobolev210/quran-recitation-errors`, 405 klipp där lyssnaren inte märkt något fel | 2 430 | **11** (0,45 %) | 42 |
+    | alla 451 klippen, 46,8 min | 2 706 | 11 | 48 |
+    | QDAT, 159 elever, slutet av 5:109 | 1 159 | 3 | 10 |
+
+    Lyssnaren märkte nästan aldrig vokaler, så några av de 11 kan vara riktiga
+    fel. Ingen har lyssnat om. Talet fanns i labbet när texten "inte mätt på
+    elever" skrevs, och det borde ha stått här då. Naadir hittade det.
+    Alla 11 har marginal mellan 5,1 och 11,0. Med gräns 8 i stället för 5 hade
+    2 varit kvar, och 37 av 56 avsiktliga fel fångats i stället för 41. Det är
+    räknat i efterhand på samma ljud, så det måste mätas på annat ljud innan
+    gränsen flyttas.
+  - **Inte mätt:** barn och Mahads egna inspelningar (mappen
+    `~/Desktop/dugsi-prov` finns inte), märkta vokalfel av riktiga människor,
+    en människa som läser för appen i ett rum, telefon, och större skala på WebGPU.
     everyayah saknar 31 filer för Mustafa Ismail.
 - **Texterna sanna igen.** README, /about och kodkommentarer sa mer än som var
   belagt ("without guessing", "0 falsklarm", "SHA-256 kontrollerad"). Talen bor
