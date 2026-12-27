@@ -17,7 +17,7 @@ import { surahMeta, loadSurah, type Surah } from "@/lib/quran";
 import { withTranslation } from "@/lib/quran/translations";
 import { useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
 import { useReciter } from "@/lib/reciter-store";
-import { placeIn, useReaderPosition } from "@/lib/reader-store";
+import { placeIn, rememberPlace, useReaderPosition } from "@/lib/reader-store";
 import { useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/supabase/AuthProvider";
 
@@ -32,7 +32,7 @@ const Reciter = dynamic(() => import("./Reciter"), {
   ),
 });
 import { loadFurthest, resetFurthest } from "@/lib/supabase/progress";
-import { PAGE_COUNT, pageStart, surahStartingOn } from "@/lib/quran/layout";
+import { PAGE_COUNT, pageOf, pageStart, surahStartingOn } from "@/lib/quran/layout";
 
 /** Deep links: /quran?surah=2&verse=255, &from=1&to=5, ?page=440, &mode=listen. */
 function applyUrl(): void {
@@ -67,7 +67,8 @@ function applyUrl(): void {
     const to = clamp(num("to"));
     patch.surah = surah;
     patch.range = from && to && to >= from && m.ayahCount > 10 ? { from, to } : null;
-    patch.verse = clamp(verse);
+    // Listening has no range of its own: it opens where the range begins.
+    patch.verse = clamp(verse) ?? (mode === "listen" ? patch.range?.from : undefined);
   }
   if (Object.keys(patch).length) setReading(patch);
 }
@@ -175,6 +176,7 @@ export default function QuranReader() {
   const startOver = () => {
     if (trackProgress) resetFurthest(userId, reading.surah);
     setResumeVerse(0);
+    rememberPlace(reading.surah, 1, pageOf(reading.surah, 1));
     setReading({ verse: 1 });
   };
 
@@ -266,7 +268,7 @@ export default function QuranReader() {
             <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
           </div>
         ) : reading.mode === "recite" ? (
-          <Reciter ayat={ayat} surahNumber={surah.number} trackProgress={trackProgress} startVerse={range ? undefined : asked} wordOffset={wordOffset} onRecordingChange={setRecording} />
+          <Reciter ayat={ayat} surahNumber={surah.number} trackProgress={trackProgress} wordOffset={wordOffset} onRecordingChange={setRecording} />
         ) : (
           <ListenSection surah={surah} surahId={surah.number} startVerse={asked} onSurahChange={followSurah} />
         )}

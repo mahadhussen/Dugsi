@@ -31,6 +31,8 @@ interface Props {
    *  reveal on tap, or automatically when recited correctly. */
   maskLevel?: number;
   /** 1-based verse to start at (resume). */
+  /** Set while the results of an attempt are shown: the verse it began at. */
+  resultFrom?: number;
   initialTopVerse?: number;
   /** Reports the 1-based verse nearest the top as the reader scrolls. */
   onTopVerseChange?: (verse: number) => void;
@@ -298,6 +300,7 @@ export default function SurahView({
   showTranslation = false,
   showTranslit = false,
   header = true,
+  resultFrom,
 }: Props) {
   const wordOffsets = useMemo(() => {
     const o: number[] = [];
@@ -404,8 +407,9 @@ export default function SurahView({
     return ayat[chunks[i]?.from ?? 0]?.number ?? 1;
   };
 
-  // Tell the top bar where we are: the first verse still visible under the
-  // header as the page scrolls (throttled), and the verse being recited.
+  // Where the reader is, for the top bar, the saved place and where reciting
+  // starts: the verse being recited, or as the page scrolls the first one that
+  // begins in the upper part of the screen (else the one that fills it).
   const holdPlace = useRef(0);
   const stand = useCallback(
     (verse: number) => {
@@ -427,23 +431,34 @@ export default function SurahView({
     const update = () => {
       raf = 0;
       if (activeRef.current !== undefined || performance.now() < holdPlace.current) return; // the verse being read, or gone to, wins
-      const els = document.querySelectorAll<HTMLElement>("[data-verse]");
       const top = 64; // below the sticky header
-      let best: number | null = null;
-      for (const el of els) {
+      const here = getReaderPosition();
+      // Of two pages side by side, the one being read counts while it is there.
+      const reading = here.surah === surahNumber ? String(pageOf(surahNumber, here.verse)) : null;
+      const seen: Record<"same" | "any", { begun?: number; covering?: number }> = { same: {}, any: {} };
+      for (const el of document.querySelectorAll<HTMLElement>("[data-verse]")) {
         const r = el.getBoundingClientRect();
-        if (r.bottom >= top) {
-          best = Number(el.dataset.verse);
-          break;
+        if (r.bottom < top) continue;
+        const at = reading !== null && el.closest<HTMLElement>(".mpage")?.dataset.page === reading ? seen.same : seen.any;
+        at.covering ??= Number(el.dataset.verse);
+        if (r.top < top - 8 || r.top > window.innerHeight * 0.45) continue;
+        // A printed line may open several verses or none; a block opens its own.
+        for (const v of (el.dataset.begins ?? el.dataset.verse!).split(" ")) {
+          if (!v) continue;
+          if (here.surah === surahNumber && here.verse === Number(v)) return here.verse;
+          at.begun ??= Number(v);
         }
       }
-      return best;
+      return seen.same.begun ?? seen.same.covering ?? seen.any.begun ?? seen.any.covering ?? null;
     };
     const onScroll = () => {
       if (!raf)
         raf = requestAnimationFrame(() => {
           const verse = update();
           if (!verse) return;
+          // The results stand above the page. Being taken up to them, and the
+          // way back down past earlier verses, is not reading.
+          if (resultFrom !== undefined && (!handled.current || verse < resultFrom)) return;
           fresh.current = false;
           stand(verse);
         });
@@ -453,7 +468,7 @@ export default function SurahView({
       window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [surahNumber, ayat, ayahIndex, stand]);
+  }, [surahNumber, ayat, ayahIndex, stand, resultFrom]);
 
   // Follow the reciter, book-style: keep the verse being recited in view.
   useEffect(() => {
@@ -516,10 +531,11 @@ export default function SurahView({
     if (opened) {
       const place = placeIn(surahNumber);
       const to = wanted ?? (inView(place) ? place : first);
-      if (mounted && to === first) return void (fresh.current = true);
+      const lost = to === first && wanted === undefined && place === undefined;
+      if (mounted && to === first) return void (fresh.current = lost);
       if (mounted) setAway(true);
       go(to, false);
-      fresh.current = to === first && wanted === undefined;
+      fresh.current = lost;
       return;
     }
     if (relaid && !goal.current) {
@@ -531,6 +547,26 @@ export default function SurahView({
   useEffect(() => {
     if (fresh.current && initialTopVerse && initialTopVerse > 1 && ayahIndex.has(initialTopVerse)) go(initialTopVerse, false);
   }, [initialTopVerse, ayahIndex, go]);
+  // An attempt is judged: the reader is back where it began, ready to try it
+  // again, and the page goes there when the results are put away.
+  const handled = useRef(false);
+  const hadResult = useRef(false);
+  useLayoutEffect(() => {
+    if (resultFrom !== undefined) {
+      hadResult.current = true;
+      handled.current = false;
+      if (ayahIndex.has(resultFrom)) setReaderPosition(surahNumber, resultFrom, pageOf(surahNumber, resultFrom));
+      const on = () => void (handled.current = true);
+      for (const e of HANDS) window.addEventListener(e, on, { passive: true });
+      return () => {
+        for (const e of HANDS) window.removeEventListener(e, on);
+      };
+    }
+    if (!hadResult.current) return;
+    hadResult.current = false;
+    const here = getReaderPosition();
+    if (!goal.current && here.surah === surahNumber && ayahIndex.has(here.verse)) go(here.verse, false);
+  }, [resultFrom, surahNumber, ayahIndex, go]);
   // Turned or resized: the lines break elsewhere, the verse stays.
   useEffect(() => {
     let width = window.innerWidth;

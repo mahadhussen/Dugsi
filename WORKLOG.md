@@ -106,6 +106,29 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-27 — Naadirs andra NOT CLEAN på PR 18: var recitationen börjar
+
+Sidan hittade rätt vers, men följaren började någon annanstans: upp till 18 verser
+före, eller mitt i en ny sura. Rubriken och inspelningen räknade ut platsen var
+för sig.
+- Recitationen börjar nu vid versen rubriken visar (`getReaderPosition`). Inget
+  eget värde i `Reciter` längre.
+- Versen är den första som börjar i skärmens övre del, rad för rad
+  (`data-begins`), inte första versen på sidan eller uppslaget.
+- Resultatet flyttar inte platsen (`resultFrom`), och "Try again" går tillbaka
+  till versen försöket började vid.
+- Resultatet visas direkt i stället för att glida fram. Glidningen stannade
+  halvvägs i långa suror, så varken domen eller versen syntes. Naadir hade inte
+  det med; det syntes på skärmbilden.
+- "Start from the beginning" gäller även efter omladdning, och lyssna med
+  `?from&to` öppnar vid `from`.
+- Byte mellan Listen och Recite går att göra från spelaren där man är ("Recite
+  from here", "Switch to listening"). Knapparna högst upp kräver att man skrollar
+  dit, och då blev vers 1 platsen. Provet klickade för fort för att se det; nu
+  körs den delen med åtta gånger långsammare processor.
+- `places.py` har två nya delar som trycker på mikrofonen: `mic`, och `again`
+  som läser 5:109 ur en ljudfil, får domen och försöker igen.
+
 ## 2026-12-27 — Naadirs NOT CLEAN på PR 18: hoppen och platsen
 
 Sju fynd. I Recite gick bara första hoppet fram, en gammal sökning kom tillbaka

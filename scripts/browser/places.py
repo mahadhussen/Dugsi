@@ -4,16 +4,21 @@
     npm run build, serve out/ and then
     python3 scripts/browser/places.py http://localhost:3142 [part ...]
 
-Needs Playwright for Python and Chrome. Parts: recite listen place turn wide small.
+Needs Playwright for Python and Chrome. Parts: recite listen place turn wide small mic,
+and "again", which reads 5:109 aloud into the microphone from the file in DUGSI_WAV:
+    ffmpeg -i https://everyayah.com/data/Husary_128kbps/005109.mp3 -af "adelay=1500,apad=pad_dur=2" -ac 1 -ar 48000 5-109.wav
 """
 import asyncio
 import json
+import os
 import sys
 
 from playwright.async_api import async_playwright
 
 BASE = sys.argv[1].rstrip("/")
-PARTS = sys.argv[2:] or ["recite", "listen", "place", "turn", "wide", "small"]
+PARTS = sys.argv[2:] or ["recite", "listen", "place", "turn", "wide", "small", "mic"]
+WAV = os.environ.get("DUGSI_WAV")
+SHOTS = os.environ.get("DUGSI_SHOTS")  # a folder, to look at the results too
 bad = []
 
 WHERE = """(sv) => {
@@ -38,7 +43,10 @@ def expect(ok, what, got=""):
 
 async def main():
     async with async_playwright() as p:
-        browser = await p.chromium.launch(channel="chrome")
+        fake = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"]
+        if WAV:
+            fake.append(f"--use-file-for-fake-audio-capture={WAV}")
+        browser = await p.chromium.launch(channel="chrome", args=fake)
 
         async def page(w, h, **settings):
             c = await browser.new_context(viewport={"width": w, "height": h}, service_workers="block")
@@ -125,11 +133,15 @@ async def main():
                 r = await g.evaluate(WHERE, sv)
                 expect(r["place"] == kept and named(r, sv) and r["top"] is not None and r["top"] < r["floor"], f"{who}: {what} ({sv})", r)
 
-            for mode in ("Recite", "Listen"):
-                await g.get_by_role("button", name=mode, exact=True).first.click()
+            # A slow phone too: what is taken away must not save the top as the place.
+            cdp = await g.context.new_cdp_session(g)
+            await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 8})
+            for mode, button in (("Recite", "Recite from here"), ("Listen", "Switch to listening"), ("Recite", "Recite from here"), ("Listen", "Switch to listening")):
+                await g.get_by_role("button", name=button, exact=True).click()
                 await g.wait_for_timeout(900)
                 await still(g)
                 await same(f"to {mode}")
+            await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
             await g.locator("a[href$='/']:visible").first.click()
             await g.get_by_text("Continue where you stopped").wait_for()
             expect(f"verse {kept['verse']}," in await g.inner_text("main"), f"{who}: Home says {sv}")
@@ -201,6 +213,109 @@ async def main():
                 out = await g.evaluate("(() => { const c = document.querySelector('.listen-card').getBoundingClientRect(); return [...document.querySelectorAll('.listen-card button')].filter((e) => e.getBoundingClientRect().right > c.right || e.getBoundingClientRect().left < c.left).length })()")
                 expect(not out, f"player {w}: buttons inside", out)
                 await g.close()
+
+        # Reciting starts at the verse the top bar names, and nowhere else.
+        async def header(g):
+            surah, sub = (await g.inner_text("header")).split("\n")[:2]
+            if " · p. " in sub:
+                return sub.split(" · ")[0]
+            bits = sub.split(" · ")
+            return f"{bits[0].split()[1]}:{bits[2].split()[1]}"
+
+        async def start(g):
+            await g.get_by_role("button", name="Start reciting").click(timeout=60000)
+            await g.wait_for_selector(".mushaf .word-active", timeout=20000)
+            return await g.evaluate("document.querySelector('.mushaf .word-active').closest('[data-sv]').dataset.sv")
+
+        async def begins(g, what, want=None):
+            before = await header(g)
+            got = await start(g)
+            expect(got == before and (want is None or got == want), f"{what}: starts at {before}", (got, want))
+            await still(g)
+            r = await g.evaluate(WHERE, got)
+            expect(seen(r) and named(r, got), f"{what}: and shows it", r)
+            await g.reload()
+            await g.wait_for_selector(".mushaf .mline")
+            await still(g)
+
+        async def wheel(g, w, h, px):
+            await g.mouse.move(w / 2, h / 2)
+            await g.mouse.wheel(0, px)
+            await g.wait_for_timeout(300)
+            await still(g)
+
+        async def mic(w, h):
+            who = f"mic {w}"
+            g = await page(w, h)
+            await open_(g, "/quran/?surah=5&mode=recite")
+            await find(g, "5:109")
+            await begins(g, f"{who}: a search", "5:109")
+            await find(g, "5:109")
+            await wheel(g, w, h, 40)
+            await begins(g, f"{who}: a search and a nudge", "5:109")
+            await find(g, "5:109")
+            await wheel(g, w, h, 120)
+            await begins(g, f"{who}: a search and 120 px")
+            for _ in range(3):  # and it does not creep backwards
+                was = await header(g)
+                await begins(g, f"{who}: taken up again", was)
+            for to in ("67", "78", "112"):
+                await find(g, "2:25")
+                await find(g, to)
+                await begins(g, f"{who}: from 2:25 to surah {to}", f"{to}:1")
+            await g.goto(BASE + "/quran/?surah=2&from=200&to=205&mode=recite")
+            await g.wait_for_selector(".mushaf .mline")
+            await still(g)
+            expect(await start(g) == "2:200", f"{who}: a passage from its start")
+            await g.goto(BASE + "/quran/?surah=2&verse=141&mode=recite")
+            await g.wait_for_selector(".mushaf .mline")
+            await still(g)
+            await g.goto(BASE + "/quran/")
+            await g.get_by_text("Start from the beginning").click()
+            await still(g)
+            await g.reload()
+            await g.wait_for_selector(".mushaf .mline")
+            await still(g)
+            expect(await header(g) == "2:1" and not await g.get_by_text("Continuing from").count(), f"{who}: from the beginning, also after a reload", await header(g))
+            await g.close()
+
+        if "mic" in PARTS:
+            await asyncio.gather(mic(390, 844), mic(1440, 900))
+
+        async def again(w, h):
+            who = f"again {w}"
+            g = await page(w, h)
+            await open_(g, "/quran/?surah=5&verse=109&mode=recite")
+            await g.wait_for_function("!/Model \\d+%/.test(document.body.innerText)", timeout=90000)
+            for how in ("Try again", "Start reciting", None):
+                expect(await start(g) == "5:109", f"{who}: starts at 5:109")
+                await g.wait_for_timeout(14000)
+                await g.get_by_role("button", name="Stop reciting").click()
+                await g.get_by_role("button", name="Try again").wait_for(timeout=60000)
+                await still(g)
+                r = await g.evaluate(WHERE, "5:109")
+                expect(await header(g) == "5:109" and r["place"]["verse"] in (109, 110), f"{who}: the result leaves the place alone", (await header(g), r["place"]))
+                box = await g.evaluate("(() => { const r = document.querySelector('[data-results]').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; })()")
+                expect(50 <= box[0] < 140 and box[1] > 150, f"{who}: the result is on screen", box)
+                if SHOTS:
+                    await g.screenshot(path=f"{SHOTS}/again-{w}.png")
+                await g.mouse.move(w / 2, h / 2)
+                await g.mouse.wheel(0, 500)
+                await still(g)
+                expect(await header(g) == "5:109", f"{who}: so does looking down the page", await header(g))
+                if how == "Try again":
+                    await g.get_by_role("button", name=how).click()
+                    await g.wait_for_timeout(400)
+                    await still(g)
+                    r = await g.evaluate(WHERE, "5:109")
+                    expect(seen(r) and named(r, "5:109"), f"{who}: Try again shows 5:109", r)
+            await g.close()
+
+        if "again" in PARTS:
+            size = os.environ.get("DUGSI_WIDTH")  # one width at a time: the models are heavy
+            for w, h in ((390, 844), (1440, 900)):
+                if size in (None, str(w)):
+                    await again(w, h)
         await browser.close()
 
 

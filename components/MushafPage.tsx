@@ -108,7 +108,7 @@ function MushafPageInner(p: MushafPageProps) {
           }
         }
         return (
-          <div key={li} className={`mline mline-t ${centred ? "mline-c" : ""}`} data-verse={verse}>
+          <div key={li} className={`mline mline-t ${centred ? "mline-c" : ""}`} data-verse={verse} data-begins={verse === undefined ? undefined : line.filter(([s, a, w0]) => s === p.surahNumber && w0 === 0 && p.refIndex(a, 0) !== undefined).map(([, a]) => a).join(" ")}>
             {line.map(([s, a, w0, w1, m]) => {
               const ayah = p.texts.get(s)?.ayat[a - 1];
               if (!ayah) return null;

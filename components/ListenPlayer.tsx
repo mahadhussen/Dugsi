@@ -1,7 +1,7 @@
 "use client";
 
 import { placeIn } from "@/lib/reader-store";
-import { useReading } from "@/lib/reading-store";
+import { setReading, useReading } from "@/lib/reading-store";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReciter } from "@/lib/reciter-store";
 import { hasPerAyahAudio } from "@/lib/audio-quran";
@@ -307,7 +307,14 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
           <div className="h-full rounded-full bg-emerald transition-[width] duration-300" style={{ width: `${progress}%` }} />
         </div>
 
-        {perAyah && <RepeatPassage surahId={surahId} ayahCount={ayahCount} current={verse} />}
+        {/* The switch at the top of the page is far away in a long surah, and
+            going up there to press it would lose the place. */}
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <button onClick={() => setReading({ mode: "recite" })} className="text-sm font-bold text-ink/70 underline underline-offset-2 hover:text-ink">
+            Recite from here
+          </button>
+          {perAyah && <RepeatPassage surahId={surahId} ayahCount={ayahCount} current={verse} />}
+        </div>
         <SaveSurah surahId={surahId} reciterId={reciterId} />
       </div>
     </div>
@@ -418,16 +425,14 @@ function RepeatPassage({ surahId, ayahCount, current }: { surahId: number; ayahC
   const verses = Array.from({ length: ayahCount }, (_, i) => i + 1);
   if (!open) {
     return (
-      <div className="mt-2 text-center">
-        <button onClick={() => setOpen(true)} className="text-sm font-bold text-ink/70 underline underline-offset-2 hover:text-ink">
-          Repeat a passage…
-        </button>
-      </div>
+      <button onClick={() => setOpen(true)} className="text-sm font-bold text-ink/70 underline underline-offset-2 hover:text-ink">
+        Repeat a passage…
+      </button>
     );
   }
   const sel = "rounded-lg border-2 border-ink/15 bg-surface px-2 py-1 text-sm font-bold text-ink";
   return (
-    <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-ink/70">
+    <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-ink/70">
       <span>Verses</span>
       <select aria-label="From verse" className={sel} value={from} onChange={(e) => setFrom(Number(e.target.value))}>
         {verses.map((v) => (
