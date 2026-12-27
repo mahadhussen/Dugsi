@@ -58,6 +58,21 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-27 Dua: Naadirs tre sista sökfel (efter CLEAN)
+
+Runda 3 gav CLEAN på 29aefe7 med tre fel kvar, alla i sökningens ordning.
+- **"Komma hem"** gav resduan först. "Hem" är nu både en plats och en riktning,
+  så "komma hem" ger duan när man går in hemma och "resa hem" resduan.
+- **"Going" och "someone"** räknades som sakord. "Going to sleep" gav duan när
+  man går hemifrån.
+- **Riktningar som saknades:** efter toaletten, efter ruku, ta av kläder.
+  Ett kapitel kan nu ha en andra riktning, som väger mindre än den första.
+- Arabiska sökningar fylls på medan sista ordet skrivs. Nya sökord: rädd på
+  engelska, begrava, bröllopsnatten, ramadan, nikah, mardröm på arabiska.
+  Borttagna: gravid (duan gäller ett fött barn), kyrkogård på begravningsbönen.
+- Naadirs egna 264 frågor: 68 fick fel dua först, nu 23. Åtta ger noll, de flesta
+  för att boken saknar duan. 34 frågor är nya testfall.
+
 ## 2026-12-27 Dua: Naadirs villkor (runda 3)
 
 Runda 2 gav NOT CLEAN, fem fel: fyra i sökningen, ett i spelaren. Texten höll.

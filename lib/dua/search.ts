@@ -48,12 +48,12 @@ const isArabic = (s: string) => /[\u0600-\u06ff]/.test(s);
 const words = (s: string) => s.split(/[^\p{L}\p{N}\p{M}]+/u).filter(Boolean);
 
 /** Words people add that say nothing about which dua they mean. */
-const FILLER = new Set(words(foldLatin("dua duas duaa duaas dhikr zikr adhkar the a an for to of on when what how say i you my do and can cant cannot not över för när jag vid inför om att en ett på min mina mitt al ul el medan under med mot till av från i den det de som är vad ska man säga säger be ber läsa kan inte har någon gå går supplication supplications from with against at by is it me")));
+const FILLER = new Set(words(foldLatin("dua duas duaa duaas dhikr zikr adhkar the a an for to of on when what how say i you my do and can cant cannot not över för när jag vid inför om att en ett på min mina mitt al ul el medan under med mot till av från i den det de som är vad ska man säga säger be ber läsa kan inte har någon gå går supplication supplications from with against at by is it me go goes going went get gets getting someone somebody somebodys take takes taking ta tar put sig mig dig")));
 /** Compounds: "morgonadhkar", "resedua", "kvällsbön". */
 const TAILS = /^(.{3,}?)s?(?:adkar|dikr|dikir|duan|duur|dua|bunin|bun)$/;
 /** The endings a word may have beyond the one looked for, as foldLatin writes them. */
 const ENDING = /^(?:a|an|ans|ar|arna|i|ir|irna|ur|urna|r|n|na|ns|in|ins|it|its|s|is|id|d|di|t|at|ad|ing|ings|andi|indi)$/;
-const FILLER_AR = new Set(words(foldArabic("دعاء الدعاء أدعية ذكر الذكر أذكار الأذكار عند في من إلى على ما يقول يقال أن إذا لمن أو هو له به يفعل كيف حين فضل صلى عليه وسلم و")));
+const FILLER_AR = new Set(words(foldArabic("ماذا أقول دعاء الدعاء أدعية ذكر الذكر أذكار الأذكار عند في من إلى على ما يقول يقال أن إذا لمن أو هو له به يفعل كيف حين فضل صلى عليه وسلم و")));
 
 /** Names people know a dua by that stand nowhere in its text. */
 const KNOWN_AS: Record<number, string> = {
@@ -96,23 +96,25 @@ const TIME_WORDS: Record<MomentId, [string, string]> = {
 };
 
 /** Which way: before or after eating, into or out of the mosque. */
-type Way = "before" | "after" | "enter" | "leave" | "between" | "rise" | "toward" | "back";
+type Way = "before" | "after" | "enter" | "leave" | "between" | "rise" | "toward" | "back" | "off";
 const WAY_WORDS: Record<Way, string> = {
   before: "före innan before قبل",
-  after: "efter after finished finishing färdig بعد عقب الفراغ انتهاء ختم",
-  enter: "in into enter enters entering inträda دخول الدخول ادخل دخل",
+  after: "efter after end finished finishing färdig بعد عقب الفراغ انتهاء نهاية ختم",
+  enter: "in into enter enters entering inträda komma kommer kom come comes coming arrive arriving دخول الدخول ادخل دخل",
   leave: "ut ur out lämna lämnar leave leaves leaving exit exiting خروج الخروج خرج",
   between: "mellan between بين",
   rise: "sig rising rise الرفع",
   toward: "väg way toward towards walking الذهاب",
-  back: "hem tillbaka back returning return hemresa الرجوع العودة",
+  off: "av off نزع خلع",
+  back: "tillbaka back returning return returned hemresa الرجوع العودة",
 };
 const wayOf = new Map((Object.entries(WAY_WORDS) as [Way, string][]).flatMap(([way, list]) => words(list).map((w) => [isArabic(w) ? foldArabic(w) : foldLatin(w), way] as const)));
-/** The chapters that are about one way and not the other. */
-const CHAPTER_WAY: Record<number, Way> = {
-  1: "after", 6: "enter", 7: "leave", 8: "before", 9: "after", 10: "leave", 11: "enter", 12: "toward", 13: "enter", 14: "leave",
-  15: "after", 16: "before", 18: "rise", 20: "between", 24: "before", 25: "after", 28: "before", 33: "after", 59: "after", 65: "after",
-  69: "before", 70: "after", 81: "before", 85: "after", 97: "enter", 98: "enter", 105: "back", 117: "between",
+/** The chapters that are about one way and not the other, the way they are named by first.
+ *  "Efter toaletten" is on the way out; "efter salah" is not first of all after ruku. */
+const CHAPTER_WAY: Record<number, Way[]> = {
+  1: ["after"], 5: ["off"], 6: ["enter", "before"], 7: ["leave", "after"], 8: ["before"], 9: ["after"], 10: ["leave"], 11: ["enter", "back"], 12: ["toward"], 13: ["enter"], 14: ["leave", "after"],
+  15: ["after"], 16: ["before"], 18: ["rise", "after"], 20: ["between"], 24: ["before", "after"], 25: ["after"], 28: ["before"], 33: ["after"], 59: ["after"], 65: ["after"],
+  69: ["before"], 70: ["after"], 81: ["before"], 85: ["after"], 97: ["enter"], 98: ["enter"], 105: ["enter", "back"], 117: ["between"],
 };
 
 /** An Arabic word without article, small words in front and endings. */
@@ -136,9 +138,11 @@ interface Asked {
 
 function read(query: string): Asked {
   const arabic = isArabic(query);
-  // Without its ring, Swedish "ånger" would read as English "anger".
-  const all = words(arabic ? foldArabic(query) : foldLatin(query.normalize("NFC").replace(/ånger/gi, "repentance")));
+  // Swedish words that would read as English ones: "ånger" as anger, "hem" as him
+  // (and it is the way there, which "home" is not).
+  const all = words(arabic ? foldArabic(query) : foldLatin(query.normalize("NFC").replace(/ånger/gi, "repentance").replace(/(?<!\p{L})hem(?!\p{L})/giu, "back home")));
   const ways = new Set(all.flatMap((w) => wayOf.get(w) ?? []));
+  if (ways.has("leave")) ways.delete("enter"); // "komma ut", "coming out of"
   if (arabic) {
     const meant = all.filter((w) => !FILLER_AR.has(w));
     const spoken = words(query).filter((w, i) => i > 0 || !FILLER_AR.has(foldArabic(w)));
@@ -237,7 +241,7 @@ const best = (list: string[], w: string, whole: number, part: number) => (list.i
 
 /** How well one word names the occasion. */
 function names(e: Entry, w: string, arabic: boolean): number {
-  if (arabic) return Math.max(best(e.titleAr, w, 12, w.length > 2 ? 8 : 0), best(e.tagsAr, w, 18, w.length > 2 ? 8 : 0));
+  if (arabic) return Math.max(best(e.titleAr, w, 12, w.length > 1 ? 8 : 0), best(e.tagsAr, w, 18, w.length > 1 ? 8 : 0));
   const ended = e.tags.some((x) => sameStem(w, x)) || e.title.some((x) => sameStem(w, x)) ? 7 : 0;
   return Math.max(best(e.title, w, 12, 8), best(e.tags, w, 18, 8), best(e.topic, w, 6, 5), ended);
 }
@@ -265,7 +269,11 @@ export function searchDuas(query: string, among: Dua[] = DUAS): Dua[] {
       .map((e) => ({ e, s: points(e) }))
       .filter((x) => x.s > 0)
       .sort((a, b) => b.s - a.s || a.e.dua.id - b.e.dua.id);
-  const rightWay = (e: Entry) => ways.has(CHAPTER_WAY[e.dua.ch]);
+  /** 1 when it is what the chapter is about, less when it also fits, 0 when not. */
+  const rightWay = (e: Entry) => {
+    const at = (CHAPTER_WAY[e.dua.ch] ?? []).findIndex((w) => ways.has(w));
+    return at < 0 ? 0 : at === 0 ? 1 : 0.6;
+  };
   const list = (ranked: { e: Entry }[]) => ranked.map((x) => x.e.dua);
 
   // Only "efter" or "gå ut" so far: home first, then the rest.
@@ -274,8 +282,7 @@ export function searchDuas(query: string, among: Dua[] = DUAS): Dua[] {
   // Asked for a time of day: what is said then comes first.
   const then = new Set(searchMoments(q).flatMap((m) => m.ids));
   const extra = (e: Entry) => {
-    const way = CHAPTER_WAY[e.dua.ch];
-    return covers(e, asked.words, arabic) + (then.has(e.dua.id) ? 20 : 0) + (way ? (ways.has(way) ? 40 : -4) : 0);
+    return covers(e, asked.words, arabic) + (then.has(e.dua.id) ? 20 : 0) + (CHAPTER_WAY[e.dua.ch] ? (40 * rightWay(e) || -4) : 0);
   };
 
   const strict = rank((e) => {

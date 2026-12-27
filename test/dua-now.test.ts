@@ -130,9 +130,20 @@ test("the right dua comes first: into or out of, before or after", () => {
     ["دعاء الرؤيا", 31], ["دعاء الصفا والمروة", 118], ["دعاء المولود", 47], ["دعاء الشفاء", 49],
     ["دعاء الالم", 124], ["أذكار الاستيقاظ من النوم", 1], ["دعاء الاستيقاظ من النوم", 1], ["دعاء النوم", 28],
     ["أذكار الأذان", 15], ["دعاء بعد الأذان", 15], ["دعاء بعد السلام", 25], ["اذكار بعد السلام من الصلاة", 25],
+    ["komma hem", 11], ["kommer hem", 11], ["när jag kommer hem", 11], ["gå hem", 11], ["hem", 11],
+    ["coming home", 11], ["return home", 11], ["arriving home", 11], ["get home", 11],
+    ["going to the mosque", 12], ["going to bed", 28], ["going to sleep", 28], ["when someone sneezes", 77], ["someone died", 55],
+    ["efter toaletten", 7], ["efter toa", 7], ["after the bathroom", 7], ["komma ut från toaletten", 7],
+    ["efter ruku", 18], ["after ruku", 18], ["klä av mig", 5], ["ta av kläder", 5], ["taking off clothes", 5],
+    ["klä på mig", 2], ["scared", 126], ["begrava", 59], ["bröllopsnatten", 80], ["starting prayer", 16],
+    ["mat", 69], ["witr", 32], ["كابوس", 31], ["دعاء رمضان", 68], ["دعاء النكاح", 79], ["دعاء شرب اللبن", 72],
   ];
   const wrong = asked.filter(([q, ch]) => first(q) !== ch).map(([q, ch]) => `${q}: ${first(q)}, not ${ch}`);
   assert.deepEqual(wrong, []);
+});
+
+test("an Arabic search keeps its answers while the last word is typed", () => {
+  for (const q of ["دعاء السف", "دعاء المط", "أذكار النو", "دعاء دخول المس"]) assert.ok(ids(q).length > 0, q);
 });
 
 test("every Arabic heading of the book leads to its own chapter", () => {

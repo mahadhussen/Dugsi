@@ -66,7 +66,7 @@
    "title": "Getting dressed",
    "ar": "دعاء لبس الثوب",
    "topic": "home",
-   "words": "kläder clothes لبس الثوب اللباس"
+   "words": "kläder clothes لبس الثوب اللباس byta om put klä klär dress wear"
   },
   {
    "n": 3,
@@ -87,7 +87,7 @@
    "title": "Undressing",
    "ar": "ما يقول إذا وضع ثوبه",
    "topic": "home",
-   "words": "klä av sig خلع الثوب"
+   "words": "klä av sig خلع الثوب kläder clothes ta byta undress"
   },
   {
    "n": 6,
@@ -129,7 +129,7 @@
    "title": "Entering home",
    "ar": "الذكر عند دخول المنزل",
    "topic": "home",
-   "words": "komma hem house hemma huset دخول المنزل البيت hemma"
+   "words": "house hemma huset دخول المنزل البيت hemma home coming arriving"
   },
   {
    "n": 12,
@@ -164,7 +164,7 @@
    "title": "Opening the prayer",
    "ar": "دعاء الاستفتاح",
    "topic": "prayer",
-   "words": "istiftah början bön salah inleda الاستفتاح الصلاة"
+   "words": "istiftah början bön salah inleda الاستفتاح الصلاة start starta starting börja"
   },
   {
    "n": 17,
@@ -220,7 +220,7 @@
    "title": "Before the final salam",
    "ar": "الدعاء بعد التشهد الأخير قبل السلام",
    "topic": "prayer",
-   "words": "end of prayer salah avsluta التشهد السلام"
+   "words": "end of prayer salah avsluta التشهد السلام taslim tashahhud sitting"
   },
   {
    "n": 25,
@@ -248,7 +248,7 @@
    "title": "Before you sleep",
    "ar": "أذكار النوم",
    "topic": "sleep",
-   "words": "sova natt night bed läggdags sovdags godnatt lägger النوم"
+   "words": "sova natt night bed läggdags sovdags godnatt lägger النوم lägga lägg"
   },
   {
    "n": 29,
@@ -269,7 +269,7 @@
    "title": "After a bad dream",
    "ar": "ما يفعل من رأى الرؤيا أو الحلم",
    "topic": "sleep",
-   "words": "mardröm nightmare dröm drömt الرؤيا الحلم mardrömmar bad dream"
+   "words": "mardröm nightmare dröm drömt الرؤيا الحلم mardrömmar bad dream كابوس الكابوس"
   },
   {
    "n": 32,
@@ -283,7 +283,7 @@
    "title": "After Witr",
    "ar": "الذكر عقب السلام من الوتر",
    "topic": "prayer",
-   "words": "witr الوتر"
+   "words": "الوتر"
   },
   {
    "n": 34,
@@ -381,7 +381,7 @@
    "title": "For new parents",
    "ar": "تهنئة المولود له وجوابه",
    "topic": "family",
-   "words": "bebis baby newborn föräldrar parents nyfödd förlossning gravid المولود graviditet barn"
+   "words": "bebis baby newborn föräldrar parents nyfödd förlossning المولود barn"
   },
   {
    "n": 48,
@@ -430,14 +430,14 @@
    "title": "Closing the eyes of the dead",
    "ar": "الدعاء عند إغماض الميت",
    "topic": "sick",
-   "words": "död الميت"
+   "words": "död الميت dör"
   },
   {
    "n": 55,
    "title": "In the funeral prayer",
    "ar": "الدعاء للميت في الصلاة عليه",
    "topic": "sick",
-   "words": "janazah begravning död avliden dött dog avlidit الميت الجنازة kyrkogård"
+   "words": "janazah begravning död avliden dött dog avlidit الميت الجنازة dör died dead death المتوفي"
   },
   {
    "n": 56,
@@ -465,7 +465,7 @@
    "title": "After the burial",
    "ar": "الدعاء بعد دفن الميت",
    "topic": "sick",
-   "words": "begravning الدفن الميت"
+   "words": "begravning الدفن الميت begrava begravd buried bury"
   },
   {
    "n": 60,
@@ -528,7 +528,7 @@
    "title": "Breaking the fast",
    "ar": "الدعاء عند إفطار الصائم",
    "topic": "food",
-   "words": "iftar fasta ramadan bryta fastan bryter افطار الصائم الافطار opening"
+   "words": "iftar fasta ramadan bryta fastan bryter افطار الصائم الافطار opening رمضان الفطور فطر"
   },
   {
    "n": 69,
@@ -542,21 +542,21 @@
    "title": "After eating",
    "ar": "الدعاء عند الفراغ من الطعام",
    "topic": "food",
-   "words": "mat äta meal äter ätit mätt الطعام الاكل الفراغ"
+   "words": "mat äta meal äter ätit mätt الطعام الاكل الفراغ lunch middagen lunchen dinner"
   },
   {
    "n": 71,
    "title": "A guest for the host",
    "ar": "دعاء الضيف لصاحب الطعام",
    "topic": "food",
-   "words": "gäst mat dinner الضيف"
+   "words": "gäst dinner الضيف host"
   },
   {
    "n": 72,
    "title": "For someone who gives you a drink",
    "ar": "التعريض بالدعاء لطلب الطعام أو الشراب",
    "topic": "food",
-   "words": "dricka dricker vatten mjölk الشراب"
+   "words": "dricka dricker vatten mjölk الشراب اللبن"
   },
   {
    "n": 73,
@@ -591,7 +591,7 @@
    "title": "Sneezing",
    "ar": "دعاء العطاس",
    "topic": "people",
-   "words": "nysa sneeze prosit nyser nyst nysning العطاس عطس"
+   "words": "nysa sneeze prosit nyser nyst nysning العطاس عطس nös sneezed sneezes تشميت"
   },
   {
    "n": 78,
@@ -605,21 +605,21 @@
    "title": "For the newly married",
    "ar": "الدعاء للمتزوج",
    "topic": "family",
-   "words": "bröllop wedding gift nikah gift gifta sig par الزواج المتزوج wife husband"
+   "words": "bröllop wedding gift nikah gift gifta sig par الزواج المتزوج wife husband النكاح"
   },
   {
    "n": 80,
    "title": "The wedding night",
    "ar": "دعاء المتزوج و شراء الدابة",
    "topic": "family",
-   "words": "bröllop marriage gifta brudgum fru الزواج"
+   "words": "bröllop marriage gifta brudgum fru الزواج bröllopsnatten الزفاف ليلة"
   },
   {
    "n": 81,
    "title": "Before intimacy",
    "ar": "الدعاء قبل إتيان الزوجة",
    "topic": "family",
-   "words": "samlag wife الجماع"
+   "words": "samlag wife الجماع sex"
   },
   {
    "n": 82,
@@ -647,7 +647,7 @@
    "title": "Ending a gathering",
    "ar": "كفارة المجلس",
    "topic": "people",
-   "words": "möte kaffarah majlis avsluta mötet كفارة المجلس"
+   "words": "möte kaffarah majlis avsluta mötet كفارة المجلس meeting"
   },
   {
    "n": 86,
@@ -724,7 +724,7 @@
    "title": "Travelling",
    "ar": "دعاء السفر",
    "topic": "travel",
-   "words": "resa safar journey bil flyg reser السفر المسافر flygplan airplane"
+   "words": "resa safar journey bil flyg reser السفر المسافر flygplan airplane åka"
   },
   {
    "n": 97,
@@ -787,7 +787,7 @@
    "title": "Returning from a journey",
    "ar": "ذكر الرجوع من السفر",
    "topic": "travel",
-   "words": "hem resa hemkomst återvända الرجوع السفر hem hemresa komma"
+   "words": "resa hemkomst återvända الرجوع السفر hemresa home travel travelling trip"
   },
   {
    "n": 106,
@@ -934,7 +934,7 @@
    "title": "When you are frightened",
    "ar": "ما يقال عند الفزع",
    "topic": "hard",
-   "words": "rädd fear skrämd الفزع الخوف"
+   "words": "rädd fear skrämd الفزع الخوف scared afraid"
   },
   {
    "n": 127,
@@ -969,7 +969,7 @@
    "title": "How the Prophet ﷺ counted tasbih",
    "ar": "كيف كان النبي يسبح؟",
    "topic": "praise",
-   "words": "fingrar fingers التسبيح"
+   "words": "fingrar fingers التسبيح räknar count counting"
   },
   {
    "n": 132,
