@@ -27,8 +27,9 @@ import {
   clearCrashBreadcrumb,
   reEnableWhisper,
   isHandheld,
-  VOWELS_ON_PHONE_KEY,
   VOWELS_CRASHED_KEY,
+  vowelsOnPhone,
+  retryVowelsOnPhone,
 } from "@/lib/crashGuard";
 import { buildRef } from "@/lib/follow/text";
 import { normalizeWord } from "@/lib/arabic";
@@ -38,7 +39,7 @@ import { ReciteEngine, type EngineSnapshot, type Hesitation } from "@/lib/listen
 import { asr } from "@/lib/listen/asr";
 import { ASR_MODEL } from "@/lib/listen/model";
 import { vowels } from "@/lib/listen/vowels";
-import { VOWEL_MODEL } from "@/lib/listen/vowel-model";
+import { vowelResultLine, vowelStatusLine, type VowelDevice } from "@/lib/listen/vowel-note";
 import { loadCtcText } from "@/lib/quran/ctc-text";
 import { pause as pauseListening } from "@/lib/listen-engine";
 import { stopVerse } from "@/lib/verse-player";
@@ -80,6 +81,7 @@ export default function Reciter({
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Verdict | null>(null);
+  const [vowelDevice, setVowelDevice] = useState<VowelDevice>(null);
   const [snap, setSnap] = useState<EngineSnapshot | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
   const [hesitations, setHesitations] = useState<Hesitation[]>([]);
@@ -221,8 +223,8 @@ export default function Reciter({
   }, [modelAllowed, iosLean, engineTick]);
   const [model, setModel] = useState({ status: asr.status, percent: asr.percent, device: asr.device });
   useEffect(() => asr.subscribe(() => setModel({ status: asr.status, percent: asr.percent, device: asr.device })), []);
-  const [vowelModel, setVowelModel] = useState({ status: vowels.status, percent: vowels.percent });
-  useEffect(() => vowels.subscribe(() => setVowelModel({ status: vowels.status, percent: vowels.percent })), []);
+  const [vowelModel, setVowelModel] = useState({ status: vowels.status, percent: vowels.percent, device: vowels.device });
+  useEffect(() => vowels.subscribe(() => setVowelModel({ status: vowels.status, percent: vowels.percent, device: vowels.device })), []);
 
   // A new surah or range: drop any attempt in flight and its result.
   useEffect(() => {
@@ -271,6 +273,7 @@ export default function Reciter({
       setPhase("error");
       return;
     }
+    setVowelDevice(result.vowelDevice);
     setFeedback(result.verdict);
     setPhase("done");
   }, [surahNumber, wordOffset]);
@@ -614,6 +617,7 @@ export default function Reciter({
             mistakes={mistakes}
             surahNumber={surahNumber}
             recordingUrl={recordingUrl ?? undefined}
+            vowelDevice={vowelDevice}
             hesitations={hesitations.map((h) => ({
               ...h,
               word: flatWords[h.beforeRefIndex]?.word.uthmani ?? "",
@@ -646,6 +650,11 @@ export default function Reciter({
               model={model}
               vowelModel={vowelsAllowed ? vowelModel : null}
               vowelsCrashed={vowelsCrashed && !vowelsAllowed}
+              onRetryVowels={() => {
+                retryVowelsOnPhone();
+                setVowelsCrashed(false);
+                setVowelsAllowed(modelAllowed && vowels.supported());
+              }}
               allowed={modelAllowed}
               noGpu={iosNoGpu && settings.quranModel}
               disabledByCrash={whisperDisabledByCrashes()}
@@ -713,26 +722,11 @@ export default function Reciter({
 }
 
 /** What is listening, in one honest line. */
-/** Whether the vowel model was switched on for this phone (?vowels=on; a
- *  page reload while it ran switches it off again, see crashGuard). */
-function vowelsOnPhone(): boolean {
-  try {
-    const q = new URLSearchParams(window.location.search).get("vowels");
-    if (q === "on") {
-      localStorage.setItem(VOWELS_ON_PHONE_KEY, "1");
-      localStorage.removeItem(VOWELS_CRASHED_KEY);
-    }
-    if (q === "off") localStorage.removeItem(VOWELS_ON_PHONE_KEY);
-    return localStorage.getItem(VOWELS_ON_PHONE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 function EngineStatus({
   model,
   vowelModel,
   vowelsCrashed,
+  onRetryVowels,
   allowed,
   noGpu,
   disabledByCrash,
@@ -740,9 +734,10 @@ function EngineStatus({
 }: {
   model: { status: string; percent: number; device: string | null };
   /** The vowel model, where it is used (a computer). */
-  vowelModel: { status: string; percent: number } | null;
+  vowelModel: { status: string; percent: number; device: VowelDevice } | null;
   /** It was tried on this phone and the page reloaded: switched off again. */
   vowelsCrashed: boolean;
+  onRetryVowels: () => void;
   allowed: boolean;
   /** An iPhone whose Safari has no WebGPU: the model is not run there. */
   noGpu: boolean;
@@ -775,18 +770,20 @@ function EngineStatus({
   } else {
     text = "Tap the mic to start.";
   }
-  let vowelText: string | null = vowelsCrashed
-    ? "The vowel checker was switched off on this phone: the page reloaded while it ran (too little memory)."
-    : null;
-  if (vowelModel && allowed && !disabledByCrash) {
-    if (vowelModel.status === "ready") vowelText = "Vowels are checked by a second Quran model, on your device.";
-    else if (vowelModel.status === "loading")
-      vowelText = `Getting the vowel checker ready… ${vowelModel.percent}% (about ${VOWEL_MODEL.approxMb} MB, only once). Until then vowels are judged from what the listening model wrote.`;
-    else if (vowelModel.status === "failed") vowelText = "The vowel checker could not load here, so vowels are judged from what the listening model wrote.";
-  }
+  // While the Quran model downloads the browser's speech service listens.
+  const quranModel = allowed && !noGpu && !disabledByCrash && model.status === "ready";
+  const vowelText = allowed && model.status === "idle" ? null : vowelStatusLine(quranModel, vowelModel);
   return (
     <>
       <p className="mt-2 text-center text-xs font-semibold text-ink/45">{text}</p>
+      {vowelsCrashed && (
+        <p className="mt-1 text-center text-xs font-semibold text-ink/45">
+          The vowel checker was switched off on this phone: the page reloaded while it ran (too little memory).{" "}
+          <button onClick={onRetryVowels} className="font-semibold text-emerald-bright underline underline-offset-2">
+            Try it again
+          </button>
+        </p>
+      )}
       {vowelText && <p className="mt-1 text-center text-xs font-semibold text-ink/45">{vowelText}</p>}
     </>
   );
@@ -887,8 +884,11 @@ function ResultsPanel({
   surahNumber,
   recordingUrl,
   hesitations,
+  vowelDevice,
 }: {
   feedback: Verdict;
+  /** Where the vowel model ran for this recitation, if it did. */
+  vowelDevice: VowelDevice;
   onReset: () => void;
   mistakes: Mistake[];
   surahNumber: number;
@@ -897,6 +897,7 @@ function ResultsPanel({
 }) {
   const rushed = feedback.timing.checks.filter((c) => c.verdict === "rushed");
   const count = (st: WordStatus) => feedback.alignment.words.filter((w) => w.status === st).length;
+  const vowelLine = vowelResultLine(feedback.vowels, vowelDevice);
 
   // Confidence gate: if we could not hear clearly, never show a score or red
   // marks — that would tell a correct reciter she failed. Show an honest state.
@@ -959,6 +960,8 @@ function ResultsPanel({
         </p>
       )}
 
+      {vowelLine?.short && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-ink/60">{vowelLine.text}</p>}
+
       {feedback.extras.length > 0 && (
         <p className="mt-2 text-sm font-semibold text-ink/50">
           Words heard that are not in the text:{" "}
@@ -1005,8 +1008,8 @@ function ResultsPanel({
           {feedback.transcript}
         </p>
         <p className="mt-1 text-xs text-ink/40">
-          Heard by {feedback.engine}. Dugsi checks the words and their short vowels (fatha, kasra, damma); the ending of a word
-          you paused on is not judged. Recognition can still slip — if a word is marked wrong but you said it right, it may
+          Heard by {feedback.engine}. {vowelLine && !vowelLine.short ? `${vowelLine.text} ` : ""}The ending of a word you paused on is
+          not judged. Recognition can still slip — if a word is marked wrong but you said it right, it may
           be the recogniser, not you. Tap “You” to hear yourself.
         </p>
       </details>
