@@ -3,7 +3,7 @@
 // together. Pure; lib/listen/tajweed-pass.ts runs the model.
 
 import type { LogProbs } from "@/lib/follow/ctc";
-import type { PieceRecord } from "@/lib/follow/follower";
+import type { PieceInput, PieceRecord } from "@/lib/follow/follower";
 import { CLOSE } from "@/lib/follow/phonetic";
 import { judgeSound, type Weighed } from "./judge";
 import { HELD_BACK, type SoundRule } from "./limits";
@@ -20,12 +20,14 @@ export interface TajweedRemark {
 
 export interface TajweedReport {
   remarks: TajweedRemark[];
-  /** Places judged, per rule. */
-  judged: Partial<Record<SoundRule, number>>;
+  /** Every place that was judged, right or not. */
+  places: { refIndex: number; rule: SoundRule }[];
 }
 
 /** One piece's answers, on text words. */
 export interface PieceTajweed {
+  /** Text words [from, to) the piece holds, judged or not. */
+  span: [number, number];
   weighed: (Weighed & { refIndex: number })[];
   count: number | null;
 }
@@ -62,36 +64,61 @@ export function pieceSound(piece: PieceRecord, sounds: readonly (SoundWord | nul
 }
 
 /** Judge one piece. `count`: the reciter's tempo from the pieces before. */
-export function judgePiece(lp: LogProbs, sound: PieceSound, munfasil: 2 | 4, count: number | null): PieceTajweed | null {
+export function judgePiece(lp: LogProbs, sound: PieceSound, munfasil: 2 | 4, count: number | null): PieceTajweed {
   const heard = judgeSound(lp, sound.words, { munfasil, count, unsure: sound.unsure });
-  if (!heard) return null;
-  return { weighed: heard.judged.map((j) => ({ ...j, refIndex: sound.from + j.word })), count: heard.count };
+  const weighed = heard?.judged.map((j) => ({ ...j, refIndex: sound.from + j.word })) ?? [];
+  return { span: [sound.from, sound.from + sound.words.length], weighed, count: heard?.count ?? null };
+}
+
+/** Quiet between two pieces, in seconds, under which the cut may lie inside a
+ *  word: the closed lips of a baa, a hamza, a long shaddah. A piece keeps some
+ *  quiet of its own at both ends, so a real pause is about 0.4 s longer. */
+const SHORT_GAP_S = 0.25;
+
+/** Without what was judged on a word at a cut that may lie inside it. */
+export function trimEdges(piece: PieceTajweed, input: PieceInput, before: PieceInput | undefined, after: PieceInput | undefined): PieceTajweed {
+  const first = !!before && input.t0 - before.t1 < SHORT_GAP_S;
+  const last = !!after && after.t0 - input.t1 < SHORT_GAP_S;
+  if (!first && !last) return piece;
+  const [from, to] = piece.span;
+  return { ...piece, weighed: piece.weighed.filter((w) => !(first && w.refIndex === from) && !(last && w.refIndex === to - 1)) };
 }
 
 /**
  * The attempt's remarks, in text order. A word said more than once is judged by
- * its best: a remark stands only when every hearing of that place found it.
+ * its best: a remark stands only when every hearing of that word found it. One
+ * that could not be judged there did not find it.
  */
 export function tajweedReport(pieces: readonly PieceTajweed[]): TajweedReport {
   const places = new Map<string, PieceTajweed["weighed"][number]>();
+  const found = new Map<string, number>();
   for (const p of pieces) {
     const nth = new Map<string, number>(); // the same rule twice in one word
     for (const w of p.weighed) {
       const kind = `${w.refIndex}:${w.rule}`;
       const n = nth.get(kind) ?? 0;
       nth.set(kind, n + 1);
-      const before = places.get(`${kind}:${n}`);
-      if (!before || (before.broken && (!w.broken || w.margin < before.margin))) places.set(`${kind}:${n}`, w);
+      const key = `${kind}:${n}`;
+      if (w.broken) found.set(key, (found.get(key) ?? 0) + 1);
+      const before = places.get(key);
+      if (!before || (before.broken && (!w.broken || w.margin < before.margin))) places.set(key, w);
     }
   }
-  const judged: TajweedReport["judged"] = {};
-  const remarks: TajweedRemark[] = [];
-  for (const w of places.values()) {
+  const report: TajweedReport = { remarks: [], places: [] };
+  for (const [key, w] of places) {
     if (HELD_BACK.has(w.rule)) continue;
-    judged[w.rule] = (judged[w.rule] ?? 0) + 1;
-    if (w.broken) remarks.push({ refIndex: w.refIndex, rule: w.rule, counts: w.counts, margin: w.margin });
+    const said = pieces.filter((p) => p.span[0] <= w.refIndex && w.refIndex < p.span[1]).length;
+    if (w.broken && found.get(key)! < said) continue; // neither right nor wrong
+    report.places.push({ refIndex: w.refIndex, rule: w.rule });
+    if (w.broken) report.remarks.push({ refIndex: w.refIndex, rule: w.rule, counts: w.counts, margin: w.margin });
   }
-  remarks.sort((a, b) => a.refIndex - b.refIndex);
+  report.remarks.sort((a, b) => a.refIndex - b.refIndex || a.rule.localeCompare(b.rule));
   // The same rule twice in one word is one remark.
-  return { remarks: remarks.filter((r, i) => !(i && remarks[i - 1].refIndex === r.refIndex && remarks[i - 1].rule === r.rule)), judged };
+  report.remarks = report.remarks.filter((r, i, all) => !(i && all[i - 1].refIndex === r.refIndex && all[i - 1].rule === r.rule));
+  return report;
+}
+
+/** Only what lies on words the screen says were recited right. */
+export function onWords(report: TajweedReport, said: ReadonlySet<number>): TajweedReport {
+  return { remarks: report.remarks.filter((r) => said.has(r.refIndex)), places: report.places.filter((p) => said.has(p.refIndex)) };
 }

@@ -46,8 +46,8 @@ import { vowelResultLine, vowelStatusLine, type VowelDevice } from "@/lib/listen
 import { loadCtcText } from "@/lib/quran/ctc-text";
 import { loadSoundWords } from "@/lib/quran/phonetic";
 import { TAJWEED_MODEL, tajweedEar } from "@/lib/listen/tajweed-model";
-import type { TajweedReport } from "@/lib/tajweed/piece";
-import { tajweedLine } from "@/lib/tajweed/remark";
+import { onWords, type TajweedReport } from "@/lib/tajweed/piece";
+import { tajweedLine, type TajweedMissed } from "@/lib/tajweed/remark";
 import type { SoundWord } from "@/lib/tajweed/sound-text";
 import { pause as pauseListening } from "@/lib/listen-engine";
 import { stopVerse } from "@/lib/verse-player";
@@ -221,13 +221,15 @@ export default function Reciter({
   );
   // The tajweed ear (26 MB) listens after the others. On a phone it is tried
   // by hand first, as the vowel model is: ?tajweed=on.
-  const [ear, setEar] = useState({ allowed: false, eager: false, crashed: false });
+  const [ear, setEar] = useState<{ allowed: boolean; eager: boolean; crashed: boolean; missed: TajweedMissed | null }>({ allowed: false, eager: false, crashed: false, missed: null });
   useEffect(() => {
     const saveData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
     const phone = isHandheld();
-    const allowed = modelAllowed && settings.checkTajweed && (!phone || triedOnPhone("tajweed")) && !saveData && tajweedEar.supported();
-    setEar({ allowed, eager: !phone, crashed: phone && !allowed && crashedOnPhone("tajweed") });
-  }, [modelAllowed, settings.checkTajweed]);
+    const wanted = settings.checkTajweed && (!phone || triedOnPhone("tajweed"));
+    // Wanted, but it will not run: the result says why.
+    const missed = !wanted ? null : !settings.quranModel ? "off" : !modelAllowed ? "browser" : saveData ? "saver" : !tajweedEar.supported() ? "failed" : null;
+    setEar({ allowed: wanted && !missed, eager: !phone, crashed: phone && !wanted && crashedOnPhone("tajweed"), missed });
+  }, [modelAllowed, settings.checkTajweed, settings.quranModel]);
   const [soundsBySurah, setSoundsBySurah] = useState<{ surah: number; from: number; words: (SoundWord | null)[] } | null>(null);
   useEffect(() => {
     if (!ear.allowed || ayat.length === 0) return;
@@ -247,7 +249,7 @@ export default function Reciter({
       : undefined;
   const [earModel, setEarModel] = useState({ status: tajweedEar.status, percent: tajweedEar.percent });
   useEffect(() => tajweedEar.subscribe(() => setEarModel({ status: tajweedEar.status, percent: tajweedEar.percent })), []);
-  const [tajweed, setTajweed] = useState<{ report: TajweedReport | null; ear: { status: string; percent: number } } | null>(null);
+  const [tajweed, setTajweed] = useState<{ report: TajweedReport | null; missed: TajweedMissed | null } | null>(null);
   useEffect(() => {
     // On a "save data" connection, wait until the mic is actually tapped.
     const saveData = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -313,14 +315,11 @@ export default function Reciter({
       return;
     }
     setVowelDevice(result.vowelDevice);
-    setTajweed(
-      ear.allowed
-        ? { report: result.tajweed, ear: { status: !result.tajweedWanted ? "missing" : result.modelPending ? "browser" : tajweedEar.status, percent: tajweedEar.percent } }
-        : null,
-    );
+    // Allowed but not given to the engine: this surah's sounds were not here.
+    setTajweed({ report: result.tajweed, missed: ear.allowed ? result.tajweedMissed ?? "sounds" : ear.missed });
     setFeedback(result.verdict);
     setPhase("done");
-  }, [surahNumber, wordOffset, ear.allowed]);
+  }, [surahNumber, wordOffset, ear.allowed, ear.missed]);
   const stopRef = useRef(stop);
   stopRef.current = stop;
 
@@ -472,10 +471,10 @@ export default function Reciter({
   const { tajweedNotes, tajweedSays } = useMemo<{ tajweedNotes: TajweedNote[]; tajweedSays: string | null }>(() => {
     if (!feedback?.reliable || !tajweed) return { tajweedNotes: [], tajweedSays: null };
     const said = new Set(feedback.alignment.words.filter((w) => w.status === "correct" || w.status === "close").map((w) => w.refIndex));
-    const remarks = tajweed.report?.remarks.filter((r) => said.has(r.refIndex)) ?? [];
+    const report = tajweed.report && onWords(tajweed.report, said);
     return {
-      tajweedSays: tajweedLine(tajweed.report && { ...tajweed.report, remarks }, tajweed.ear),
-      tajweedNotes: remarks.map((r) => {
+      tajweedSays: tajweedLine(report, tajweed.missed),
+      tajweedNotes: (report?.remarks ?? []).map((r) => {
         const fw = flatWords[r.refIndex];
         return { refIndex: r.refIndex, rule: r.rule, counts: r.counts, uthmani: fw?.word.uthmani ?? "", verse: fw?.ayah ?? 1, indexInAyah: fw?.indexInAyah, time: feedback.clips[r.refIndex] };
       }),
@@ -716,7 +715,7 @@ export default function Reciter({
               earCrashed={ear.crashed}
               onRetryEar={() => {
                 retryOnPhone("tajweed");
-                setEar({ allowed: modelAllowed && settings.checkTajweed && tajweedEar.supported(), eager: false, crashed: false });
+                setEar({ allowed: modelAllowed && settings.checkTajweed && tajweedEar.supported(), eager: false, crashed: false, missed: null });
               }}
               allowed={modelAllowed}
               noGpu={iosNoGpu && settings.quranModel}

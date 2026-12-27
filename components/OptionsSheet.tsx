@@ -96,12 +96,13 @@ export default function OptionsSheet({
           {ear && (
             <Switch
               label="Check tajweed"
-              hint={`After you recite, a second small model (about ${TAJWEED_MODEL.approxMb} MB, on this device) listens for madd, qalqalah, ikhfa and more. Never changes your score`}
-              on={settings.checkTajweed}
+              disabled={!settings.quranModel}
+              hint={!settings.quranModel ? "Needs the Quran listening model above, which is off" : `After you recite, a second small model (about ${TAJWEED_MODEL.approxMb} MB, on this device) listens for madd, qalqalah, ikhfa and more. Never changes your score`}
+              on={settings.quranModel && settings.checkTajweed}
               onChange={(v) => set({ checkTajweed: v })}
             />
           )}
-          {ear && settings.checkTajweed && (
+          {ear && settings.quranModel && settings.checkTajweed && (
             <Row>
               <fieldset>
                 <legend className="text-base font-bold text-ink">Madd munfaṣil</legend>
@@ -113,7 +114,7 @@ export default function OptionsSheet({
                   {([2, 4] as const).map((n) => (
                     <label
                       key={n}
-                      className={`flex min-h-[3rem] cursor-pointer items-center rounded-xl border-2 px-4 text-base font-bold focus-within:ring-2 focus-within:ring-gold ${
+                      className={`relative flex min-h-[3rem] cursor-pointer items-center rounded-xl border-2 px-4 text-base font-bold focus-within:ring-2 focus-within:ring-gold ${
                         settings.munfasil === n ? "border-gold bg-gold/15 text-ink" : "border-ink/15 text-ink/70"
                       }`}
                     >
@@ -153,19 +154,20 @@ function Row({ children }: { children: React.ReactNode }) {
   return <div className="px-4 py-3">{children}</div>;
 }
 
-function Switch({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean; onChange: (v: boolean) => void }) {
+function Switch({ label, hint, on, disabled, onChange }: { label: string; hint?: string; on: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
+    <label className={`flex items-center justify-between gap-4 px-4 py-3 ${disabled ? "" : "cursor-pointer"}`}>
       <span className="min-w-0">
-        <span className="block text-base font-bold text-ink">{label}</span>
+        <span className={`block text-base font-bold ${disabled ? "text-ink/60" : "text-ink"}`}>{label}</span>
         {hint && <span className="block text-sm font-semibold text-ink/50">{hint}</span>}
       </span>
       <button
         type="button"
         role="switch"
         aria-checked={on}
+        disabled={disabled}
         onClick={() => onChange(!on)}
-        className={`relative h-8 w-14 shrink-0 rounded-full transition ${on ? "bg-emerald" : "bg-ink/20"}`}
+        className={`relative h-8 w-14 shrink-0 rounded-full transition disabled:opacity-50 ${on ? "bg-emerald" : "bg-ink/20"}`}
       >
         <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-7" : "left-1"}`} />
       </button>

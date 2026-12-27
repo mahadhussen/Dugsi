@@ -47,6 +47,7 @@ export function WordSpan({ text, translit, masked, onReveal, colorClass, status,
   return (
     <span className={`word ${colorClass ?? ""} ${status ? classOf(status) : ""} ${active ? "word-active" : ""} ${remark ? "word-remark" : ""}`} title={translit} data-sv={sv}>
       {text}
+      {remark && <span className="sr-only"> (tajweed remark)</span>}
       {sp}
     </span>
   );

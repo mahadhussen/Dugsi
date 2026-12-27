@@ -46,7 +46,28 @@ def form(r, k):
     return [r.phonemes[a:b], [[KIND.get(u.rule) or u.kind, u.s - a, u.e - a] for u in r.units if a <= u.s < b]]
 
 
-def forms(w):
+# Where the program names a madd by the letters and not by the words: yaa is a
+# word of its own (munfasil), and haa'um is one word (muttasil).
+MADD_BY_HAND = {(2, 179, 5): "munfasil", (12, 43, 16): "munfasil", (27, 18, 9): "munfasil", (37, 104, 3): "munfasil", (69, 19, 7): "muttasil"}
+SMALL_MEEM = "\u06e2\u06ed"
+
+
+def corrected(kind, sound, a, b, word, place):
+    """The rule's right name, or None when it is no rule. The sound is the
+    program's own; only the name is changed. test/tajweed-sounds.test.ts holds
+    the result against the table the page is coloured from."""
+    if kind in ("munfasil", "muttasil") and place in MADD_BY_HAND:
+        return MADD_BY_HAND[place]
+    if kind == "iqlab" and b == len(sound) and not any(m in word[-3:] for m in SMALL_MEEM):
+        return "ikhfa_shafawi"  # a meem before baa: there is no noon to turn
+    if kind == "idgham" and sound[a] not in "لر":
+        return "shadda"  # ittakhadha after a tanwin that is stopped on
+    if kind == "shadda" and sound[a] == "ـ":
+        return None  # the imala of 11:41, a long vowel
+    return kind
+
+
+def forms(w, s, v):
     whole, out = sound(tuple(w)), []
     for k in range(len(w)):
         f = {"m": form(whole, k)}
@@ -55,6 +76,8 @@ def forms(w):
         if k:
             f["b"] = form(sound(tuple(w[k:k + 3])), 0)
             f["e"] = form(sound(tuple(w[k:k + 1])), 0)
+        for x in f.values():
+            x[1] = [[n, a, b] for n, a, b in ((corrected(n, x[0], a, b, w[k], (s, v, k + 1)), a, b) for n, a, b in x[1]) if n]
         out.append(f)
     return out
 
@@ -72,7 +95,7 @@ for s in [int(x) for x in sys.argv[2:]] or range(1, 115):
     verses = []
     for v in range(1, Aya(s, 1).get().num_ayat_in_sura + 1):
         w = Aya(s, v).get().uthmani.split()
-        f = forms(w)
+        f = forms(w, s, v)
         verses.append(f)
         for _ in range(6):
             i = random.randrange(len(w))

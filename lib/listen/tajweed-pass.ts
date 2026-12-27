@@ -3,7 +3,8 @@
 // lib/tajweed/piece.ts.
 
 import type { FollowState } from "@/lib/follow/follower";
-import { judgePiece, pieceSound, tajweedReport, type PieceTajweed, type TajweedReport } from "@/lib/tajweed/piece";
+import { judgePiece, pieceSound, tajweedReport, trimEdges, type PieceTajweed, type TajweedReport } from "@/lib/tajweed/piece";
+import type { TajweedMissed } from "@/lib/tajweed/remark";
 import type { SoundWord } from "@/lib/tajweed/sound-text";
 import { TAJWEED_MODEL, tajweedEar } from "./tajweed-model";
 
@@ -12,9 +13,13 @@ const SR = 16000;
 const BACKLOG_SECONDS = 300;
 
 export class TajweedPass {
-  private jobs: { id: number; audio: Float32Array }[] = [];
+  /** Placed pieces to judge; `audio` comes when the sound after them is in. */
+  private jobs: { id: number; audio: Float32Array | null }[] = [];
+  /** Sound of pieces the follower has not placed yet. */
+  private early = new Map<number, Float32Array>();
   private book = new Map<number, PieceTajweed>();
   running = false;
+  private late = false;
   private closed = false;
   private waiters: (() => void)[] = [];
 
@@ -23,23 +28,50 @@ export class TajweedPass {
     private readonly munfasil: 2 | 4,
   ) {}
 
-  /** A piece was placed: judge it when there is time. */
-  add(id: number, audio: Float32Array): void {
-    if (this.closed || tajweedEar.status === "failed" || !tajweedEar.supported()) return;
-    if (audio.length > TAJWEED_MODEL.maxSeconds * SR) return;
-    this.jobs.push({ id, audio });
+  private get off(): boolean {
+    return this.closed || tajweedEar.status === "failed" || !tajweedEar.supported();
+  }
+
+  /** A piece was placed: judge it when there is time and its sound is in. */
+  add(id: number): void {
+    if (this.off) return;
+    this.jobs.push({ id, audio: this.early.get(id) ?? null });
+    this.early.delete(id);
+    this.bound();
+  }
+
+  /** The sound of a piece, with some of what lies round it. */
+  hear(id: number, audio: Float32Array): void {
+    if (this.off) return;
+    const job = this.jobs.find((j) => j.id === id);
+    if (job) job.audio = audio;
+    else this.early.set(id, audio);
+    this.bound();
+  }
+
+  /** While the model downloads the oldest sound goes first. */
+  private bound(): void {
+    if (tajweedEar.status === "ready") return;
     let total = 0;
-    for (let i = this.jobs.length - 1; i >= 0 && tajweedEar.status !== "ready"; i--) {
-      total += this.jobs[i].audio.length / SR;
-      if (total > BACKLOG_SECONDS) {
-        this.jobs.splice(0, i + 1);
-        break;
-      }
+    for (let i = this.jobs.length - 1; i >= 0; i--) {
+      total += (this.jobs[i].audio?.length ?? 0) / SR;
+      if (total <= BACKLOG_SECONDS) continue;
+      this.jobs.splice(0, i + 1);
+      break;
+    }
+    for (const id of [...this.early.keys()].reverse()) {
+      total += this.early.get(id)!.length / SR;
+      if (total > BACKLOG_SECONDS) this.early.delete(id);
     }
   }
 
   get waiting(): number {
     return this.jobs.length + (this.running ? 1 : 0);
+  }
+
+  /** A waiting piece whose sound is in. */
+  get ready(): boolean {
+    return this.jobs.some((j) => j.audio);
   }
 
   private settled(): boolean {
@@ -49,18 +81,18 @@ export class TajweedPass {
   /** Judge the next waiting piece, if the model is free. */
   async step(follow: () => FollowState): Promise<void> {
     if (this.running || this.closed) return;
-    const job = tajweedEar.status === "ready" ? this.jobs.shift() : undefined;
-    if (!job) return this.wake();
+    const next = tajweedEar.status === "ready" ? this.jobs.findIndex((j) => j.audio) : -1;
+    if (next < 0) return this.wake();
+    const [job] = this.jobs.splice(next, 1);
     // Gone when a joined piece took its place.
     const piece = follow().pieces.find((p) => p.input.id === job.id);
     const sound = piece && pieceSound(piece, this.sounds);
-    if (sound) {
+    if (sound && job.audio!.length <= TAJWEED_MODEL.maxSeconds * SR) {
       this.running = true;
-      const lp = await tajweedEar.logProbs(job.audio);
+      const lp = await tajweedEar.logProbs(job.audio!);
       this.running = false;
       if (this.closed) return;
-      const heard = lp && judgePiece(lp, sound, this.munfasil, this.tempoBefore(follow(), job.id));
-      if (heard) this.book.set(job.id, heard);
+      if (lp) this.book.set(job.id, judgePiece(lp, sound, this.munfasil, this.tempoBefore(follow(), job.id)));
     }
     this.wake();
   }
@@ -87,7 +119,10 @@ export class TajweedPass {
   finish(ms: number): Promise<void> {
     if (this.settled()) return Promise.resolve();
     return new Promise((resolve) => {
-      const timer = setTimeout(resolve, ms);
+      const timer = setTimeout(() => {
+        this.late = true;
+        resolve();
+      }, ms);
       this.waiters.push(() => {
         clearTimeout(timer);
         resolve();
@@ -95,15 +130,31 @@ export class TajweedPass {
     });
   }
 
-  /** What was found, of the pieces that still stand; null when none was judged. */
+  /** What was found, of the pieces that still stand; null when nothing was. */
   report(follow: FollowState): TajweedReport | null {
-    const heard = follow.pieces.map((p) => this.book.get(p.input.id)).filter((p): p is PieceTajweed => !!p);
-    return heard.length ? tajweedReport(heard) : null;
+    const pieces = follow.pieces;
+    const heard = pieces.flatMap((p, i) => {
+      const own = this.book.get(p.input.id);
+      return own ? [trimEdges(own, p.input, pieces[i - 1]?.input, pieces[i + 1]?.input)] : [];
+    });
+    const report = tajweedReport(heard);
+    return report.places.length ? report : null;
+  }
+
+  /** Why nothing was judged, when nothing was. */
+  missed(follow: FollowState): TajweedMissed {
+    if (tajweedEar.status === "failed" || !tajweedEar.supported()) return "failed";
+    if (tajweedEar.status !== "ready") return "loading";
+    if (this.late) return "late";
+    const placed = follow.pieces.flatMap((p) => p.align?.pairs.map((q) => q.ref) ?? []);
+    if (placed.length && placed.every((k) => !this.sounds[k])) return "verse";
+    return "unclear";
   }
 
   close(): void {
     this.closed = true;
     this.jobs = [];
+    this.early.clear();
     const w = this.waiters;
     this.waiters = [];
     w.forEach((f) => f());

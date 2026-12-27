@@ -204,18 +204,20 @@ updated.
 - The ending of a word you pause on, or of a verse, is never judged (waqf), nor
   a vowel before a long vowel, nor any vowel in a word the listening model
   could not make out.
-- Tajweed: Measured in December 2026 with the app's model and judge on
-  recordings, outside the browser: on 7 reciters it is not known to have been
-  trained on (294 minutes) it remarked on 30 of 8 929 places. On 159 students'
-  recordings of one verse, their slips marked by an expert, it caught 13 of 15
-  rushed munfaṣil madds, 23 of 38 missing qalqalahs and 18 of 72 clear noons
-  where ikhfāʾ belongs, and remarked on none that were right. The other rules
-  have not been measured on real slips. It would rather stay silent than be
-  wrong, so it misses many slips. It never says a madd was too long, does not
-  judge the madd at a stop (2, 4 and 6 are all right), nor heavy and light
-  letters, nor makharij. Ghunnah is judged but not shown until a teacher has
-  listened to the places it flags. Madd munfaṣil is only judged for who chose
-  4 to 5 counts in Options.
+- Tajweed: Measured in December 2026 by running the app's engine on
+  recordings, outside the browser. It misses most slips: on 159 students'
+  recordings of one verse, marked by an expert, it caught 12 of 39 rushed
+  munfaṣil madds, 15 of 58 missing qalqalahs, 12 of 94 clear noons where
+  ikhfāʾ belongs and 4 of 11 short natural madds, with 1 remark on something
+  that was right. On 7 reciters it is not known to have been trained on (271
+  minutes) it remarked on 14 of 5 804 places, and on 7 of 152 munfaṣil madds,
+  all by one of them, who holds these for two counts. Muttaṣil, lāzim, shaddah
+  and idghām have not been measured on real slips. It would rather stay silent
+  than be wrong. It never says a madd was too long, does not judge the madd at
+  a stop (2, 4 and 6 are all right), nor heavy and light letters, nor
+  makharij. Ghunnah, iqlāb and ikhfāʾ shafawī are judged but not shown until a
+  teacher has listened to the places it flags. Madd munfaṣil is only judged
+  for who chose 4 to 5 counts in Options.
 - On a phone the tajweed model is off until it has been tried on real phones
   (open the page once with `?tajweed=on` to try it).
 - The model downloads once (about 67 MB; the vowel model on a computer about

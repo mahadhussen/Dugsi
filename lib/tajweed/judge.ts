@@ -63,7 +63,7 @@ export interface SoundHearing {
 }
 
 export interface JudgeOptions {
-  /** The reciter's chosen munfasil. At two counts it is never flagged. */
+  /** The reciter's chosen munfasil. At two counts it is not judged. */
   munfasil: 2 | 4;
   /** Seconds per count from earlier in the recitation, when this piece has too
    *  few natural madds of its own. */
@@ -81,6 +81,7 @@ const RULE: Partial<Record<Unit["kind"], SoundRule>> = {
   idgham_ghunnah: "idgham_ghunnah",
   ikhfa: "ikhfa",
   iqlab: "iqlab",
+  ikhfa_shafawi: "ikhfa_shafawi",
   qalqalah: "qalqalah",
   shadda: "shaddah",
   idgham: "idgham",
@@ -115,6 +116,8 @@ function broken(kind: Unit["kind"], c: string): string[] {
       return ["ن", "نن", "ننن"];
     case "iqlab":
       return ["ن", "ننن"];
+    case "ikhfa_shafawi": // a meem before baa, said with the lips closed
+      return ["م"];
     case "idgham_ghunnah":
       return [c === "ن" ? "ن" : `ن${c}`, c];
     case "shadda":
@@ -248,12 +251,11 @@ export function judgeSound(lp: LogProbs, words: readonly SoundWord[], opts: Judg
   const at = ctcAlign(lp, signIds(expected.text), BLANK);
   if (!at) return null;
 
-  // Two verses said in one breath: the stored sounds do not run across.
+  // Two verses in one piece: the pieces are cut at the pauses, so the reciter
+  // ran on, or nearly. Then the last word does not end as at a stop, and the
+  // stored sounds do not say how it does sound: the words that meet are left.
   const unsure = new Set(opts.unsure);
-  for (const k of verseEnds) {
-    const to = expected.spans[k][1];
-    if (to > 0 && to < expected.text.length && at.first[to] - at.last[to - 1] <= PAUSE_FRAMES) unsure.add(k).add(k + 1);
-  }
+  for (const k of verseEnds) unsure.add(k).add(k + 1);
 
   const own = countOf(expected, at);
   const count = own.from >= 2 ? own.seconds : opts.count ?? null;
@@ -261,12 +263,13 @@ export function judgeSound(lp: LogProbs, words: readonly SoundWord[], opts: Judg
   for (const u of expected.units) {
     const rule = RULE[u.kind];
     if (!rule || unsure.has(u.word)) continue;
+    // Chosen at two counts: both lengths are right, so there is nothing to judge.
+    if (rule === "madd_munfasil" && opts.munfasil === 2) continue;
     const limit = LIMITS[rule];
     const margin = marginOf(lp, expected, at, u);
     const seconds = secondsOf(expected, at, u);
     const counts = seconds !== null && count ? seconds / count : null;
     if (margin === null || (limit.counts !== null && counts === null)) continue;
-    const allowed = rule === "madd_munfasil" && opts.munfasil === 2;
     judged.push({
       word: u.word,
       rule,
@@ -275,7 +278,7 @@ export function judgeSound(lp: LogProbs, words: readonly SoundWord[], opts: Judg
       seconds,
       start: u.start,
       end: u.end,
-      broken: !allowed && margin > limit.margin && (limit.counts === null || counts! < limit.counts),
+      broken: margin > limit.margin && (limit.counts === null || counts! < limit.counts),
     });
   }
   return {

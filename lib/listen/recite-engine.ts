@@ -20,6 +20,7 @@
 // (tajweed-pass.ts). Its remarks stand beside the verdict and never change it.
 
 import type { TajweedReport } from "@/lib/tajweed/piece";
+import type { TajweedMissed } from "@/lib/tajweed/remark";
 import type { SoundWord } from "@/lib/tajweed/sound-text";
 import { Recognizer, isSpeechSupported } from "@/lib/speech/recognizer";
 import { pickBestAlternative } from "@/lib/speech/pickBest";
@@ -43,6 +44,13 @@ const RING_SECONDS = 30; // audio kept for joined re-decodes
 export const VOWEL_WAIT_MS = 60_000;
 /** And for the tajweed ear, which is quicker. */
 export const TAJWEED_WAIT_MS = 30_000;
+// The tajweed ear hears a piece with some of what lies round it. The pieces are
+// cut close to the loud part, and the bounce of a qalqalah or the start of a
+// doubled letter is soft: cut off, it sounds like a broken rule.
+const EAR_BEFORE = 0.3 * SR;
+const EAR_AFTER = 0.6 * SR;
+/** Speech is known as speech after this long (the segmenter's minSpeechMs). */
+const EAR_SETTLE = 0.2 * SR;
 const QUEUE_LIMIT_SECONDS = 300; // pieces kept while the model is still downloading
 
 export type EnginePhase = "idle" | "starting" | "listening" | "finishing" | "done" | "error";
@@ -87,8 +95,8 @@ export interface EngineResult {
   vowelDevice: typeof vowels.device;
   /** What the tajweed ear found; null when it judged nothing of this attempt. */
   tajweed: TajweedReport | null;
-  /** The tajweed ear was asked for. */
-  tajweedWanted: boolean;
+  /** Why it judged nothing; null when the ear was not asked for. */
+  tajweedMissed: TajweedMissed | null;
 }
 
 export interface EngineOptions {
@@ -163,6 +171,10 @@ export class ReciteEngine {
   private vowelWaiters: (() => void)[] = [];
   private vowelUnsub: (() => void) | null = null;
   private tajweed: TajweedPass | null = null;
+  /** Where each piece lay in the recording, and those whose sound for the ear
+   *  is not complete yet (samples). */
+  private bounds: { start: number; end: number }[] = [];
+  private earCuts: { id: number; start: number; end: number; audio: Float32Array }[] = [];
   private tajweedUnsub: (() => void) | null = null;
   private lastSegEnd = 0; // seconds, end of the last closed piece
   private segmentsClosed = 0;
@@ -333,7 +345,31 @@ export class ReciteEngine {
       const silentFor = this.ringEnd / SR - this.lastSegEnd;
       if (silentFor * 1000 >= this.opts.autoStopMs) this.opts.onAutoStop?.();
     }
+    this.cutForEar();
     this.pump();
+  }
+
+  /** A piece for the ear: remembered until the sound after it is in. */
+  private queueForEar(id: number, start: number, end: number, audio: Float32Array) {
+    if (this.tajweed) this.earCuts.push({ id, start, end, audio });
+    this.cutForEar();
+  }
+
+  /** Hand the ear what is complete: each piece with up to EAR_BEFORE and
+   *  EAR_AFTER round it, but nothing of the pieces next to it. */
+  private cutForEar() {
+    const over = this.phase === "finishing";
+    const due = this.earCuts.filter((c) => over || this.ringEnd >= c.end + EAR_AFTER + EAR_SETTLE);
+    if (!due.length) return;
+    this.earCuts = this.earCuts.filter((c) => !due.includes(c));
+    for (const c of due) {
+      const before = this.bounds.filter((b) => b.start < c.start).at(-1)?.end ?? 0;
+      const after = this.bounds.find((b) => b.end > c.end)?.start ?? this.segmenter.openStart() ?? Infinity;
+      const from = Math.min(c.start, Math.max(before, c.start - EAR_BEFORE, 0));
+      const to = Math.max(c.end, Math.min(after, c.end + EAR_AFTER, this.ringEnd));
+      this.tajweed?.hear(c.id, this.ringSlice(from, to) ?? c.audio);
+    }
+    void this.pumpTajweed();
   }
 
   private ringSlice(from: number, to: number): Float32Array | null {
@@ -346,6 +382,8 @@ export class ReciteEngine {
   private enqueuePiece(seg: Segment) {
     if (this.mode !== "model") return; // the browser recogniser carries this attempt
     this.queue.push({ kind: "piece", audio: seg.audio, t0: seg.startSample / SR, seg });
+    this.bounds.push({ start: seg.startSample, end: seg.endSample });
+    this.queueForEar(seg.id, seg.startSample, seg.endSample, seg.audio);
     // While the model downloads, keep a bounded backlog: the oldest pieces go,
     // and words before the first piece heard are never judged skipped.
     // Once the model runs nothing is dropped, however slow the phone: a piece
@@ -445,7 +483,7 @@ export class ReciteEngine {
       this.before.set(input.id, this.follow);
       this.follow = applyPiece(this.follow, input);
       this.queueVowels(input.id, job.audio);
-      this.tajweed?.add(input.id, job.audio);
+      this.tajweed?.add(input.id);
       const tokens = tokenize(res.text).length;
       if (prev && isJoinCandidate(prev, input, tokens)) {
         const from = Math.round(prev.t0 * SR);
@@ -474,7 +512,8 @@ export class ReciteEngine {
         this.before.set(joined.id, start); // a later join can build on this one
         this.follow = applyPiece(this.follow, joined);
         this.queueVowels(joined.id, job.audio);
-        this.tajweed?.add(joined.id, job.audio);
+        this.tajweed?.add(joined.id);
+        this.queueForEar(joined.id, Math.round(job.a.t0 * SR), Math.round(job.b.t1 * SR), job.audio);
         if (this.lastPieceInput?.id === job.b.id) this.lastPieceInput = joined;
       }
     }
@@ -554,6 +593,7 @@ export class ReciteEngine {
   /** The tajweed ear goes last: one piece, then the others are asked again. */
   private async pumpTajweed(): Promise<void> {
     if (!this.tajweed?.waiting || this.tajweed.running) return;
+    if (tajweedEar.status === "ready" && !this.tajweed.ready) return; // its sound is still coming in
     if (this.busy || this.vowelNow !== null || this.queue.some((j) => j.kind !== "partial")) return;
     if (tajweedEar.status !== "ready") return this.tajweed.wake();
     const my = this.session;
@@ -594,6 +634,7 @@ export class ReciteEngine {
     const my = this.session;
     this.phase = "finishing";
     for (const ev of this.segmenter.flush()) if (ev.type === "segment") this.enqueuePiece(ev.segment);
+    this.cutForEar();
     this.queue = this.queue.filter((j) => j.kind !== "partial");
     this.recognizer?.stop();
     // First use: the model is still downloading. Do not make the reciter wait
@@ -662,6 +703,7 @@ export class ReciteEngine {
       engine: this.mode === "model" ? "Tarteel's Quran model, on your device" : "your browser's speech service",
     });
     const tajweed = this.tajweed?.report(this.follow) ?? null;
+    const tajweedMissed = this.tajweed && (this.mode === "model" ? this.tajweed.missed(this.follow) : "browser");
     this.tajweed?.close();
     this.phase = "done";
     this.unsub?.();
@@ -677,7 +719,7 @@ export class ReciteEngine {
       modelPending: this.modelPending,
       vowelDevice: this.vowelBook.size ? vowels.device : null,
       tajweed,
-      tajweedWanted: !!this.tajweed,
+      tajweedMissed,
     };
   }
 
@@ -715,5 +757,6 @@ export class ReciteEngine {
     this.tajweed?.close();
     this.queue = [];
     this.vowelJobs = [];
+    this.earCuts = [];
   }
 }

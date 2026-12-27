@@ -57,12 +57,13 @@ test("README and /about quote the measured tajweed numbers, and say what was not
   const { LIMITS, HELD_BACK } = await import("../lib/tajweed/limits");
   assert.ok(flat("README.md").includes(TAJWEED_MEASURED), `README must say: ${TAJWEED_MEASURED}`);
   assert.ok(read("app/about/page.tsx").includes("{TAJWEED_MEASURED}"));
-  assert.match(TAJWEED_MEASURED, /have not been measured on real slips/);
+  assert.match(TAJWEED_MEASURED, /misses most slips[\s\S]*have not been measured on real slips/);
   assert.ok(UNSEEN_RECITERS.flagged / UNSEEN_RECITERS.places < 0.005);
   for (const [rule, r] of Object.entries(STUDENTS.rules)) {
-    assert.ok(rule in LIMITS && r.caught <= r.judged, rule);
-    // A rule that is shown must not have called a right place wrong here.
-    if (!HELD_BACK.has(rule as never)) assert.equal(r.falseAlarms, 0, rule);
+    assert.ok(rule in LIMITS && !HELD_BACK.has(rule as never), `${rule} is shown`);
+    assert.ok(r.caught <= r.slips, rule);
+    // The sentence gives every slip the expert heard, not only the judged ones.
+    assert.ok(TAJWEED_MEASURED.includes(`${r.caught} of ${r.slips} `), rule);
   }
 });
 

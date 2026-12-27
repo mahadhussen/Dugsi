@@ -15,7 +15,7 @@ export const BLANK = 0;
 export const signIds = (text: string): number[] => [...text].map((c) => ID.get(c)!);
 export const signText = (ids: readonly number[]): string => ids.map((i) => SIGNS[i - 1] ?? "").join("");
 
-type Kind = "madd2" | "munfasil" | "muttasil" | "lazim" | "aared" | "leen" | "ghunnah" | "idgham_ghunnah" | "ikhfa" | "iqlab" | "qalqalah" | "shadda" | "idgham";
+type Kind = "madd2" | "munfasil" | "muttasil" | "lazim" | "aared" | "leen" | "ghunnah" | "idgham_ghunnah" | "ikhfa" | "iqlab" | "ikhfa_shafawi" | "qalqalah" | "shadda" | "idgham";
 /** The sound of a word, and where in it a rule lies: [rule, from, to). */
 type Form = [string, [Kind, number, number][]];
 

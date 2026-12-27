@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import type { LogProbs } from "@/lib/follow/ctc";
 import { judgeSound } from "@/lib/tajweed/judge";
-import { soundWords, type PhoneticForms, type SoundWord } from "@/lib/tajweed/sound-text";
+import { expectedSound, signIds, SIGNS, soundWords, type PhoneticForms, type SoundWord } from "@/lib/tajweed/sound-text";
 import { mel } from "../public/tajweed-mel.js";
 
 const DIR = new URL("./fixtures/tajweed/", import.meta.url);
@@ -80,6 +80,21 @@ test("one natural madd is no tempo: rules that need a length stay silent", () =>
   const r = judgeSound(lp, wordsOf("qurashi-112-1"), { munfasil: 4 })!;
   assert.equal(r.count, null);
   assert.ok(r.judged.every((j) => j.rule === "qalqalah"));
+});
+
+test("two verses in one breath: nothing is said of the words that meet", () => {
+  // 100:6-7: said on without a stop, the daal of kanood has no bounce.
+  const words = [...verse(100, 6), ...verse(100, 7)];
+  const text = expectedSound(words, [3], { munfasil: 4, stop: 2 });
+  const bounce = text.units.find((u) => u.kind === "qalqalah" && u.word === 3)!;
+  const said = signIds(text.text.slice(0, bounce.start) + text.text.slice(bounce.end)).flatMap((id, i, all) => (all[i - 1] === id ? [0, id, id, id, id] : [id, id, id, id, id]));
+  const vocab = SIGNS.length + 1;
+  const data = new Float32Array(said.length * vocab).fill(-12);
+  said.forEach((id, t) => (data[t * vocab + id] = 0));
+  const r = judgeSound({ frames: said.length, vocab, data }, words, { munfasil: 4 })!;
+  assert.ok(r.judged.length > 3, "the rest is judged");
+  assert.deepEqual(r.judged.filter((j) => j.word === 3 || j.word === 4), []);
+  assert.deepEqual(r.findings, []);
 });
 
 test("another verse's words are not judged on this sound", () => {

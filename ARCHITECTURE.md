@@ -149,16 +149,25 @@ public/sounds/<sura>.json ─► expectedSound (så ska orden låta, andetag fö
   ensamt), byggda av `scripts/tajweed/build-sounds.py`. De hämtas per sura och
   ligger utanför bygget: 13 MB genom webpack tog slut på minnet. Sex verser har
   annan ordindelning än källan och döms inte (`test/tajweed-sounds.test.ts`).
+- Regelnamnen i ljudfilerna och i färgtabellen (`lib/quran/rules/`) måste vara
+  desamma. Ett test jämför dem för hela Koranen.
+- Örat får mer ljud än lyssningsmodellen: 0,3 s före och 0,6 s efter biten, men
+  inget av grannbitarna (`cutForEar` i `recite-engine.ts`). Bitarna klipps tätt
+  intill det starka ljudet, och qalqalahns studs är svag.
 - `lib/tajweed/piece.ts` avgör vad som får dömas: bara placerade bitar, aldrig
-  ord som hördes som något annat eller deras grannar. Sägs ett ord flera gånger
-  gäller den bästa. `lib/listen/tajweed-pass.ts` kör modellen när de andra två
+  ord som hördes som något annat eller deras grannar, aldrig kantordet där
+  tystnaden mot nästa bit är så kort att den kan ligga inne i ordet, aldrig
+  orden där två verser möts i samma andetag. En anmärkning står bara om varje
+  gång ordet sades hittade felet. `lib/listen/tajweed-pass.ts` kör modellen när de andra två
   är lediga, högst 30 s efter stopp.
 - `components/TajweedReview.tsx` visar anmärkningarna, `lib/tajweed/remark.ts`
   äger orden. Kontrollerades inget sägs det, med skälet.
 - På dator förvalt på. På telefon av tills det provats (`?tajweed=on`), med samma
-  krockvakt som vokalmodellen (`lib/crashGuard.ts`). Ghunnah döms men visas inte
-  (`HELD_BACK`) förrän en lärare lyssnat på de flaggade ställena.
-- Vad det mättes till: `lib/tajweed/measured.ts`, kört med `scripts/eval/tajweed.ts`.
+  krockvakt som vokalmodellen (`lib/crashGuard.ts`). Ghunnah, iqlab och ikhfa
+  shafawi döms men visas inte (`HELD_BACK`) förrän en lärare lyssnat på de flaggade ställena.
+- Vad det mättes till: `lib/tajweed/measured.ts`, kört med
+  `scripts/eval/tajweed-app.ts` (hela motorn). `scripts/eval/tajweed.ts` mäter
+  bara örat, vers för vers, och får inte användas till påståenden om appen.
 
 ## Lyssna (shejken)
 

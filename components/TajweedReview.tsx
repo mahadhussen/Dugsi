@@ -22,7 +22,7 @@ const SHOWN = 12;
 export default function TajweedReview({ line, notes, surahNumber, recordingUrl }: { line: string; notes: TajweedNote[]; surahNumber: number; recordingUrl?: string }) {
   return (
     <section className="mt-5 rounded-xl border border-ink/10 bg-surface p-4" aria-labelledby="tajweed-heading">
-      <h3 id="tajweed-heading" className="text-xs font-semibold uppercase tracking-wide text-ink/60">
+      <h3 id="tajweed-heading" className="text-xs font-semibold uppercase tracking-wide text-ink/75">
         Tajweed
       </h3>
       <p className="mt-1 text-sm font-semibold text-ink/70">{line}</p>
@@ -34,7 +34,7 @@ export default function TajweedReview({ line, notes, surahNumber, recordingUrl }
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-ink">{SOUND_RULES[n.rule].label}</p>
-                    <p className="text-xs text-ink/60">Verse {n.verse}</p>
+                    <p className="text-xs text-ink/75">Verse {n.verse}</p>
                   </div>
                   <p className="ayah shrink-0 text-2xl leading-tight text-ink" dir="rtl">
                     {n.uthmani}
@@ -45,8 +45,8 @@ export default function TajweedReview({ line, notes, surahNumber, recordingUrl }
               </li>
             ))}
           </ul>
-          {notes.length > SHOWN && <p className="mt-2 text-sm text-ink/60">And {notes.length - SHOWN} more, marked with a dotted line on the page.</p>}
-          <p className="mt-3 text-xs text-ink/60">
+          {notes.length > SHOWN && <p className="mt-2 text-sm text-ink/75">And {notes.length - SHOWN} more, marked with a dotted line on the page.</p>}
+          <p className="mt-3 text-xs text-ink/75">
             A remark is a hint from a model, not a teacher&apos;s word, and does not change your score. It speaks up only when it is
             fairly sure, so it also misses slips. The same word is marked with a dotted line on the page.
           </p>

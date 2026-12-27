@@ -50,6 +50,9 @@ function soundLogits(text: string) {
   return { frames: ids.length, vocab, data };
 }
 
+/** How much sound each model was given, in samples. */
+const heardLengths: Record<"asr" | "vowel" | "tajweed", number[]> = { asr: [], vowel: [], tajweed: [] };
+
 class FakeWorker {
   onmessage: ((e: { data: unknown }) => void) | null = null;
   onerror: (() => void) | null = null;
@@ -64,6 +67,7 @@ class FakeWorker {
     queueMicrotask(() => this.onmessage?.({ data }));
   }
   postMessage(m: Msg) {
+    if (m.type !== "load") heardLengths[this.kind].push(m.audio.length);
     if (m.type === "load") return this.say({ type: "ready", device: this.kind === "vowel" ? vowelDevice : "wasm" });
     if (this.kind === "asr") {
       log.push("listen");
@@ -159,6 +163,7 @@ afterEach(() => {
   asr.unload();
   vowels.unload();
   tajweedEar.unload();
+  for (const k of ["asr", "vowel", "tajweed"] as const) heardLengths[k] = [];
   holdAsr = false;
   heldAsr = [];
   vowelDevice = "webgpu";
@@ -284,7 +289,8 @@ test("tajweed: a madd of six held for two is a remark, and the score is the same
   };
   const good = await said(right);
   assert.deepEqual(good.tajweed!.remarks, []);
-  assert.equal(good.tajweed!.judged.madd_lazim, 1);
+  assert.equal(good.tajweed!.places.filter((x) => x.rule === "madd_lazim").length, 1);
+  assert.ok(!good.tajweed!.places.some((x) => x.rule === "madd_munfasil"), "at two counts it is not judged, and not counted as checked");
   assert.deepEqual(log, ["listen", "vowels", "tajweed"], "it listens after the others");
   const bad = await said(short);
   assert.deepEqual(bad.tajweed!.remarks.map((x) => [x.refIndex, x.rule]), [[DALLIN, "madd_lazim"]]);
@@ -314,7 +320,7 @@ test("tajweed: an ear that fails or never answers costs its remarks, not the ver
     await r.say(6);
     const end = await r.stop(31_000);
     assert.equal(end.tajweed, null, reply);
-    assert.equal(end.tajweedWanted, true);
+    assert.equal(end.tajweedMissed, reply === "silent" ? "late" : "unclear", reply);
     assert.equal(end.verdict.score, 100, reply);
     tajweedEar.unload();
   }
@@ -324,6 +330,17 @@ test("tajweed: switched off, no model is loaded", async () => {
   const r = await reciter({ heard: [SIRAT], vowels: silentVowels });
   await r.say(6);
   const end = await r.stop();
-  assert.deepEqual([end.tajweed, end.tajweedWanted, tajweedEar.status], [null, false, "idle"]);
+  assert.deepEqual([end.tajweed, end.tajweedMissed, tajweedEar.status], [null, null, "idle"]);
   assert.ok(!log.includes("tajweed"));
+});
+
+test("tajweed: the ear hears what lies round the piece, not only what the listening model gets", async () => {
+  const { right } = await verse7();
+  const r = await reciter({ heard: [SIRAT], vowels: silentVowels, tajweed: [right] });
+  await r.say(6);
+  await r.stop();
+  const [asr] = heardLengths.asr;
+  const [ear] = heardLengths.tajweed;
+  assert.ok(ear > asr + 0.3 * SR, `ear ${ear}, listening model ${asr}`);
+  assert.ok(ear <= asr + 0.9 * SR + 1, `ear ${ear}, listening model ${asr}`);
 });

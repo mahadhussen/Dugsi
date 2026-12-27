@@ -82,7 +82,7 @@ const DATA: Source[] = [
   },
   {
     name: "quran-tajweed by Collin Fair",
-    what: "Where each tajweed rule falls, computed on the Tanzil Uthmani text: the colours on the page come from this table. Changed for Dugsi: the positions are moved onto Dugsi's own words, three kinds of madd are corrected (yā Ādam and hāʾulāʾ to munfaṣil, tabūʾa to muttaṣil), and a few sun, moon and Allah lāms are corrected.",
+    what: "Where each tajweed rule falls, computed on the Tanzil Uthmani text: the colours on the page come from this table. Changed for Dugsi: the positions are moved onto Dugsi's own words, some madds are corrected (yā Ādam and hāʾulāʾ to munfaṣil, tabūʾa and latanūʾu to muttaṣil, two muttaṣil added), and a few sun, moon and Allah lāms are corrected.",
     licence: "Creative Commons Attribution 4.0 — changed",
     url: "https://github.com/cpfair/quran-tajweed",
   },
@@ -155,7 +155,7 @@ export default function AboutPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink/75">
           <li>Speech recognition can misread classical Arabic. A word marked wrong may be the recogniser, not you.</li>
           <li>When the Quran model is ready on your device, it does all the listening and your voice stays on the device. Until it has downloaded the first time — or where it cannot run, or if you switch it off — your browser&apos;s speech service listens instead, and in Chrome that service sends the audio to Google to turn it into text.</li>
-          <li>Tajweed remarks are hints from a small model, on a computer for now. {TAJWEED_MEASURED} It would rather stay silent than be wrong, so no remark does not mean no slip. It does not judge heavy and light letters or where a letter is made in the mouth.</li>
+          <li>Tajweed remarks are hints from a small model, on a computer for now. {TAJWEED_MEASURED} No remark does not mean no slip. It does not judge heavy and light letters or where a letter is made in the mouth.</li>
           <li>Always learn tajweed with a qualified teacher. Dugsi is a practice aid.</li>
         </ul>
       </section>

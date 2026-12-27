@@ -16,6 +16,7 @@ export type SoundRule =
   | "idgham_ghunnah"
   | "ikhfa"
   | "iqlab"
+  | "ikhfa_shafawi"
   | "qalqalah"
   | "shaddah"
   | "idgham";
@@ -36,6 +37,7 @@ export const LIMITS: Record<SoundRule, Limit> = {
   idgham_ghunnah: { margin: 5, counts: 2.1 },
   ikhfa: { margin: 5, counts: 2.3 },
   iqlab: { margin: 5, counts: 2.2 },
+  ikhfa_shafawi: { margin: 5, counts: 2.2 },
   qalqalah: { margin: 8, counts: null },
   shaddah: { margin: 8, counts: 0.9 },
   idgham: { margin: 5, counts: 1 },
@@ -44,9 +46,10 @@ export const LIMITS: Record<SoundRule, Limit> = {
 /** Another short vowel must explain the sound this much better. */
 export const VOWEL_MARGIN = 8;
 
-/** Judged but not shown until a teacher has listened to the flagged places:
- *  ghunnah was flagged at 22 of 79 places a listener had passed. */
-export const HELD_BACK: ReadonlySet<SoundRule> = new Set(["ghunnah", "idgham_ghunnah"]);
+/** Judged but not shown until a teacher has listened to the flagged places.
+ *  Ghunnah was flagged at 22 of 79 places a listener had passed; the hidden
+ *  meem (iqlab, ikhfa shafawi) has too few real places behind it. */
+export const HELD_BACK: ReadonlySet<SoundRule> = new Set(["ghunnah", "idgham_ghunnah", "iqlab", "ikhfa_shafawi"]);
 
 /** Nothing is said about a piece the model heard more differently than this. */
 export const MAX_DIFFERENCE = 0.2;

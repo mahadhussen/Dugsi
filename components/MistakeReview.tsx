@@ -104,7 +104,7 @@ export function HearYourselfButton({ recordingUrl }: { recordingUrl?: string }) 
     <button
       onClick={toggle}
       className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${
-        playing ? "bg-ink text-white ring-ink" : "bg-surface-2 text-ink/80 ring-ink/20 hover:bg-ink/5"
+        playing ? "bg-ink text-surface ring-ink" : "bg-surface-2 text-ink/80 ring-ink/20 hover:bg-ink/5"
       }`}
     >
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
@@ -349,7 +349,7 @@ function AudioChip({
   tone: "ink" | "emerald";
   onClick: () => void;
 }) {
-  const base = tone === "emerald" ? "text-emerald ring-emerald/30" : "text-ink/70 ring-ink/15";
+  const base = tone === "emerald" ? "text-emerald-bright ring-emerald-bright/40" : "text-ink/75 ring-ink/20";
   const on = tone === "emerald" ? "bg-emerald text-white ring-emerald" : "bg-ink text-white ring-ink";
   return (
     <button
