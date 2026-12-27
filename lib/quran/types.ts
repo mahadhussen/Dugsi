@@ -1,18 +1,25 @@
-// Shared Quran data types. Tajweed metadata (rules/madd) and translations are
+// Shared Quran data types. Tajweed rules and translations are
 // optional so a surah can be added with verified text first and enriched later.
 
 export type RuleId =
   | "sun_letter"
   | "moon_letter"
-  | "madd_natural"
-  | "madd_lazim"
-  | "leen"
   | "lam_jalalah"
-  | "tafkheem"
+  | "madd_natural"
+  | "madd_munfasil"
+  | "madd_muttasil"
+  | "madd_aarid"
+  | "madd_lazim"
   | "ghunnah"
+  | "ikhfa"
+  | "iqlab"
+  | "idgham_ghunnah"
+  | "idgham"
+  | "ikhfa_shafawi"
+  | "idgham_shafawi"
   | "qalqalah"
-  | "shaddah"
-  | "izhar";
+  | "tafkheem"
+  | "shaddah";
 
 export interface Word {
   /** Uthmani spelling with full diacritics, for display. */
@@ -21,8 +28,6 @@ export interface Word {
   translit?: string;
   /** Prominent tajweed rules for this word (optional). */
   rules?: RuleId[];
-  /** Elongation class for the madd-timing engine (optional). */
-  madd?: "natural" | "lazim";
 }
 
 export interface Ayah {

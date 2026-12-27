@@ -44,11 +44,6 @@ for (const name of ["afasy-fatiha", "husary-ikhlas", "afasy-baqarah-1-20"]) {
   });
 }
 
-test("afasy-fatiha: no madd is called rushed on Alafasy", async () => {
-  const { verdict } = await run("afasy-fatiha");
-  assert.deepEqual(verdict.timing.checks.filter((c) => c.verdict === "rushed"), []);
-});
-
 // ── Mahad's case: a verse read, but not caught ────────────────────────────
 
 test("afasy-baqarah-masked4: a verse drowned in noise is unclear, never skipped, and the follow keeps up", async () => {
@@ -307,7 +302,7 @@ test("a joined re-decode replaces both pieces and replays the rest the same way"
   s = applyPiece(s, piece(2, "الرحمن الرحيم مالك يوم الدين"));
   s = applyPiece(s, { ...piece(10, "الحمد لله رب العالمين"), replaces: [0, 1] });
   assert.deepEqual(s.pieces.map((p) => p.input.id), [10, 2]);
-  const v = verdictOf(s, { words: flattenAyat(ayat).map((f) => f.word), engine: "test" });
+  const v = verdictOf(s, { engine: "test" });
   assert.equal(v.alignment.words.filter((w) => w.status === "correct").length, 9);
 });
 
@@ -316,7 +311,7 @@ test("garbage in: no verdict, rather than a wrong one", () => {
   let s = createFollower(buildRef(ayat));
   s = applyPiece(s, piece(0, "سس ممم ههه"));
   s = applyPiece(s, piece(1, "ثث خخ"));
-  const v = verdictOf(s, { words: flattenAyat(ayat).map((f) => f.word), engine: "test" });
+  const v = verdictOf(s, { engine: "test" });
   assert.equal(v.reliable, false);
 });
 
@@ -364,7 +359,7 @@ function judge(ayat: Ayah[], pieces: PieceInput[], from?: number) {
   let s = createFollower(ref, undefined, from);
   for (const p of pieces) s = applyPiece(s, p);
   const flat = flattenAyat(ayat);
-  const v = verdictOf(s, { words: flat.map((f) => f.word), engine: "test" });
+  const v = verdictOf(s, { engine: "test" });
   const at = (st: string) => v.alignment.words.filter((w) => w.status === st).map((w) => `${flat[w.refIndex].ayah}:${flat[w.refIndex].indexInAyah + 1}`);
   return { v, at, flat };
 }
@@ -613,7 +608,7 @@ test("reciting from verse 61 of Al-Baqarah anchors there, not on an earlier copy
     let st = createFollower(ref, undefined, ref.verseFirst.get(v));
     for (const p of pieces) st = applyPiece(st, p);
     const flat = flattenAyat(ayatAll);
-    const verdict = verdictOf(st, { words: flat.map((f) => f.word), engine: "test" });
+    const verdict = verdictOf(st, { engine: "test" });
     const missing = verdict.alignment.words.filter((w) => w.status === "missing");
     assert.equal(missing.length, 0, `from ${v}: ${missing.length} false skips`);
     assert.equal(flat[verdict.alignment.words[0].refIndex].ayah, v);
@@ -628,6 +623,6 @@ test("said wrong, then right on a second reading: corrected, and a substitution 
   assert.deepEqual(first.skipped, []);
   assert.deepEqual(first.extras, []);
   s = applyPiece(s, piece(1, "قل هو الله احد الله الصمد"));
-  const v = verdictOf(s, { words: flattenAyat(ayat).map((f) => f.word), engine: "test" });
+  const v = verdictOf(s, { engine: "test" });
   assert.ok(v.mistakes.some((m) => m.refIndex === 2 && m.kind === "corrected"));
 });

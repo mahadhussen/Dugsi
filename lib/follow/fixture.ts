@@ -4,7 +4,6 @@
 // fits better. Used by the tests and the eval script.
 
 import type { Ayah } from "@/lib/quran/types";
-import { flattenAyat } from "@/lib/quran/types";
 import { preferJoined } from "@/lib/listen/policy";
 import { applyPiece, createFollower, fitScore, type FollowState, type PieceInput } from "./follower";
 import { buildRef } from "./text";
@@ -64,6 +63,5 @@ export function runFixture(fx: Fixture, ayat: Ayah[], range?: { start: number; e
     const start = before[a];
     if (preferJoined(fitScore(start, [inputs[a], inputs[b]]), fitScore(start, [joined]))) state = applyPiece(state, joined);
   });
-  const words = flattenAyat(ayat).map((f) => f.word);
-  return { state, verdict: verdictOf(state, { words, engine: "fixture" }) };
+  return { state, verdict: verdictOf(state, { engine: "fixture" }) };
 }

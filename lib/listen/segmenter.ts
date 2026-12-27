@@ -155,6 +155,11 @@ export class Segmenter {
     return { startSample: this.open.start, audio: this.slice(this.open.start, end) };
   }
 
+  /** Where the open piece began, in samples (null when none is open). */
+  openStart(): number | null {
+    return this.open?.start ?? null;
+  }
+
   /** Length of the open piece in ms (0 when none). */
   openMs(): number {
     if (!this.open) return 0;

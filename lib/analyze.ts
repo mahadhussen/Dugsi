@@ -1,7 +1,6 @@
 import { flattenAyat, type Ayah } from "@/lib/quran/types";
 import { alignRecitation, type AlignmentResult } from "@/lib/align";
 import { tokenize, normalizeWord, similarity } from "@/lib/arabic";
-import { evaluateMadd, type TimingReport, type TimedWord } from "@/lib/tajweed/timing";
 
 // Above this many expected words, align only a window around where the reciter
 // actually recited. The full O(n·m) alignment over a whole long surah (e.g. all
@@ -52,7 +51,6 @@ export interface RecitationFeedback {
   transcript: string;
   engine: string;
   alignment: AlignmentResult;
-  timing: TimingReport;
   score: number; // 0..100 overall
   summary: string;
   /** Fraction of the attempted span the recogniser actually matched (0..1). */
@@ -76,7 +74,6 @@ const MIN_MATCH_RATE = 0.45; // below this the recogniser clearly failed, not th
 export function analyzeRecitation(
   ayat: Ayah[],
   transcript: string,
-  timedWords: TimedWord[],
   engine: string,
   /** Reference index the live tracker matched, used as an anchor prior for long
    *  surahs so a repeated phrase does not lock the window onto the wrong copy. */
@@ -114,19 +111,7 @@ export function analyzeRecitation(
   // unrecited verses aren't counted as "skipped".
   const alignment = scopeToAttempted(fullAlignment);
 
-  const expectedForTiming = flat.map((f, i) => ({
-    norm: tokenize(f.word.uthmani)[0] ?? "",
-    madd: f.word.madd,
-    refIndex: i,
-  }));
-  const timing = evaluateMadd(timedWords, expectedForTiming);
-
-  // Score: recitation accuracy is the backbone; rushed madds shave a few points.
-  const rushed = timing.checks.filter((c) => c.verdict === "rushed").length;
-  const maddTotal = timing.checks.length;
-  const accuracyPart = alignment.accuracy * 100;
-  const maddPenalty = maddTotal > 0 ? (rushed / maddTotal) * 10 : 0;
-  const score = Math.max(0, Math.round(accuracyPart - maddPenalty));
+  const score = Math.round(alignment.accuracy * 100);
 
   // Confidence: how much of the attempted span the recogniser actually matched.
   // If it barely matched, marking the rest wrong/skipped would be a false
@@ -141,9 +126,8 @@ export function analyzeRecitation(
     transcript,
     engine,
     alignment,
-    timing,
     score,
-    summary: buildSummary(alignment, rushed, maddTotal),
+    summary: buildSummary(alignment),
     matchRate,
     reliable,
   };
@@ -168,7 +152,7 @@ function scopeToAttempted(full: AlignmentResult): AlignmentResult {
   return { words, extras: full.extras, accuracy };
 }
 
-function buildSummary(alignment: AlignmentResult, rushed: number, maddTotal: number): string {
+function buildSummary(alignment: AlignmentResult): string {
   const total = alignment.words.length;
   if (total === 0) {
     return "We couldn't match your recitation to these verses. Try reciting a passage you can see on screen.";
@@ -181,10 +165,5 @@ function buildSummary(alignment: AlignmentResult, rushed: number, maddTotal: num
   parts.push(`${correct}/${total} words recited correctly.`);
   if (missing > 0) parts.push(`${missing} word${missing > 1 ? "s" : ""} skipped.`);
   if (wrong > 0) parts.push(`${wrong} word${wrong > 1 ? "s" : ""} need work.`);
-  if (maddTotal > 0 && rushed > 0) {
-    parts.push(`${rushed} elongation${rushed > 1 ? "s" : ""} may have been rushed.`);
-  } else if (maddTotal > 0) {
-    parts.push("Elongations look well held.");
-  }
   return parts.join(" ");
 }

@@ -20,7 +20,8 @@ interface Props {
   /** Surah number, for the per-verse reciter audio. */
   surahNumber: number;
   statuses?: Record<number, ViewStatus>;
-  maddVerdicts?: Record<number, "good" | "rushed" | "unknown">;
+  /** Words with a tajweed remark after reciting. */
+  remarks?: ReadonlySet<number>;
   showTajweed?: boolean;
   /** The next expected word while reciting live — gets a cursor + auto-follow. */
   activeIndex?: number;
@@ -55,7 +56,8 @@ interface WordsProps {
   surahNumber: number;
   baseRefIndex: number;
   statuses?: Record<number, ViewStatus>;
-  maddVerdicts?: Record<number, "good" | "rushed" | "unknown">;
+  /** Words with a tajweed remark after reciting. */
+  remarks?: ReadonlySet<number>;
   showTajweed: boolean;
   tajweedEveryWord: boolean;
   activeIndex?: number;
@@ -70,7 +72,7 @@ function VerseWords({
   surahNumber,
   baseRefIndex,
   statuses,
-  maddVerdicts,
+  remarks,
   showTajweed,
   tajweedEveryWord,
   activeIndex,
@@ -88,7 +90,7 @@ function VerseWords({
   if (!needWords) {
     for (let i = 0; i < len; i++) {
       const idx = baseRefIndex + i;
-      if (statuses?.[idx] || maddVerdicts?.[idx]) {
+      if (statuses?.[idx] || remarks?.has(idx)) {
         needWords = true;
         break;
       }
@@ -118,7 +120,7 @@ function VerseWords({
               colorClass={!hasFeedback && showTajweed ? primaryRuleColor(word.rules ?? []) : null}
               status={status}
               active={activeIndex === idx}
-              madd={maddVerdicts?.[idx]}
+              remark={remarks?.has(idx)}
               sv={`${surahNumber}:${ayah.number}`}
             />
           );
@@ -138,7 +140,8 @@ interface FlowProps {
   to: number; // exclusive
   surahNumber: number;
   statuses?: Record<number, ViewStatus>;
-  maddVerdicts?: Record<number, "good" | "rushed" | "unknown">;
+  /** Words with a tajweed remark after reciting. */
+  remarks?: ReadonlySet<number>;
   showTajweed: boolean;
   tajweedEveryWord: boolean;
   activeIndex?: number;
@@ -164,7 +167,7 @@ const FlowBlock = memo(function FlowBlock(p: FlowProps) {
       surahNumber={p.surahNumber}
       baseRefIndex={p.offsets[i]}
       statuses={p.statuses}
-      maddVerdicts={p.maddVerdicts}
+      remarks={p.remarks}
       showTajweed={p.showTajweed}
       tajweedEveryWord={p.tajweedEveryWord}
       activeIndex={p.activeIndex}
@@ -224,7 +227,7 @@ function flowEqual(prev: FlowProps, next: FlowProps): boolean {
   const last = next.to < next.offsets.length ? next.offsets[next.to] : base + countWords(next.ayat, next.from, next.to);
   for (let idx = base; idx < last; idx++) {
     if (prev.statuses?.[idx] !== next.statuses?.[idx]) return false;
-    if (prev.maddVerdicts?.[idx] !== next.maddVerdicts?.[idx]) return false;
+    if (prev.remarks?.has(idx) !== next.remarks?.has(idx)) return false;
     if (next.maskLevel > 0 && (prev.revealed?.has(idx) ?? false) !== (next.revealed?.has(idx) ?? false)) return false;
   }
   return true;
@@ -263,7 +266,7 @@ export default function SurahView({
   ayat,
   surahNumber,
   statuses,
-  maddVerdicts,
+  remarks,
   showTajweed = true,
   activeIndex,
   maskLevel = 0,
@@ -444,7 +447,7 @@ export default function SurahView({
         surahNumber={surahNumber}
         refIndex={refIndex}
         statuses={statuses}
-        maddVerdicts={maddVerdicts}
+        remarks={remarks}
         showTajweed={showTajweed}
         activeIndex={activeIndex}
         maskLevel={maskLevel}
@@ -459,7 +462,7 @@ export default function SurahView({
         to={chunks[i].to}
         surahNumber={surahNumber}
         statuses={statuses}
-        maddVerdicts={maddVerdicts}
+        remarks={remarks}
         showTajweed={showTajweed}
         tajweedEveryWord={ayat.length <= 20}
         activeIndex={activeIndex}

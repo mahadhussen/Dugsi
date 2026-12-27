@@ -2,6 +2,7 @@
 
 ## NEEDS-DECISION
 
+0. **Tajweed: en lärare bör bekräfta tre rättningar i tabellen** (يَـٰٓـَٔادَمُ munfasil, första madden i هَـٰٓؤُلَآءِ munfasil, تَبُوٓأَ i 5:29 muttasil). De två källorna säger olika och rättningarna bygger på reglernas definition.
 1. **Ord-för-ord under lyssning för fler shejker.** Quran.com har sammanhängande
    surafiler med tider per ord för 14 shejker (`api.qurancdn.com`, öppen CORS),
    men det är deras interna API utan publicerade villkor för tredje part. Därför
@@ -83,6 +84,117 @@
    ord blir "kunde inte höra" och döms aldrig. Alternativ: (a) som nu, (b) låt
    vokalmodellen döma ordet ändå när den hör ordets bokstäver tydligt (fler
    riktiga fel visas, falska larm måste mätas om). Mahads beslut.
+
+11. **Ska ghunnah, iqlab och ikhfa shafawi visas?** Örat dömer dem men säger inget (`HELD_BACK` i
+   `lib/tajweed/limits.ts`). En lärare behöver lyssna på 42 korta ställen
+   (`~/Projekt/dugsi-tajweed-lab/resultat/lyssna-anvandare.json`), ungefär en
+   kvart. Är de flesta riktiga fel: slå på. Annars: höj gränsen. Mahads beslut.
+12. **Tajweedörat på telefon.** 26 MB och en tredje modell i minnet. Av tills
+   Mahad provat med `?tajweed=on` på sin telefon; laddas sidan om medan den kör
+   stängs den av av sig själv. Mahads beslut efter provet.
+
+## 2026-12-27 Tajweedörat
+
+Mahad ville ha Tarteel tio gånger bättre. Så blev det inte överallt, och det
+sägs här rakt: tajweed går från en regel (madd lazim, gissad ur ordets längd)
+till åtta som visas och fyra som döms i tysthet. Den missar de flesta felen. Bokstäver och vokaler är som förut.
+
+**Valet.** Mätningen gjordes i ett eget labb (`~/Projekt/dugsi-tajweed-lab`,
+RAPPORT.md: kandidater, licenser, 13,7 timmar mästare, elever, riktiga
+användare). Vald: `Hisnlabs/tajweed-v2` (Apache-2.0, 26 MB). Läraren den kommer
+ur (2,4 GB) dömde bara något bättre. YouTube laddades inte ned; fria inspelningar
+och två samlingar med märkta elevfel användes i stället.
+
+**Så döms det.** `lib/tajweed/judge.ts`, ren aritmetik: felets sannolikhet mot
+den rätta läsningens på samma ljud, och längden i läsarens egna räkningar. Båda
+måste säga fel. Gränserna (`limits.ts`) är satta så att en mästare nästan aldrig
+flaggas.
+
+**Mätt genom hela appens motor** (`scripts/eval/tajweed-app.ts`): ljudet går in
+som genom mikrofonen, sedan bitar, lyssningsmodell, följare, öra och rapport.
+Node i stället för webbläsaren.
+
+| Ljud | Ställen | Anmärkningar |
+|---|---|---|
+| 7 osedda läsare, 22 korta suror (här hittades och rättades felen) | 2 244 | 6 (0,27 %) |
+| 7 osedda läsare, sura 67, 69, 78, 79, 80 (orörda före första mätningen) | 3 388 | 7 (0,21 %) |
+| 55 inspelningar ur `sobolev210/quran-recitation-errors`, klipp där lyssnaren inte märkt något fel | 563 | 4 (0,7 %) |
+
+Munfasil för sig: hos mästarna 7 av 150, alla hos Khalid Jalil, och i de öppna
+klippen 1 av 15. Örat mätte Jalils sju till 1,6 till
+2,4 räkningar och andra av hans munfasil till 5 till 13. Ingen har lyssnat på
+vilket som stämmer, så de räknas som möjliga falska. 15 av 181 suraläsningar
+fick minst en anmärkning. I de öppna klippen (oftast under tio sekunder) blev det ingen tajweeddom alls i 285 av 451.
+
+159 elever, 5:109, experten i QDAT. **Alla fel experten hörde räknas**, också de
+örat inte kunde döma:
+
+| Fel | Fångade | Falska |
+|---|---|---|
+| munfasil på två | 12 av 39 | 0 av 103 |
+| qalqalah saknas | 15 av 58 | 0 av 101 |
+| tydligt nun i stället för ikhfa | 12 av 94 | 0 av 65 |
+| naturlig madd för kort | 4 av 11 | 1 av 148 |
+
+20 av 159 fick ingen dom. QDAT står bland modellens egna data, så talen kan vara
+något för goda.
+
+**Första granskningen: NOT CLEAN** (Heisenberg, `11d6ecc`, åtta blockerande fel).
+- Siffrorna var fel ställda. "13 av 15 munfasil" räknade bara fel som fick en dom.
+  Med alla fel var det 13 av 39 för örat ensamt och 8 av 39 genom appen.
+- "Iqlab" sades om 496 ord med mim före ba, där det inte finns något nun. Nu
+  egen regel, ikhfa shafawi. Fyra yaa-munfasil hette muttasil, haa'um tvärtom, två
+  ord hette idgham och imalan i 11:41 shaddah. Tre madd rättade i färgtabellen.
+- Falska anmärkningar i andetagets kant: bitarna var klippta så tätt att
+  qalqalahns studs inte följde med. Heisenbergs 21 på 3 166 ställen (samma ljud,
+  samma suror) blev 6 på 2 244.
+- Texten sade emot sig själv ("hold it for about 2. You held it for about 2."),
+  munfasil räknades som kontrollerad fast den inte kunde ge en anmärkning, skälen
+  till utebliven kontroll var fel och reglaget stod på utan att göra något.
+
+**Andra granskningen** (`95e05c2`): en blockerande mening, att alla munfasil-
+anmärkningar föll på en läsare "som läser den på två". Det var en förklaring som
+ingen mätt. Rättad, med tre småfel: väntan i 30 s på ljud som redan kastats,
+oläslig "You" i mörkt läge, och användarnas nivå som bara stod här.
+
+**Naadirs dom** (`de866b5`): NOT CLEAN på texten om vokalerna (PR 10, se runda
+7), och en falsk anmärkning när ett ord delas mitt i. Qurashi 2:13, as-sufahaa:
+resten av ordet blev en egen bit som inte kunde placeras, och madden dömdes som
+för kort. Nu döms inte de två närmaste orden mot en bit som inte kunde placeras,
+och inte heller grannen till ett ord som längdtaket klippt. Allt ovan är ommätt
+efter det. Inget elevfel tappades.
+
+**Priset för kantregeln: tyst vid versslut** (mätt av Heisenberg på `95e05c2`). Hos mästarna dömdes 71 av 482
+versslut med qalqalah (15 %), mot 84 % inne i versen. Med en sekunds paus mellan
+verserna dömdes 14 av 14, med en halv sekund 3 av 14. Det står nu på `/about`.
+Lägre `SHORT_GAP_S` ger dem tillbaka, men då måste de falska mätas om.
+
+**Beslut längs vägen.**
+- Ghunnah hålls tillbaka: i de öppna klippen flaggades 22 av 79 ställen som en
+  lyssnare godkänt. Antingen är det elevernas vanligaste fel eller vårt.
+  NEEDS-DECISION 11.
+- Iqlab och ikhfa shafawi hålls också tillbaka: i de öppna klippen flaggades 2
+  av 3 iqlab, och för ikhfa shafawi finns inga märkta elevfel alls.
+- Munfasil: förval två räkningar, alltså ingen anmärkning, eftersom båda
+  längderna är kända läsningar. Den som lärt sig 4 till 5 väljer det i Options.
+- Ingen poäng dras. Den gamla klockan (⏱, `lib/tajweed/timing.ts`) är borttagen
+  och med den avdraget på upp till tio poäng för "stressade" madd.
+- Vokalerna på telefon skulle tas av samma modell om den slog dagens 34 av 56.
+  Med appens kod blev det 19 (34 av klippen dömdes inte alls), så det byggdes inte.
+- `public/sounds` hämtas per sura i stället för att gå genom webpack: 13 MB
+  JSON gjorde att bygget tog slut på minnet på Mahads dator.
+- Telefon: av tills det provats på en riktig (`?tajweed=on`). NEEDS-DECISION 12.
+
+**Prövat i webbläsaren** (dator, WebGPU för de andra modellerna, WebAssembly för
+örat): en elevs inspelning genom låtsasmikrofon gav precis de två anmärkningar
+som experten märkt, munfasil och qalqalah, 1,1 s efter stopp.
+
+## 2026-12-27 Tajweed: regeltabell i stället för regex
+
+- Regexmotorn (`lib/tajweed/engine.ts`) hade tusentals fel, bland annat 144 falska sexräkningskrav (2:21:1). Den är borttagen; reglerna kommer ur `lib/quran/rules/` via `lib/tajweed/table.ts`, även för Al-Fatiha.
+- Val: `madd_natural` färgas bara i Al-Fatiha (tabellen har den på 8 568 ord). `leen` och `izhar` finns inte i tabellen och är borttagna. `shaddah` läses ur texten som förut.
+- Färgerna bor som variabler i `app/globals.css`. Förut rensades de flesta färgklasserna bort i bygget, eftersom `lib/` inte ligger i Tailwinds content.
+- 2:181, 8:6 och 13:37 har annan ordindelning än Tanzil; tabellen var redan rätt och det är nu testat.
 
 ## 2026-12-27 — Runda 7: Heisenbergs villkor på vokalmodellen
 

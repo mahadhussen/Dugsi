@@ -54,3 +54,30 @@ test("Tanzil's notice goes with its text, and /about names it and links to it", 
   assert.match(about, /https:\/\/tanzil\.net/);
   assert.match(about, /Copyright \(C\) 2007-\d{4} Tanzil Project/);
 });
+
+test("README and /about quote the measured tajweed numbers, and say what was not measured", async () => {
+  const { TAJWEED_MEASURED, TAJWEED_EDGES, STUDENTS, UNSEEN_RECITERS } = await import("../lib/tajweed/measured");
+  const { LIMITS, HELD_BACK } = await import("../lib/tajweed/limits");
+  assert.ok(flat("README.md").includes(TAJWEED_MEASURED), `README must say: ${TAJWEED_MEASURED}`);
+  assert.ok(flat("README.md").includes(TAJWEED_EDGES));
+  assert.ok(read("app/about/page.tsx").includes("{TAJWEED_MEASURED}"));
+  assert.ok(read("app/about/page.tsx").includes("{TAJWEED_EDGES}"));
+  assert.match(TAJWEED_MEASURED, /misses most slips[\s\S]*have not been measured on real slips/);
+  assert.ok(UNSEEN_RECITERS.flagged / UNSEEN_RECITERS.places < 0.005);
+  for (const [rule, r] of Object.entries(STUDENTS.rules)) {
+    assert.ok(rule in LIMITS && !HELD_BACK.has(rule as never), `${rule} is shown`);
+    assert.ok(r.caught <= r.slips, rule);
+    // The sentence gives every slip the expert heard, not only the judged ones.
+    assert.ok(TAJWEED_MEASURED.includes(`${r.caught} of ${r.slips} `), rule);
+  }
+});
+
+test("the licences go with what Dugsi serves of others' work", async () => {
+  const { TAJWEED_MODEL } = await import("../lib/listen/tajweed-model");
+  const { createHash } = await import("node:crypto");
+  const file = readFileSync(`public/${TAJWEED_MODEL.file}`);
+  assert.equal(file.length, TAJWEED_MODEL.bytes);
+  assert.equal(createHash("sha256").update(file).digest("hex"), TAJWEED_MODEL.sha256);
+  assert.match(read("public/models/LICENSE-tajweed-v2.txt"), /Changed by Dugsi[\s\S]*Apache License/);
+  assert.match(read("public/sounds/NOTICE.txt"), /quran-transcript[\s\S]*Permission is hereby granted/);
+});

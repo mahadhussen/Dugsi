@@ -45,7 +45,6 @@ import { VOWEL_MODEL } from "../../lib/listen/vowel-model";
 import { pieceVowelWords, VOWEL_VOCAB } from "../../lib/listen/vowel-pass";
 import { loadSurah } from "../../lib/quran";
 import { loadCtcText } from "../../lib/quran/ctc-text";
-import { flattenAyat } from "../../lib/quran/types";
 import { feedMic, installBrowser, SAMPLE_RATE } from "../../test/support/fake-browser";
 
 const ROOT = resolve(__dirname, "../..");
@@ -218,13 +217,11 @@ async function recite(job: Job, audio: Float32Array): Promise<Result> {
   const ayat = (await loadSurah(job.surah)).ayat;
   const ctc = await loadCtcText(job.surah);
   const ref = buildRef(ayat);
-  const words = flattenAyat(ayat).map((f) => f.word);
   const vowelWords = ayat.flatMap((a) => ctc[a.number - 1]);
   scored = [];
   let follow!: FollowState;
   const engine = new ReciteEngine({
     ref,
-    words,
     from: job.from > 1 ? ref.verseFirst.get(job.from) : undefined,
     useModel: true,
     vowelWords,
@@ -280,7 +277,7 @@ async function recite(job: Job, audio: Float32Array): Promise<Result> {
     checked: verdict.vowels,
     vowels,
     found: bad(verdict).map((m) => alarm(m, best.get(m.refIndex) ?? null)),
-    phone: bad(verdictOf({ ...follow, vowels: undefined }, { words, engine: "eval" })).map((m) => alarm(m, null)),
+    phone: bad(verdictOf({ ...follow, vowels: undefined }, { engine: "eval" })).map((m) => alarm(m, null)),
     letters: { wrong: count("wrong") - bad(verdict).length, skipped: count("missing"), unclear: count("unclear") },
     high,
     highest,

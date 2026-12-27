@@ -1,6 +1,6 @@
 import type { Surah, Ayah, Word } from "./types";
 import { fatiha } from "./fatiha";
-import { wordRules, wordMadd } from "@/lib/tajweed/engine";
+import { rulesFor, type RuleTable } from "@/lib/tajweed/table";
 import META from "./surahs-meta.json";
 
 export type { Surah, Ayah, Word, RuleId } from "./types";
@@ -19,7 +19,7 @@ export interface SurahMeta {
 
 export const SURAHS: SurahMeta[] = (META as Omit<SurahMeta, "hasTajweed">[]).map((m) => ({
   ...m,
-  hasTajweed: true, // Al-Fatiha is hand-tagged; every other surah is auto-tagged
+  hasTajweed: true, // every surah has a rule table
 }));
 
 export function surahMeta(id: number): SurahMeta | undefined {
@@ -34,20 +34,19 @@ interface RawSurah {
   verses: { n: number; text: string; translit?: string; translation?: string }[];
 }
 
-function buildSurah(raw: RawSurah): Surah {
-  const ayat: Ayah[] = raw.verses.map((v) => ({
-    number: v.n,
-    words: v.text
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((t): Word => {
-        const rules = wordRules(t);
-        const madd = wordMadd(rules);
-        return madd ? { uthmani: t, rules, madd } : { uthmani: t, rules };
-      }),
-    translit: v.translit,
-    translation: v.translation,
-  }));
+function buildSurah(raw: RawSurah, table: RuleTable): Surah {
+  const ayat: Ayah[] = raw.verses.map((v, vi) => {
+    const listed = new Map(table[vi]);
+    return {
+      number: v.n,
+      words: v.text
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((t, i): Word => ({ uthmani: t, rules: rulesFor(listed.get(i + 1) ?? [], t) })),
+      translit: v.translit,
+      translation: v.translation,
+    };
+  });
   return {
     number: raw.id,
     name: raw.name,
@@ -59,11 +58,12 @@ function buildSurah(raw: RawSurah): Surah {
 }
 
 /**
- * Load a surah's full data. Al-Fatiha is bundled (it carries tajweed metadata);
- * every other surah is loaded on demand so the initial download stays tiny.
+ * Load a surah's full data. Al-Fatiha is bundled (it carries transliteration per
+ * word); every other surah, and its tajweed table, is loaded on demand so the
+ * initial download stays tiny.
  */
 export async function loadSurah(id: number): Promise<Surah> {
   if (id === 1) return fatiha;
-  const mod = await import(`./data/${id}.json`);
-  return buildSurah(mod.default as unknown as RawSurah);
+  const [text, table] = await Promise.all([import(`./data/${id}.json`), import(`./rules/${id}.json`)]);
+  return buildSurah(text.default as unknown as RawSurah, table.default as unknown as RuleTable);
 }
