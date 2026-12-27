@@ -8,6 +8,7 @@ import ReciterAvatar from "./ReciterAvatar";
 import SurahView from "./SurahView";
 import ListenPlayer from "./ListenPlayer";
 import SelectionPlay from "./SelectionPlay";
+import VerseSheet from "./VerseSheet";
 import PageHeader from "./PageHeader";
 import OptionsSheet from "./OptionsSheet";
 import Legend from "./Legend";
@@ -246,6 +247,7 @@ export default function QuranReader() {
         )}
 
         <SelectionPlay />
+        <VerseSheet />
 
         {settings.showTajweed && showing && (
           <div className="mt-8">
