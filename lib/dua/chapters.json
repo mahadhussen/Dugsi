@@ -66,14 +66,14 @@
    "title": "Getting dressed",
    "ar": "دعاء لبس الثوب",
    "topic": "home",
-   "words": "kläder clothes لبس الثوب اللباس byta om put klä klär dress wear الملابس ملابس"
+   "words": "kläder clothes لبس الثوب اللباس byta om put klä dress wear الملابس ملابس"
   },
   {
    "n": 3,
    "title": "Wearing something new",
    "ar": "دعاء لبس الثوب الجديد",
    "topic": "home",
-   "words": "nya kläder clothes ny الثوب الجديد put"
+   "words": "nya kläder clothes ny الثوب الجديد ملابس put"
   },
   {
    "n": 4,
@@ -430,14 +430,14 @@
    "title": "Closing the eyes of the dead",
    "ar": "الدعاء عند إغماض الميت",
    "topic": "sick",
-   "words": "död الميت dör"
+   "words": "död الميت"
   },
   {
    "n": 55,
    "title": "In the funeral prayer",
    "ar": "الدعاء للميت في الصلاة عليه",
    "topic": "sick",
-   "words": "janazah begravning död avliden dött dog avlidit الميت الجنازة dör died death المتوفي"
+   "words": "janazah begravning död avliden dött dog avlidit الميت الجنازة died death المتوفي"
   },
   {
    "n": 56,
@@ -500,7 +500,7 @@
    "title": "When it rains",
    "ar": "الدعاء إذا نزل المطر",
    "topic": "nature",
-   "words": "regn regnar المطر نزول نزول rain"
+   "words": "regn regnar المطر نزول rain raining"
   },
   {
    "n": 65,
@@ -612,7 +612,7 @@
    "title": "The wedding night",
    "ar": "دعاء المتزوج و شراء الدابة",
    "topic": "family",
-   "words": "bröllop marriage gifta brudgum fru الزواج bröllopsnatten الزفاف"
+   "words": "bröllop marriage gifta brudgum fru الزواج bröllopsnatten الزفاف الدخلة"
   },
   {
    "n": 81,
@@ -724,7 +724,7 @@
    "title": "Travelling",
    "ar": "دعاء السفر",
    "topic": "travel",
-   "words": "resa safar journey flyg reser السفر المسافر åka trip"
+   "words": "resa safar journey flyg reser bil السفر المسافر åka trip"
   },
   {
    "n": 97,
