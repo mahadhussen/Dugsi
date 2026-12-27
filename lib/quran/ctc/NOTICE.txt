@@ -1,0 +1,41 @@
+The Quran text in this folder (1.json … 114.json) is Tanzil's.
+
+It is Tanzil's "Simple Plain" text as the vowel model's author prepared it
+(quran_text.txt in rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final,
+revision b03a268): it leaves out the pause marks and the basmala in front of a
+surah's first verse, and writes a tatweel under some dagger alifs. Compared
+verse by verse with the file Tanzil serves (2026-12-27), all 6236 verses are
+the same apart from that. scripts/build-ctc-text.ts splits each verse into
+words and changes no letter or mark. The text is never shown; the audio is
+scored against it.
+
+Tanzil's notice, as it stands in that file:
+
+# PLEASE DO NOT REMOVE OR CHANGE THIS COPYRIGHT BLOCK
+#====================================================================
+#
+#  Tanzil Quran Text (Simple Plain, Version 1.1)
+#  Copyright (C) 2007-2026 Tanzil Project
+#  License: Creative Commons Attribution 3.0
+#
+#  This copy of the Quran text is carefully produced, highly 
+#  verified and continuously monitored by a group of specialists 
+#  at Tanzil Project.
+#
+#  TERMS OF USE:
+#
+#  - Permission is granted to copy and distribute verbatim copies 
+#    of this text, but CHANGING IT IS NOT ALLOWED.
+#
+#  - This Quran text can be used in any website or application, 
+#    provided that its source (Tanzil Project) is clearly indicated, 
+#    and a link is made to tanzil.net to enable users to keep
+#    track of changes.
+#
+#  - This copyright notice shall be included in all verbatim copies 
+#    of the text, and shall be reproduced appropriately in all files 
+#    derived from or containing substantial portion of this text.
+#
+#  Please check updates at: http://tanzil.net/updates/
+#
+#====================================================================

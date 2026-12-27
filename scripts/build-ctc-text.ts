@@ -7,9 +7,10 @@
 // script writes apart (يَٰمُوسَىٰٓ = يَا مُوسَى, يَبۡنَؤُمَّ = يَا ابْنَ أُمَّ), the
 // model words are kept together, separated by a space.
 //
-//   curl -L -o /tmp/quran_text.txt \
+//   curl -L -o .eval/sources/quran_text.txt \
 //     https://huggingface.co/rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final/resolve/b03a268c6ba1a693752307325ab376c86c3b12da/quran_text.txt
-//   npx tsx scripts/build-ctc-text.ts /tmp/quran_text.txt
+//   npx tsx scripts/build-ctc-text.ts .eval/sources/quran_text.txt
+// The text is Tanzil's: keep lib/quran/ctc/NOTICE.txt beside the files.
 // test/ctc-text.test.ts checks every surah against the app's text.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadSurah } from "../lib/quran";
