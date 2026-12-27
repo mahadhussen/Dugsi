@@ -17,7 +17,7 @@
 //   • a letter with a dagger alif (ٰ), which is a long vowel too.
 
 import { normalizeWord } from "@/lib/arabic";
-import { ctcAlign, ctcNll, greedy, type LogProbs } from "./ctc";
+import { ctcAlign, ctcLattice, greedy, type LogProbs } from "./ctc";
 import type { Vowel } from "./harakat";
 
 export interface CtcVocab {
@@ -138,19 +138,24 @@ export interface VowelMargin {
  * `words` must be exactly what the audio holds, in the model's spelling
  * (with full vowel marks); the caller makes sure of that.
  */
-export function vowelMargins(
+export function vowelMargins(...args: Parameters<typeof marginsOrNull>): VowelMargin[] {
+  return marginsOrNull(...args) ?? [];
+}
+
+/** Null when the words cannot be laid on the audio: then nothing was weighed. */
+function marginsOrNull(
   lp: LogProbs,
   words: readonly string[],
   vocab: CtcVocab,
   only?: ReadonlySet<number>,
   /** Words always taken as paused after: a verse's last word (waqf). */
   stops?: ReadonlySet<number>,
-): VowelMargin[] {
+): VowelMargin[] | null {
   const { ids, owner } = encodeWords(words, vocab);
-  const base = ctcNll(lp, ids, vocab.blank);
-  if (!Number.isFinite(base)) return [];
+  const fit = ctcLattice(lp, ids, vocab.blank);
+  if (!Number.isFinite(fit.nll)) return null;
   const path = ctcAlign(lp, ids, vocab.blank);
-  if (!path) return [];
+  if (!path) return null;
   // first/last frame of each word
   const span = words.map((_, wi) => {
     let f = Infinity;
@@ -176,8 +181,11 @@ export function vowelMargins(
         if (alt === s.vowel) continue;
         const changed = w.slice(0, s.idx) + MARK_OF[alt] + w.slice(s.idx + 1);
         const alts = words.map((x, j) => (j === wi ? changed : x));
-        const nll = ctcNll(lp, encodeWords(alts, vocab).ids, vocab.blank);
-        out.push({ word: wi, base: s.base, want: s.vowel, alt, ending: s.ending, margin: base - nll, said: changed });
+        // One vowel mark for another: one letter of the encoded text differs.
+        const other = encodeWords(alts, vocab).ids;
+        const k = other.findIndex((id, i) => id !== ids[i]);
+        const nll = k < 0 ? fit.nll : fit.substituted(k, other[k]);
+        out.push({ word: wi, base: s.base, want: s.vowel, alt, ending: s.ending, margin: fit.nll - nll, said: changed });
       }
     }
   });
@@ -257,27 +265,33 @@ export function heardPairs(heard: readonly string[], words: readonly string[]): 
   return out;
 }
 
+export interface VowelHearing {
+  findings: VowelFinding[];
+  /** Text words whose vowels were weighed against the sound (or had none to
+   *  weigh once heard). A word left out was not heard as itself, or the text
+   *  did not fit the audio: nothing is known about its vowels. */
+  weighed: Set<number>;
+  /** Every vowel weighed, by text word. */
+  margins: VowelMargin[];
+}
+
+/** Text words that end a verse: their ending is never judged. A reciter stops
+ *  there (waqf), and a short stop let the "i" that begins the next verse
+ *  (ihdinā) pass for نَسْتَعِينُ's ending (a margin of 7.3). */
+interface JudgeOptions {
+  threshold?: number;
+  verseEnds?: ReadonlySet<number>;
+}
+
 /**
- * The wrong vowels in a stretch of recitation, judged in the context of what
- * was heard: the audio is scored against the heard words, with each heard
- * word that is a text word written as the text has it, and only those are
- * judged. A word of the text that was not said (a basmala left out scored 8
- * to 12 against the full text), or speech that is not in the text (an
- * isti'adha, a repeat), then cannot make a vowel look wrong. Findings are by
- * text word index.
+ * The vowels in a stretch of recitation, judged in the context of what was
+ * heard: the audio is scored against the heard words, with each heard word
+ * that is a text word written as the text has it, and only those are judged.
+ * A word of the text that was not said (a basmala left out scored 8 to 12
+ * against the full text), or speech that is not in the text (an isti'adha, a
+ * repeat), then cannot make a vowel look wrong. All by text word index.
  */
-export function judgeVowels(
-  lp: LogProbs,
-  words: readonly string[],
-  vocab: CtcVocab,
-  opts: {
-    threshold?: number;
-    /** Text words that end a verse: their ending is never judged. A reciter
-     *  stops there (waqf), and a short stop let the "i" that begins the next
-     *  verse (ihdinā) pass for نَسْتَعِينُ's ending (a margin of 7.3). */
-    verseEnds?: ReadonlySet<number>;
-  } = {},
-): VowelFinding[] {
+export function weighVowels(lp: LogProbs, words: readonly string[], vocab: CtcVocab, opts: JudgeOptions = {}): VowelHearing {
   const heard = heardWords(lp, vocab);
   const pairs = heardPairs(heard, words);
   const target = heard.map((h, i) => {
@@ -285,9 +299,18 @@ export function judgeVowels(
     return j === undefined ? h : words[j];
   });
   const stops = new Set([...pairs].filter(([, j]) => opts.verseEnds?.has(j)).map(([i]) => i));
-  const margins = vowelMargins(lp, target, vocab, new Set(pairs.keys()), stops).map((m) => ({ ...m, word: pairs.get(m.word)! }));
-  return vowelFindings(margins, opts.threshold ?? VOWEL_MARGIN);
+  const rows = marginsOrNull(lp, target, vocab, new Set(pairs.keys()), stops);
+  const margins = (rows ?? []).map((m) => ({ ...m, word: pairs.get(m.word)! }));
+  return {
+    findings: vowelFindings(margins, opts.threshold ?? VOWEL_MARGIN),
+    weighed: new Set(rows ? pairs.values() : []),
+    margins,
+  };
 }
+
+/** The wrong vowels alone (see weighVowels). */
+export const judgeVowels = (lp: LogProbs, words: readonly string[], vocab: CtcVocab, opts: JudgeOptions = {}): VowelFinding[] =>
+  weighVowels(lp, words, vocab, opts).findings;
 
 /** A margin row, with or without the said word (the Python facit has none). */
 type MarginLike = Omit<VowelMargin, "said"> & { said?: string };

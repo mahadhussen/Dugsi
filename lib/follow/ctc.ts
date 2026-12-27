@@ -71,6 +71,82 @@ export function ctcNll(lp: LogProbs, ids: readonly number[], blank: number): num
   return ll === -Infinity ? Infinity : -ll;
 }
 
+/** The likelihood of a text, and of the same text with one letter changed. */
+export interface CtcLattice {
+  /** ctcNll of the text itself. */
+  nll: number;
+  /** ctcNll of the text with letter `k` written as `id` instead: the same
+   *  number, from the parts of the sum the change does not touch. */
+  substituted(k: number, id: number): number;
+}
+
+/**
+ * Every way of laying `ids` over the frames, summed from both ends and kept:
+ * trying another letter in one place then costs three columns instead of the
+ * whole table. The vowel judge asks a hundred such questions per piece.
+ */
+export function ctcLattice(lp: LogProbs, ids: readonly number[], blank: number): CtcLattice {
+  const { frames: T, vocab: V, data } = lp;
+  const ext = extend(ids, blank);
+  const S = ext.length;
+  /** One state's column of the forward sum, from the two columns before it. */
+  const column = (
+    out: Float64Array,
+    letter: number,
+    first: boolean,
+    prev: Float64Array | null,
+    skip: Float64Array | null, // null too where the skip is not allowed
+  ) => {
+    out[0] = first ? data[letter] : -Infinity;
+    for (let t = 1; t < T; t++) {
+      let v = out[t - 1];
+      if (prev) v = lse2(v, prev[t - 1]);
+      if (skip) v = lse2(v, skip[t - 1]);
+      out[t] = v === -Infinity ? -Infinity : v + data[t * V + letter];
+    }
+    return out;
+  };
+  const maySkip = (from: number, to: number) => to !== blank && to !== from;
+  const fwd: Float64Array[] = [];
+  for (let s = 0; s < S; s++)
+    fwd.push(column(new Float64Array(T), ext[s], s < 2, s > 0 ? fwd[s - 1] : null, s > 1 && maySkip(ext[s - 2], ext[s]) ? fwd[s - 2] : null));
+  // bwd[s][t]: everything from frame t (included) on, standing in state s at t.
+  const bwd: Float64Array[] = new Array(S);
+  for (let s = S - 1; s >= 0; s--) {
+    const b = (bwd[s] = new Float64Array(T));
+    const next = s + 1 < S ? bwd[s + 1] : null;
+    const skip = s + 2 < S && maySkip(ext[s], ext[s + 2]) ? bwd[s + 2] : null;
+    b[T - 1] = s >= S - 2 ? data[(T - 1) * V + ext[s]] : -Infinity;
+    for (let t = T - 2; t >= 0; t--) {
+      let v = b[t + 1];
+      if (next) v = lse2(v, next[t + 1]);
+      if (skip) v = lse2(v, skip[t + 1]);
+      b[t] = v === -Infinity ? -Infinity : v + data[t * V + ext[s]];
+    }
+  }
+  const nllOf = (ll: number) => (ll === -Infinity ? Infinity : -ll);
+  const total = S > 1 ? lse2(fwd[S - 1][T - 1], fwd[S - 2][T - 1]) : fwd[0][T - 1];
+  const at = new Float64Array(T);
+  const after = new Float64Array(T);
+  return {
+    nll: nllOf(total),
+    substituted(k, id) {
+      const s = 2 * k + 1;
+      column(at, id, s === 1, fwd[s - 1], s > 1 && maySkip(ext[s - 2], id) ? fwd[s - 2] : null);
+      column(after, blank, false, at, null);
+      if (s + 2 >= S) return nllOf(lse2(after[T - 1], at[T - 1]));
+      // Every path crosses once from here into the next letter.
+      const skip = maySkip(id, ext[s + 2]);
+      let ll = -Infinity;
+      for (let t = 0; t + 1 < T; t++) {
+        const here = skip ? lse2(after[t], at[t]) : after[t];
+        if (here !== -Infinity) ll = lse2(ll, here + bwd[s + 2][t + 1]);
+      }
+      return nllOf(ll);
+    },
+  };
+}
+
 /**
  * The best single path (Viterbi): for each letter of `ids`, the first and last
  * frame it is spoken on, or null when the text cannot fit.
