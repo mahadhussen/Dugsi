@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CHAPTERS, DUAS, TOPICS, duaAudioUrl, getDua, textOf } from "../lib/dua";
 import { MOMENTS, getMoment } from "../lib/dua/moments";
+import { VOWELS } from "../scripts/dua/corrections.mjs";
 
 const raw = JSON.parse(readFileSync(new URL("../scripts/dua/hisn-raw.json", import.meta.url), "utf8")) as { id: number; ch: number; ar: string }[];
 
@@ -43,6 +44,57 @@ test("brackets close and no vowel sign stands alone", () => {
     }
     if (d.quran) continue;
     assert.doesNotMatch(d.ar, /(?<![\u0621-\u065f\u0670])[\u064b-\u0652]|[\u064b-\u0650\u0652]\u0651?[\u064b-\u0650\u0652]/u, `${d.id}`);
+  }
+});
+
+/** What is wrong with the vowel signs of one Arabic word; empty when sound. */
+function vowelSlips(word: string): string[] {
+  const letters: [string, string][] = [];
+  for (const c of word.normalize("NFC")) {
+    if (/[\u064b-\u0652\u0670]/.test(c)) letters[letters.length - 1][1] += c;
+    else letters.push([c, ""]);
+  }
+  const slips: string[] = [];
+  letters.forEach(([c, m], i) => {
+    const [next, nextMark] = letters[i + 1] ?? ["", ""];
+    const before = letters[i - 1] ?? ["", ""];
+    const vowel = m.replace("\u0651", "");
+    const consonant = /[\u0621\u0623-\u0626\u0628-\u063a\u0641-\u0647]/.test(c);
+    if (vowel.length > 1) slips.push(`two vowels on ${c}`);
+    if (m.includes("\u0651") && !vowel) slips.push(`shadda without a vowel on ${c}`);
+    // The lam of the article falls silent before a doubled letter; all else is marked.
+    if (next && !m && consonant && !(c === "ل" && nextMark.includes("\u0651"))) slips.push(`${c} has no sign`);
+    if (c === "ا" && i > 0 && m) slips.push(`a sign on the silent alif: ${m}`);
+    if (c === "و" && m === "\u064f" && before[1].includes("\u064f")) slips.push("u, w, u");
+    if (c === "ل" && m.includes("\u0650") && next === "ا" && i + 2 === letters.length) slips.push("li before a long a");
+  });
+  return slips;
+}
+
+test("the vowel check catches the slips that were in the source", () => {
+  for (const w of ["لاِ", "سُبُّوُحٌ", "يَكنْ", "ثمَّ", "القَيّوُمُ", "وَمحَمَّدٌ", "الظّالِمِينَ", "أَحْسنُ", "إِنّا"]) assert.ok(vowelSlips(w).length > 0, w);
+  for (const w of ["لَا", "سُبُّوحٌ", "يَكُنْ", "إِلَّا", "الرَّحِيمِ", "اللَّهُمَّ", "رَبًّا", "كَانُوا", "مُسَمًّى", "وَالصَّلَوَاتُ"]) assert.deepEqual(vowelSlips(w), [], w);
+});
+
+test("every Arabic word outside the Quran is soundly vowelled", () => {
+  for (const d of DUAS) {
+    if (d.quran) continue;
+    for (const t of [d.ar, d.evening?.ar ?? ""]) {
+      for (const w of t.split(/[^\u0621-\u0652\u0670]+/)) {
+        // Guidance is prose; some of it stands without vowel signs altogether.
+        if (!w || (d.kind === "guide" && !/[\u064b-\u0652]/.test(w))) continue;
+        assert.deepEqual(vowelSlips(w), [], `${d.id}: ${w}`);
+      }
+    }
+  }
+});
+
+test("no corrected slip has come back, and each correction says what it rests on", () => {
+  for (const [id, rows] of Object.entries(VOWELS as Record<string, string[][]>)) {
+    for (const [wrong, right, why] of rows) {
+      assert.ok(why, `${id}: ${right}`);
+      if (!right.includes(wrong)) assert.ok(!getDua(Number(id))!.ar.includes(wrong), `${id}: ${wrong}`);
+    }
   }
 });
 

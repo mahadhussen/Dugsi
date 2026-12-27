@@ -9,7 +9,7 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
         ﷽
       </p>
       <h1 className="text-lg font-bold text-ink">Something went wrong</h1>
-      <p className="text-sm text-ink/60">
+      <p className="text-sm text-ink/70">
         The page hit an unexpected error. Your progress and recordings are safe. Try again, or
         reload the page.
       </p>

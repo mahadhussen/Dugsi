@@ -3,8 +3,9 @@
 // output, and it stops at the first thing that does not add up.
 //   node --import tsx scripts/dua/build.mjs
 import { readFileSync, writeFileSync } from "node:fs";
-import { arabic, english, groups, latin, sentence, tidyArabic, uncount } from "./clean.mjs";
+import { arabic, english, groups, latin, sentence, tidyArabic, uncount, vocalise } from "./clean.mjs";
 import { OVERRIDES } from "./overrides.mjs";
+import { LATIN, VOWELS } from "./corrections.mjs";
 import { CHAPTERS, TOPICS } from "./chapters.mjs";
 import { fatiha } from "../../lib/quran/fatiha.ts";
 
@@ -51,7 +52,12 @@ function fromQuran(id, o) {
     ar.push(text);
     const latinText = vs.map((v) => v.translit).join(". ");
     tr.push(o.from ? latinText.slice(latinText.indexOf("rabbana")) : latinText);
-    en.push(vs.map((v) => v.translation).join(" "));
+    // A verse to a line, as on the Quran page: many end without a full stop.
+    // The translation opens a quotation and leaves it open across verses.
+    let lines = vs.map((v) => v.translation).join("\n");
+    for (const [x, y] of o.close ?? []) lines = swapAll(id, lines, [[x, y]], "closing quotation");
+    if ((lines.match(/"/g) ?? []).length % 2) lines = lines.replace(/[.,]?$/, (e) => (e || ".") + '"');
+    en.push(lines);
   }
   return { ar: ar.join("\n"), tr: tr.map((t) => sentence(latin(t))).join("\n"), en: en.join("\n") };
 }
@@ -67,7 +73,7 @@ function parts(s, join = 1) {
 /** Sentences start with a capital and end with a full stop. */
 const finish = (s) =>
   s
-    .replace(/([.] )(ʿ?)([a-z])/g, (_, a, b, c) => a + b + c.toUpperCase())
+    .replace(/(?<!\b(?:i\.e|e\.g))([.] )(ʿ?)([a-z])/g, (_, a, b, c) => a + b + c.toUpperCase())
     .replace(/[^.!?…\])”)\n]$/gm, "$&.")
     .replace(/ and\.$/, ".");
 
@@ -105,16 +111,25 @@ for (const r of raw) {
     if (o.ar && ar === clean) die(r.id, "the Arabic cut did nothing");
   }
 
+  if (!quran) {
+    // The Quran's text is locked; the rest gets its missing and wrong signs put right.
+    const letters = (s) => s.replace(/[^\u0621-\u063A\u0641-\u064A]/g, "");
+    const before = letters(ar);
+    ar = vocalise(swapAll(r.id, ar, VOWELS[r.id] ?? [], "vowel correction"));
+    if (letters(ar) !== before) die(r.id, "a vowel correction changed the letters");
+  }
+
   const [trMain] = parts(r.tr, o.join);
   const [enMain, enNotes] = parts(r.en, o.join);
   let tr = quran?.tr ?? (kind === "guide" ? "" : (o.tr ?? sentence(uncount(latin(trMain)))));
   if (o.trFix) tr = swapAll(r.id, tr, o.trFix, "transliteration fix");
+  if (LATIN[r.id]) tr = swapAll(r.id, tr, LATIN[r.id], "transliteration correction");
   if (o.trAdd) tr += "\n" + o.trAdd;
   let en = quran ? (o.from ? quran.en.replace(/^.*?"?(?=Our Lord)/s, "").replace(/"$/, "") : quran.en) : (o.en ?? sentence(uncount(english(enMain))));
   if (o.enFix) en = swapAll(r.id, en, o.enFix, "English fix");
   if (o.enAdd) en += "\n" + o.enAdd;
   tr = finish(tr);
-  en = finish(en);
+  en = quran && !o.from ? en.replace(/[^.!?"\])]$/, "$&.") : finish(en);
   const notes = o.noNotes ? [] : enNotes.map((n) => finish(sentence(uncount(english(n))))).filter((n) => n.length > 3);
   const note = o.note === null ? "" : (o.note ?? (o.en || quran ? "" : notes.join(" ")));
 
@@ -140,6 +155,8 @@ for (const r of raw) {
   out.push(item);
 }
 
+const byName = (id) => out[Number(id) - 1].name;
+
 const chapters = Object.entries(CHAPTERS)
   .map(([n, [title, topic, words]]) => {
     if (!TOPICS.some((t) => t[0] === topic)) die(`chapter ${n}`, `unknown topic ${topic}`);
@@ -155,4 +172,29 @@ for (const x of out) if (!x.name) {
 
 writeFileSync(at("../../lib/dua/data.json"), "[\n" + out.map((x) => JSON.stringify(x)).join(",\n") + "\n]\n");
 writeFileSync(at("../../lib/dua/chapters.json"), JSON.stringify({ topics: TOPICS.map(([id, title]) => ({ id, title })), chapters }, null, 1) + "\n");
+// The list a knowledgeable person can hold beside a printed Hisn al-Muslim.
+const list = Object.entries(VOWELS).flatMap(([id, rows]) => rows.map(([wrong, right, why]) => `| ${id} | ${byName(id)} | ${wrong} | ${right} | ${why} |`));
+const latinList = Object.entries(LATIN).flatMap(([id, rows]) => rows.map(([wrong, right]) => `| ${id} | ${wrong} | ${right} |`));
+writeFileSync(
+  at("../../docs/dua-corrections.md"),
+  `# Corrections to the Hisn al-Muslim source text
+
+Written by \`scripts/dua/build.mjs\` from \`scripts/dua/corrections.mjs\`. Not yet confirmed by a
+knowledgeable person or against a printed copy. Numbers are the dua's own number in the app.
+Besides these, the build writes out short vowels that a long vowel already implies, the sukun of
+the article, and moves signs off a silent alif; it never changes one vowel into another.
+
+## Arabic vowel signs (${list.length})
+
+| No. | Dua | In the source | Corrected | Rests on |
+|---|---|---|---|---|
+${list.join("\n")}
+
+## Transliteration (${latinList.length})
+
+| No. | In the source | Corrected |
+|---|---|---|
+${latinList.join("\n")}
+`,
+);
 console.log(`${out.length} items, ${chapters.length} chapters, ${out.filter((x) => x.kind === "say").length} to recite`);

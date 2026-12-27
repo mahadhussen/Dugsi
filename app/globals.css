@@ -26,7 +26,7 @@
   --c-paper: 255 253 248;
   --c-paper-deep: 240 232 216;
   --c-paper-ink: 33 27 22;
-  --c-gold-soft: 154 116 38;
+  --c-gold-soft: 128 94 26;
   --c-emerald-bright: 14 106 79;
   --c-shadow: 70 50 20;
 
@@ -70,6 +70,29 @@
 @media (min-width: 1024px) {
   :root {
     --dock: 1.25rem;
+  }
+}
+
+/* A phone on its side: the header scrolls away and the tabs lie flat, so the
+   text keeps most of the screen. */
+@media (max-height: 480px) and (max-width: 1023px) {
+  :root {
+    --dock: 2.9rem;
+  }
+  .page-header {
+    position: static;
+  }
+  .main-tabs a {
+    flex-direction: row;
+    justify-content: center;
+    padding-block: 0.25rem;
+  }
+  .main-tabs a > span {
+    width: 2.25rem;
+  }
+  .dua-player .card {
+    flex-wrap: nowrap;
+    padding-block: 0.25rem;
   }
 }
 

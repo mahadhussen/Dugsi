@@ -9,7 +9,7 @@ export default function ScoreTrend({ points }: { points: { score: number; create
   const padX = 8;
   const padY = 10;
   if (points.length < 2) {
-    return <p className="text-xs text-ink/45">Recite a couple more times and your score trend will appear here.</p>;
+    return <p className="text-xs text-ink/70">Recite a couple more times and your score trend will appear here.</p>;
   }
   const n = points.length;
   const x = (i: number) => padX + (i / (n - 1)) * (w - padX * 2);
@@ -34,7 +34,7 @@ export default function ScoreTrend({ points }: { points: { score: number; create
           </circle>
         ))}
       </svg>
-      <p className="mt-1 text-xs text-ink/55">
+      <p className="mt-1 text-xs text-ink/70">
         Last {n} recitations · latest <strong className="text-ink">{last}</strong>
         {delta !== 0 && (
           <span className={delta > 0 ? "text-emerald-bright" : "text-amber-600"}>

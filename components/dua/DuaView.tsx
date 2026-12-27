@@ -11,6 +11,7 @@ import { DUAS, TOPICS } from "@/lib/dua";
 import { applyFilter, readFilter, writeFilter, type DuaFilter, type Scope } from "@/lib/dua/filter";
 import { MOMENTS, getMoment, type MomentId } from "@/lib/dua/moments";
 import { duaNow } from "@/lib/dua/now";
+import { searchMoments } from "@/lib/dua/search";
 import { countKey, useDuaCounts } from "@/lib/dua/counts";
 import { getDuaPlayer, playDuas, stopDua, useDuaPlayer } from "@/lib/dua/player";
 import { formatTime } from "@/lib/prayer-times";
@@ -34,8 +35,6 @@ export default function DuaView() {
   useEffect(() => {
     if (live && !current) setCurrent(live.moments[0]);
   }, [live, current]);
-  const moved = !!live && !!current && !live.moments.includes(current);
-
   const go = useCallback(
     (next: Partial<DuaFilter>, replace = false) => {
       const query = writeFilter({ ...filter, ...next });
@@ -55,6 +54,19 @@ export default function DuaView() {
   const searching = filter.q.trim() !== "";
   const moment: MomentId | null = searching ? null : filter.scope.kind === "moment" ? filter.scope.id : filter.scope.kind === "now" ? current : null;
   const m = moment ? getMoment(moment) : null;
+  // Offer the new time only to someone who was shown the old one as "now", from
+  // this page or from the front page; not to someone who chose it freely.
+  const [wasNow, setWasNow] = useState<MomentId | null>(null);
+  useEffect(() => {
+    if (live && moment && live.moments.includes(moment)) setWasNow(moment);
+  }, [live, moment]);
+  const moved = !!live && !!moment && !live.moments.includes(moment) && (filter.scope.kind === "now" || wasNow === moment);
+  const showLive = () => {
+    if (!live) return;
+    setCurrent(live.moments[0]);
+    if (filter.scope.kind !== "now") choose({ kind: "now" });
+  };
+  const times = useMemo(() => (searching ? searchMoments(filter.q) : []), [searching, filter.q]);
   const waiting = filter.scope.kind === "now" && !searching && !current;
   const list = useMemo(
     () => (waiting ? [] : applyFilter(filter, current ?? "morning", settings.duaSaved)),
@@ -116,8 +128,8 @@ export default function DuaView() {
         </nav>
 
         <main className="min-w-0 pt-4 xl:pt-0">
-          {moved && live && filter.scope.kind === "now" && !searching && (
-            <button onClick={() => setCurrent(live.moments[0])} className="mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-gold/20 px-4 text-left font-bold text-ink">
+          {moved && live && (
+            <button onClick={showLive} className="mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-gold/20 px-4 text-left font-bold text-ink">
               The time has changed. Show {getMoment(live.moments[0]).title}
               <NavIcon name="chevron" className="h-6 w-6 shrink-0" />
             </button>
@@ -138,16 +150,26 @@ export default function DuaView() {
             {waiting ? "\u00a0" : `${list.length === 1 ? "1 dua" : `${list.length} duas`}${m ? `. ${m.when}.` : ""}`}
             {live && moment && live.moments.includes(moment) && ` Now, until ${formatTime(live.until)}.`}
           </p>
+          {times.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {times.map((x) => (
+                <button key={x.id} onClick={() => choose({ kind: "moment", id: x.id })} className="flex h-12 items-center gap-2 rounded-2xl bg-emerald px-4 text-base font-bold text-white">
+                  {x.title}
+                  <NavIcon name="chevron" className="h-5 w-5" />
+                </button>
+              ))}
+            </div>
+          )}
           {moment && <SaidToday moment={moment} />}
 
-          <div role="group" aria-label="Show" className="no-scrollbar -mx-[var(--gutter)] mt-3 flex gap-2 overflow-x-auto px-[var(--gutter)] py-1">
+          <div role="group" aria-label="Show" className="mt-3 flex flex-wrap gap-2 py-1">
             <Toggle on={settings.duaTranslit} onClick={() => updateSettings({ duaTranslit: !settings.duaTranslit }, userId)}>
               Transliteration
             </Toggle>
             <Toggle on={settings.duaTranslation} onClick={() => updateSettings({ duaTranslation: !settings.duaTranslation }, userId)}>
               Translation
             </Toggle>
-            <span className="mx-1 w-0.5 shrink-0 self-stretch rounded bg-ink/10" aria-hidden />
+            <span className="mx-1 hidden w-0.5 shrink-0 self-stretch sm:block rounded bg-ink/10" aria-hidden />
             <Toggle on={filter.short} onClick={() => go({ short: !filter.short }, true)}>
               Short only
             </Toggle>
@@ -178,7 +200,7 @@ export default function DuaView() {
             !waiting && (
               <div className="card mt-5 px-6 py-10 text-center">
                 <p className="text-xl font-extrabold text-ink">{searching ? "No dua matches that" : filter.scope.kind === "saved" && !narrowed ? "Nothing saved yet" : "None of these fit the filter"}</p>
-                <p className="mt-1 font-semibold text-ink/65">
+                <p className="mt-1 font-semibold text-ink/70">
                   {searching
                     ? "Try one word, such as travel, sleep or food. Arabic and Swedish work too."
                     : filter.scope.kind === "saved" && !narrowed
@@ -244,24 +266,26 @@ function Picker({ title, children }: { title: string; children: React.ReactNode 
 
 function Choice({ on, now, icon, onClick, children }: { on: boolean; now?: boolean; icon?: IconName; onClick: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLButtonElement>(null);
-  // On a phone the row scrolls sideways: bring the chosen one into it.
+  // On a phone the row scrolls sideways: what fits right now stands first, and
+  // the chosen one is brought into view.
   useEffect(() => {
     const el = ref.current;
     const row = el?.parentElement;
-    if (on && el && row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: el.offsetLeft - row.offsetLeft - 24 });
-  }, [on]);
+    if (!on || !el || !row || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: el.offsetLeft - row.offsetLeft - 24 });
+  }, [on, now]);
   return (
     <button
       ref={ref}
       onClick={onClick}
       aria-pressed={on}
-      className={`flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 text-base font-bold transition-colors xl:w-full xl:px-3 xl:text-left ${
+      className={`${now ? (on ? "-order-2 xl:order-none" : "-order-1 xl:order-none") : ""} flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 text-base font-bold transition-colors xl:w-full xl:px-3 xl:text-left ${
         on ? "bg-emerald text-white" : "bg-surface text-ink ring-2 ring-inset ring-ink/10 hover:ring-emerald/50 xl:bg-transparent xl:ring-0 xl:hover:bg-ink/5"
       }`}
     >
       {icon && <NavIcon name={icon} className={`h-5 w-5 shrink-0 ${on ? "" : "text-emerald-bright"}`} />}
       <span className="xl:flex-1">{children}</span>
-      {now && <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${on ? "bg-white/20" : "bg-gold/30 text-ink"}`}>Now</span>}
+      {now && <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${on ? "bg-black/25" : "bg-gold/30 text-ink"}`}>Now</span>}
     </button>
   );
 }
@@ -282,7 +306,7 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
 function SearchField({ value, onChange }: { value: string; onChange: (q: string) => void }) {
   return (
     <div className="relative w-[min(56vw,26rem)] shrink-0">
-      <NavIcon name="search" className="pointer-events-none absolute left-3 top-3 h-6 w-6 text-ink/50" />
+      <NavIcon name="search" className="pointer-events-none absolute left-3 top-3 h-6 w-6 text-ink/70" />
       <input
         type="search"
         value={value}
@@ -290,7 +314,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (q: string)
         placeholder="Search"
         aria-label="Search the duas in English, Swedish, Arabic or transliteration"
         autoComplete="off"
-        className="h-12 w-full rounded-full border-2 border-ink/15 bg-surface pl-11 pr-4 text-base font-semibold text-ink placeholder:text-ink/50 focus:border-emerald focus:outline-none"
+        className="h-12 w-full rounded-full border-2 border-ink/15 bg-surface pl-11 pr-4 text-base font-semibold text-ink placeholder:text-ink/70 focus:border-emerald focus:outline-none"
       />
     </div>
   );

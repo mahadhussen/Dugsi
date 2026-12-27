@@ -24,7 +24,7 @@ import { useAuth } from "@/lib/supabase/AuthProvider";
 const Reciter = dynamic(() => import("./Reciter"), {
   ssr: false,
   loading: () => (
-    <div className="flex justify-center py-16 text-ink/60">
+    <div className="flex justify-center py-16 text-ink/70">
       <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
     </div>
   ),
@@ -177,7 +177,7 @@ export default function QuranReader() {
         title={
           <button onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))} className="flex max-w-full items-center gap-1 text-left" aria-label="Change surah">
             <span className="truncate">{meta.transliteration}</span>
-            <NavIcon name="chevron" className="h-5 w-5 shrink-0 rotate-90 text-ink/40" />
+            <NavIcon name="chevron" className="h-5 w-5 shrink-0 rotate-90 text-ink/70" />
           </button>
         }
         sub={`Surah ${meta.id} · Page ${pos.surah === meta.id && pos.page ? pos.page : "…"} · Verse ${pos.surah === meta.id ? pos.verse : 1}`}
@@ -209,7 +209,7 @@ export default function QuranReader() {
         </div>
 
         {range && reading.mode === "recite" && (
-          <p className="mb-3 text-center text-sm font-semibold text-ink/60">
+          <p className="mb-3 text-center text-sm font-semibold text-ink/70">
             Practising verses {range.from}–{range.to} only.{" "}
             <button onClick={() => setReading({ range: null })} className="underline underline-offset-2 hover:text-ink">
               Whole surah
@@ -217,7 +217,7 @@ export default function QuranReader() {
           </p>
         )}
         {resumeVerse > 1 && !reading.verse && reading.mode === "recite" && (
-          <p className="mb-3 text-center text-sm font-semibold text-ink/60">
+          <p className="mb-3 text-center text-sm font-semibold text-ink/70">
             Continuing from verse {resumeVerse}.{" "}
             <button onClick={startOver} className="underline underline-offset-2 hover:text-ink">
               Start from the beginning
@@ -226,7 +226,7 @@ export default function QuranReader() {
         )}
 
         {!showing ? (
-          <div className="flex justify-center py-16 text-ink/60">
+          <div className="flex justify-center py-16 text-ink/70">
             <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
           </div>
         ) : reading.mode === "recite" ? (
@@ -253,7 +253,7 @@ function ModeButton({ on, icon, label, onClick }: { on: boolean; icon: IconName;
       onClick={onClick}
       aria-pressed={on}
       className={`flex h-12 items-center justify-center gap-2 rounded-xl text-lg font-extrabold transition ${
-        on ? "bg-emerald text-white shadow-soft" : "text-ink/60 hover:bg-ink/5"
+        on ? "bg-emerald text-white shadow-soft" : "text-ink/70 hover:bg-ink/5"
       }`}
     >
       <NavIcon name={icon} className="h-6 w-6" />

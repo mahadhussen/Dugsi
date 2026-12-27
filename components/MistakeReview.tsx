@@ -143,7 +143,7 @@ export default function MistakeReview({
 
   return (
     <div className="mt-5 rounded-xl border border-ink/10 bg-surface p-4">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink/45">
+      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink/70">
         Review your mistakes ({mistakes.length})
       </p>
       <ul className="space-y-2.5">
@@ -151,7 +151,7 @@ export default function MistakeReview({
           <MistakeRow key={m.refIndex} m={m} surahNumber={surahNumber} recordingUrl={recordingUrl} />
         ))}
       </ul>
-      <p className="mt-3 text-xs text-ink/40">
+      <p className="mt-3 text-xs text-ink/70">
         Tap <strong>Correct</strong> to hear the qari say {hasWordClips ? "just that word" : "that whole verse"}
         {hasWordClips ? (
           <>
@@ -187,9 +187,9 @@ function MistakeRow({
         <div className="ayah text-2xl leading-tight text-ink" dir="rtl">
           {m.uthmani}
         </div>
-        <div className="text-xs text-ink/50">
+        <div className="text-xs text-ink/70">
           {m.skipped ? (
-            <span className="text-ink/60">skipped</span>
+            <span className="text-ink/70">skipped</span>
           ) : m.vowel ? (
             <>
               <span className="font-semibold text-amber-600">wrong vowel</span>: you said{" "}

@@ -12,9 +12,10 @@
 //  clip  [from, to] in seconds of the recording; to 0 = to the end
 //  voice what the recording says of the evening wording: "own" (reads it),
 //        "both" (morning first, then the evening's change), else the morning's
-//  ar    a function on the cleaned Arabic: cuts, or a vowel typo put right
+//  ar    a function on the cleaned Arabic: cuts (vowel slips: corrections.mjs)
 //  fix   the whole Arabic retyped where the source's vowel signs are broken; the
 //        build checks that its letters are the source's letters
+//  close pairs that end a quotation the Quran translation leaves open
 //  trFix [wrong, right] pairs in the transliteration · trAdd/enAdd an extra line
 
 const cut = (re) => (s) => s.replace(re, "").trim();
@@ -24,7 +25,7 @@ export const OVERRIDES = {
   1: { name: "Praise for a new day" },
   2: { name: "When you wake in the night" },
   3: { name: "Thanks for health and soul" },
-  4: { q: [[3, 190, 200]], name: "The last verses of Al Imran", tr: null },
+  4: { q: [[3, 190, 200]], close: [["promise\n", "promise.\"\n"], ["best reward\n", "best reward.\"\n"]], name: "The last verses of Al Imran", tr: null },
   5: { tr: "Alhamdu lillahil-lathee kasanee hathath-thawb warazaqaneehi min ghayri hawlin minnee wala quwwah." },
   7: { en: "May you wear it out and Allah replace it with another.", note: "Meaning: a supplication for a long life.", name: "May you wear it out" },
   8: { note: "Shaheed: a martyr. In the Sunnah the word also covers the one who dies defending his life, wealth or family, the woman who dies in childbirth, and the one who drowns.", name: "Wear new, live well" },
@@ -33,7 +34,7 @@ export const OVERRIDES = {
   15: { name: "Glory and forgiveness" },
   16: { name: "I place my trust in Allah" },
   17: { name: "Keep me from going astray" },
-  18: { note: "Then greet the people of the house with salam.", ar: cut(/،?\s*ثُمَّ لِيُسَلِّمْ.*$/u), trFix: [["waʿala rabbina", "waʿalal-lahi rabbina"]] },
+  18: { narrated: false, note: "Then greet the people of the house with salam.", ar: cut(/،?\s*ثُمَّ لِيُسَلِّمْ.*$/u), trFix: [["waʿala rabbina", "waʿalal-lahi rabbina"]] },
   19: { fix: "اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُوراً، وَفِي لِسَانِي نُوراً، وَفِي سَمْعِي نُوراً، وَفِي بَصَرِي نُوراً، وَمِنْ فَوْقِي نُوراً، وَمِنْ تَحْتِي نُوراً، وَعَنْ يَمِينِي نُوراً، وَعَنْ شِمَالِي نُوراً، وَمِنْ أَمَامِي نُوراً، وَمِنْ خَلْفِي نُوراً، وَاجْعَلْ فِي نَفْسِي نُوراً، وَأَعْظِمْ لِي نُوراً، وَعَظِّمْ لِي نُوراً، وَاجْعَلْ لِي نُوراً، وَاجْعَلْنِي نُوراً، اللَّهُمَّ أَعْطِنِي نُوراً، وَاجْعَلْ فِي عَصَبِي نُوراً، وَفِي لَحْمِي نُوراً، وَفِي دَمِي نُوراً، وَفِي شَعْرِي نُوراً، وَفِي بَشَرِي نُوراً [اللَّهُمَّ اجْعَلْ لِي نُوراً فِي قَبْرِي وَنُوراً فِي عِظَامِي] [وَزِدْنِي نُوراً، وَزِدْنِي نُوراً، وَزِدْنِي نُوراً] [وَهَبْ لِي نُوراً عَلَى نُورٍ]", tr: "Allahummaj-ʿal fee qalbee noora, wafee lisanee noora, wafee samʿee noora, wafee basaree noora, wamin fawqee noora, wamin tahtee noora, waʿan yameenee noora, waʿan shimalee noora, wamin amamee noora, wamin khalfee noora, wajʿal fee nafsee noora, wa-aʿthim lee noora, waʿaththim lee noora, wajʿal lee noora, wajʿalnee noora, allahumma aʿtinee noora, wajʿal fee ʿasabee noora, wafee lahmee noora, wafee damee noora, wafee shaʿree noora, wafee basharee noora. [Allahummaj-ʿal lee nooran fee qabree wanooran fee ʿithamee.] [Wazidnee noora, wazidnee noora, wazidnee noora.] [Wahab lee nooran ʿala noor.]", en: "O Allah, place within my heart light, and upon my tongue light, and within my ears light, and within my eyes light, and place above me light, and beneath me light, and on my right light, and on my left light, and in front of me light, and behind me light, and place within my soul light, and make great for me light, and magnify for me light, and grant me light, and make me light. O Allah, bestow upon me light, and place within my sinews light, and within my flesh light, and within my blood light, and within my hair light, and within my skin light. [O Allah, place light for me in my grave and light in my bones.] [And increase me in light, and increase me in light, and increase me in light.] [And grant me light upon light.]" },
   20: { ar: cut(/^.*?وَيَقُولُ:\s*/u), note: "Step in with the right foot first." },
   21: { ar: cut(/^.*?وَيَقُولُ:\s*/u), note: "Step out with the left foot first." },
@@ -87,7 +88,7 @@ export const OVERRIDES = {
   70: { q: [[112, 1, 4], [113, 1, 5], [114, 1, 6]], name: "Al-Ikhlas, Al-Falaq and An-Nas", basmala: true, tr: null, note: "Once after Dhuhr, Asr and Isha. Three times after Fajr and Maghrib.", trFix: [["wa alnnasm", "waalnnasi"]] },
   71: { q: [[2, 255, 255]], name: "Ayat al-Kursi", tr: null, note: "It is from the Sunnah to recite it after each prayer." },
   72: { note: "After the Maghrib and Fajr prayers.", name: "La ilaha illallah, ten times" },
-  73: { ar: cut(/\s*بَعْدَ السّلامِ.*$/u), tr: "Allahumma innee as-aluka ʿilman nafiʿan, warizqan tayyiban, waʿamalan mutaqabbalan.", note: "After the salam of the Fajr prayer.", name: "Useful knowledge, good provision" },
+  73: { narrated: false, ar: cut(/\s*بَعْدَ السّلامِ.*$/u), tr: "Allahumma innee as-aluka ʿilman nafiʿan, warizqan tayyiban, waʿamalan mutaqabbalan.", note: "After the salam of the Fajr prayer.", name: "Useful knowledge, good provision" },
   74: { name: "Istikharah", ar: (s) => s.replace(/^.*?ثُمَّ لْيَقُلْ:\s*/u, "").replace(/\s*وَمَا نَدِمَ.*$/u, "").replace(/\s*–\s*أَوْ قَالَ:.*?آجِلِهِ\s*[–-]\s*/gu, " ").replace(/\s*-\s*وَيُسَمِّي حَاجَتَهُ\s*-\s*/u, " (وَيُسَمِّي حَاجَتَهُ) "), tr: "Allahumma innee astakheeruka biʿilmik, wa-astaqdiruka biqudratik, wa-as-aluka min fadlikal-ʿatheem, fa-innaka taqdiru wala aqdir, wataʿlamu wala aʿlam, wa-anta ʿallamul ghuyoob, allahumma in kunta taʿlamu anna hathal-amr (say your need) khayrun lee fee deenee wamaʿashee waʿaqibati amree faqdurhu lee, wayassirhu lee, thumma barik lee feeh, wa-in kunta taʿlamu anna hathal-amr sharrun lee fee deenee wamaʿashee waʿaqibati amree fasrifhu ʿannee wasrifnee ʿanh, waqdur liyal-khayra haythu kan, thumma ardinee bih.", en: "O Allah, I seek Your counsel by Your knowledge and by Your power I seek strength and I ask You from Your immense favour, for verily You are able while I am not and verily You know while I do not and You are the Knower of the unseen. O Allah, if You know this affair (mention your need) to be good for me in relation to my religion, my life, and end, then decree and facilitate it for me, and bless me with it, and if You know this affair to be ill for me towards my religion, my life, and end, then remove it from me and remove me from it, and decree for me what is good wherever it be and make me satisfied with such.", note: "First pray two units of voluntary prayer, then say this. The Prophet ﷺ taught it for all matters, just as he taught a chapter of the Quran." },
   75: { q: [[2, 255, 255]], name: "Ayat al-Kursi", tr: null },
   76: { q: [[112, 1, 4], [113, 1, 5], [114, 1, 6]], name: "Al-Ikhlas, Al-Falaq and An-Nas", basmala: true, tr: null, trFix: [["wa alnnasm", "waalnnasi"]] },
@@ -133,7 +134,7 @@ export const OVERRIDES = {
     ar: cut(/\s*\[\s*وإذا أمسى.*$/u),
     tr: "Allahumma ma asbaha bee min niʿmatin, aw bi-ahadin min khalqik, faminka wahdaka la shareeka lak, falakal-hamdu walakash-shukr.",
     note: "Whoever says this in the morning has offered his day's thanks, and whoever says it in the evening has offered his night's thanks.",
-    evening: { swap: [[/أَصْبَحَ/u, "أَمْسَى"]], swapTr: [["asbaha", "amsa"]], swapEn: [], partial: true },
+    evening: { swap: [[/أَصْبَحَ/u, "أَمْسَى"]], swapTr: [["asbaha", "amsa"]], name: "Thanks for tonight's blessings", swapEn: [["have risen upon", "have reached the evening with"]], partial: true },
   },
   82: { name: "Health for body, hearing and sight", join: 1, tr: "Allahumma ʿafinee fee badanee, allahumma ʿafinee fee samʿee, allahumma ʿafinee fee basaree, la ilaha illa ant. Allahumma innee aʿoothu bika minal-kufr, walfaqr, wa-aʿoothu bika min ʿathabil-qabr, la ilaha illa ant.", en: "O Allah, grant my body health, O Allah, grant my hearing health, O Allah, grant my sight health. None has the right to be worshipped except You. O Allah, I take refuge with You from disbelief and poverty, and I take refuge with You from the punishment of the grave. None has the right to be worshipped except You." },
   83: { name: "Allah is sufficient for me", rep: 7, en: "Allah is Sufficient for me, none has the right to be worshipped except Him, upon Him I rely and He is Lord of the exalted throne.", tr: "Hasbiyal-lahu la ilaha illa huwa, ʿalayhi tawakkalt, wahuwa rabbul-ʿarshil-ʿatheem." },
@@ -149,7 +150,7 @@ export const OVERRIDES = {
     noNotes: true,
     evening: {
       name: "The good of this night",
-      swap: [[/^أَصْبَحْنَا وَأَصْبَحَ/u, "أَمْسَيْنَا وَأَمْسَى"], [/خَيْرَ هَذَا الْيَوْمِ:?\s*فَتْحَهُ، وَنَصْرَهُ، وَنورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ/u, "خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا"], [/مَا فِيهِ وَشَرِّ مَا بَعْدَهُ/u, "مَا فِيهَا وَشَرِّ مَا بَعْدَهَا"]],
+      swap: [[/^أَصْبَحْنَا وَأَصْبَحَ/u, "أَمْسَيْنَا وَأَمْسَى"], [/خَيْرَ هَذَا الْيَوْمِ:?\s*فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ/u, "خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا"], [/مَا فِيهِ وَشَرِّ مَا بَعْدَهُ/u, "مَا فِيهَا وَشَرِّ مَا بَعْدَهَا"]],
       tr: "Amsayna wa-amsal-mulku lillahi rabbil-ʿalameen, allahumma innee as-aluka khayra hathihil-laylah, fat-haha, wanasraha, wanooraha, wabarakataha, wahudaha, wa-aʿoothu bika min sharri ma feeha washarri ma baʿdaha.",
       en: "We have reached the evening and at this very time all sovereignty belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of tonight, its triumphs and its victories, its light and its blessings and its guidance, and I take refuge in You from the evil of tonight and the evil that follows it.",
     },
@@ -158,10 +159,10 @@ export const OVERRIDES = {
     name: "Upon the fitrah of Islam",
     ar: cut(/\s*\[\s*وإذا أمسى.*$/u),
     note: "Fitrah: the religion of Islam, the way of Ibraheem.",
-    evening: { swap: [[/^أَصْبَحْنا/u, "أَمْسَيْنَا"]], swapTr: [["Asbahna", "Amsayna"]], swapEn: [["We rise upon", "We end the day upon"]], partial: true },
+    evening: { swap: [[/^أَصْبَحْنَا/u, "أَمْسَيْنَا"]], swapTr: [["Asbahna", "Amsayna"]], swapEn: [["We rise upon", "We end the day upon"]], partial: true },
   },
   91: { name: "Subhanallahi wa bihamdihi" },
-  92: { name: "La ilaha illallah, ten times", ar: cut(/\s*\(عشر.*$/u), note: "Ten times, or once if you feel lazy." },
+  92: { narrated: false, name: "La ilaha illallah, ten times", ar: cut(/\s*\(عشر.*$/u), note: "Ten times, or once if you feel lazy." },
   93: { name: "La ilaha illallah, a hundred times", note: "A hundred times every day." },
   94: { name: "By the number of His creation" },
   95: { name: "Useful knowledge, good provision", ar: cut(/\s*\(إذا أصبح.*$/u) },
@@ -175,7 +176,7 @@ export const OVERRIDES = {
   103: { name: "You created my soul" },
   104: { name: "Protect me on the Day" },
   105: { name: "In Your name I live and die" },
-  106: { name: "33, 33 and 34 before sleep", ar: (s) => s.replace(/\s*\([^)]*\)?/gu, "، ").replace(/،\s*$/u, "").replace(/\s+،/gu, "،"), how: "Subhanallah 33, alhamdulillah 33, Allahu akbar 34 times", rep: 100 },
+  106: { narrated: false, name: "33, 33 and 34 before sleep", ar: (s) => s.replace(/\s*\([^)]*\)?/gu, "، ").replace(/،\s*$/u, "").replace(/\s+،/gu, "،"), how: "Subhanallah 33, alhamdulillah 33, Allahu akbar 34 times", rep: 100 },
   107: { trFix: [["samawatis-sabʿ, warabbal-ʿarsh", "samawatis-sabʿi warabbal-ard, warabbal-ʿarsh"]], enFix: [["Lord of the seven heavens and the exalted throne", "Lord of the seven heavens and Lord of the earth, Lord of the exalted throne"]], name: "Settle our debt" },
   108: { trFix: [["mu'wee", "muʾwee"]], name: "Who fed us and sheltered us" },
   109: { name: "Knower of the unseen" },

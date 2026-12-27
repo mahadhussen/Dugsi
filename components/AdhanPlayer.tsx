@@ -89,7 +89,7 @@ export default function AdhanPlayer() {
             {current.name}
             {status === "error" && <span className="text-sm text-red-500">, could not play</span>}
           </p>
-          {current.note && <p className="truncate text-sm text-ink/65">{current.note}</p>}
+          {current.note && <p className="truncate text-sm text-ink/70">{current.note}</p>}
         </div>
         <button
           onClick={toggle}
@@ -126,7 +126,7 @@ export default function AdhanPlayer() {
         ))}
       </div>
 
-      <p className="mt-4 text-sm font-semibold text-ink/65">
+      <p className="mt-4 text-sm font-semibold text-ink/70">
         A web app cannot sound the adhan by itself while it is closed. Play it here whenever you
         like; the countdown above shows when the next prayer comes in.
       </p>

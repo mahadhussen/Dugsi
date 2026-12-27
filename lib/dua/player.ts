@@ -34,6 +34,9 @@ let list: DuaTrack[] = [];
 let audio: HTMLAudioElement | null = null;
 /** The part of the recording to read, in seconds; to 0 = to its end. */
 let clip: [number, number] = [0, 0];
+/** A recording that has not started by now is not going to. */
+const PATIENCE_MS = 20_000;
+let patience: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<DuaPlayerState>): void {
@@ -47,8 +50,11 @@ function element(): HTMLAudioElement {
   if (audio) return audio;
   const a = new Audio();
   a.preload = "auto";
-  a.onplaying = () => set({ playing: true, status: "idle" });
-  a.onwaiting = () => state.track && set({ status: "loading" });
+  a.onplaying = () => {
+    clearTimeout(patience);
+    set({ playing: true, status: "idle" });
+  };
+  a.onwaiting = () => state.track && wait();
   a.onpause = () => {
     if (a.paused && !a.ended) set({ playing: false, status: state.status === "error" ? "error" : "idle" });
   };
@@ -63,6 +69,18 @@ function element(): HTMLAudioElement {
   };
   audio = a;
   return a;
+}
+
+function wait(): void {
+  set({ status: "loading" });
+  clearTimeout(patience);
+  patience = setTimeout(() => {
+    if (!state.track || state.status !== "loading") return;
+    set({ playing: false, status: "error" });
+    // Let go of the hanging download, so the next press fetches it afresh.
+    audio?.removeAttribute("src");
+    audio?.load();
+  }, PATIENCE_MS);
 }
 
 function finished(): void {
@@ -83,7 +101,8 @@ function start(i: number): void {
   clip = text.clip ?? [0, 0];
   // Take the old recording's last events out of play before moving on.
   a.pause();
-  set({ track, at: i, of: list.length, progress: 0, playing: true, status: "loading" });
+  set({ track, at: i, of: list.length, progress: 0, playing: true });
+  wait();
   const url = duaAudioUrl(track.id);
   if (a.src !== url || a.error) a.src = url;
   a.playbackRate = state.rate;
@@ -116,6 +135,14 @@ function announce(title: string, i: number): void {
   ms.setActionHandler("pause", toggleDuaPlayback);
   ms.setActionHandler("nexttrack", i + 1 < list.length ? nextDua : null);
   ms.setActionHandler("previoustrack", i > 0 ? previousDua : null);
+}
+
+/** Give the buttons back: the adhan and the Quran page use them too. */
+function unannounce(): void {
+  if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+  const ms = navigator.mediaSession;
+  ms.metadata = null;
+  for (const a of ["play", "pause", "nexttrack", "previoustrack"] as const) ms.setActionHandler(a, null);
 }
 
 /** Play a list from one of its duas. A list of one is a dua on its own. */
@@ -162,7 +189,11 @@ export function setDuaLoop(loop: boolean): void {
 
 export function stopDua(): void {
   list = [];
-  if (state.track) set({ ...IDLE, rate: state.rate });
+  clearTimeout(patience);
+  if (state.track) {
+    set({ ...IDLE, rate: state.rate });
+    unannounce();
+  }
   audio?.pause();
 }
 

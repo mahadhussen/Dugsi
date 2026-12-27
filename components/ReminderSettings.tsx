@@ -58,7 +58,7 @@ export default function ReminderSettings() {
       <label className="flex items-center justify-between gap-3 rounded-xl border border-ink/10 bg-surface-2 p-3 text-sm">
         <span>
           <span className="block font-semibold text-ink">Daily reminder</span>
-          <span className="block text-xs text-ink/55">A nudge at your chosen time to keep the streak alive.</span>
+          <span className="block text-xs text-ink/70">A nudge at your chosen time to keep the streak alive.</span>
         </span>
         <input type="checkbox" checked={settings.reminderEnabled} onChange={() => void toggleEnabled()} className="h-5 w-5 accent-emerald" />
       </label>
@@ -74,7 +74,7 @@ export default function ReminderSettings() {
           />
         </div>
         <div>
-          <span className="mb-1.5 block text-ink/80">Days <span className="text-xs text-ink/45">(none selected = every day)</span></span>
+          <span className="mb-1.5 block text-ink/80">Days <span className="text-xs text-ink/70">(none selected = every day)</span></span>
           <div className="flex flex-wrap gap-1.5">
             {DAYS.map((label, i) => {
               const d = DAY_INDEX[i];
@@ -101,8 +101,8 @@ export default function ReminderSettings() {
             Add to my calendar (.ics)
           </button>
         </div>
-        {tested && <p className="text-xs text-ink/60">{tested}</p>}
-        <p className="text-xs text-ink/50">
+        {tested && <p className="text-xs text-ink/70">{tested}</p>}
+        <p className="text-xs text-ink/70">
           {perm === "denied"
             ? "Notifications are blocked for Dugsi in this browser. Allow them in the site settings, or use the calendar file."
             : perm === "unsupported"

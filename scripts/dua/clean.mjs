@@ -83,3 +83,29 @@ export function tidyArabic(s) {
     .replace(/[ \t.،]+$/gm, "")
     .trim();
 }
+
+/**
+ * Writes out the short vowel a long one already implies where the source left it
+ * unmarked (أَعوذُ → أَعُوذُ, مُبارَكاً → مُبَارَكاً), and moves a sign standing on a silent
+ * alif to the letter it belongs to.
+ * Never changes one vowel into another; those are in corrections.mjs.
+ */
+export function vocalise(s) {
+  const M = "\u064b-\u0652\u0670";
+  const C = "[\u0621\u0623-\u0626\u0628-\u063a\u0641-\u064a]";
+  const shadda = (m) => (m.includes("\u0651") ? "\u0651" : "");
+  return s
+    // The tanwin belongs to the letter, not to the alif after it: رَبَّاً → رَبًّا
+    .replace(new RegExp(`(${C})([\u064e\u0651]*)([\u0627\u0649]?)\u064b(\u0651?)`, "gu"), (_, c, m, alif, x) => `${c}\u064b${shadda(m + x)}${alif}`)
+    // The same for lam-alif: لاَ → لَا, إِلاَّ → إِلَّا
+    .replace(/\u0644\u0627([\u064e\u0651]+)/gu, (_, m) => `\u0644\u064e${shadda(m)}\u0627`)
+    .replace(/[\u0621-\u0652\u0670]+/gu, (w) => {
+      if (!new RegExp(`[${M}]`, "u").test(w)) return w; // an unvowelled word needs a person
+      return w
+        .replace(new RegExp(`(?<!^[\u0648\u0641\u0628\u0643]?[\u064e\u0650]?\u0627)(?!\u0648\u0627$)(${C})(?=\u0627(?![${M}]))`, "gu"), "$1\u064e")
+        .replace(new RegExp(`(?<!^[\u0648\u0641\u0628\u0643]?[\u064e\u0650]?\u0627)([\u0621\u0623-\u0626\u0628-\u063a\u0641-\u0647])(?=\u0648(?![${M}]))`, "gu"), "$1\u064f")
+        .replace(new RegExp(`(?<!^[\u0648\u0641\u0628\u0643]?[\u064e\u0650]?\u0627)([\u0621\u0623-\u0626\u0628-\u063a\u0641-\u0647])(?=\u064a(?![${M}]))`, "gu"), "$1\u0650")
+        // The article before a letter it does not merge with: المَلِكُ → الْمَلِكُ
+        .replace(/^((?:[\u0648\u0641]\u064e)?(?:[\u0628\u0643][\u064e\u0650])?\u0627\u0644)(?=[\u0621-\u0623\u0625\u0628\u062c-\u062e\u0639\u063a\u0641-\u0643\u0645\u0647\u0648\u064a])/u, "$1\u0652");
+    });
+}

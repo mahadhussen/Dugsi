@@ -62,11 +62,11 @@ export default function SurahMistakes({
   }, [surahNumber, stored]);
 
   if (!mistakes) {
-    return <p className="px-1 py-3 text-xs text-ink/40">Loading…</p>;
+    return <p className="px-1 py-3 text-xs text-ink/70">Loading…</p>;
   }
   if (mistakes.length === 0) {
     return (
-      <p className="px-1 py-3 text-xs text-ink/50">
+      <p className="px-1 py-3 text-xs text-ink/70">
         No saved mistakes here yet — recite this surah and any slips will be saved to review.
       </p>
     );

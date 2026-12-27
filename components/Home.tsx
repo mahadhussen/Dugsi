@@ -71,14 +71,14 @@ export default function Home() {
           >
             <span className="min-w-0 flex-1">
               <span className="block truncate text-xl font-extrabold leading-tight text-ink">{meta.transliteration}</span>
-              <span className="block text-sm font-semibold text-ink/65">
+              <span className="block text-sm font-semibold text-ink/70">
                 Surah {meta.id}, {meta.ayahCount} verses
               </span>
             </span>
             <span className="max-w-[40%] shrink-0 truncate font-arabic text-2xl leading-loose text-emerald-bright" dir="rtl" lang="ar">
               {meta.nameArabic}
             </span>
-            <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/45" />
+            <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/70" />
           </button>
           <button
             onClick={() => window.dispatchEvent(new Event("dugsi:open-reciters"))}
@@ -88,11 +88,11 @@ export default function Home() {
             <ReciterAvatar reciter={reciter} size={56} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-xl font-extrabold leading-tight text-ink">{reciter.name}</span>
-              <span className="block truncate text-sm font-semibold text-ink/65">
+              <span className="block truncate text-sm font-semibold text-ink/70">
                 {STYLE_LABEL[reciter.style]}, {reciter.country}
               </span>
             </span>
-            <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/45" />
+            <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/70" />
           </button>
           <div className="grid grid-cols-2 gap-3 md:col-span-2 xl:col-span-1">
             <button onClick={() => go("listen")} className="btn-outline h-full min-h-[4.5rem] text-xl">
@@ -105,7 +105,7 @@ export default function Home() {
             </button>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 font-semibold text-ink/65">
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 font-semibold text-ink/70">
           <p>Read aloud and each word turns green, yellow or red.</p>
           <Link href="/progress" className="font-bold text-emerald-bright underline underline-offset-4">
             {stats && stats.totalSessions > 0
@@ -131,7 +131,7 @@ export default function Home() {
         </ul>
       </section>
 
-      <p className="text-sm font-semibold text-ink/60">
+      <p className="text-sm font-semibold text-ink/70">
         Free, no ads. With the Quran model ready, your voice stays on your device.{" "}
         <Link href="/about" className="underline underline-offset-2 hover:text-ink">
           About and sources

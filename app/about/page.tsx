@@ -122,8 +122,8 @@ function List({ items }: { items: Source[] }) {
             {s.name}
           </a>
           <p className="text-ink/75">{s.what}</p>
-          <p className="text-sm text-ink/65">Licence: {s.licence}</p>
-          {s.note && <p className="text-sm text-ink/65">{s.note}</p>}
+          <p className="text-sm text-ink/70">Licence: {s.licence}</p>
+          {s.note && <p className="text-sm text-ink/70">{s.note}</p>}
         </li>
       ))}
     </ul>
@@ -163,7 +163,7 @@ export default function AboutPage() {
       <section className="card p-4 sm:p-5">
         <h2 className="mb-2 text-lg font-extrabold text-ink">Speech & AI models</h2>
         <List items={MODELS} />
-        <p className="mt-2 text-sm text-ink/65">
+        <p className="mt-2 text-sm text-ink/70">
           The model downloads from Hugging Face / jsDelivr on first use and is cached by your browser. Dugsi itself uploads no audio; the one exception is the browser speech service described above.
         </p>
       </section>
@@ -173,7 +173,7 @@ export default function AboutPage() {
         <List items={LIBS} />
       </section>
 
-      <p className="text-sm font-semibold text-ink/65">
+      <p className="text-sm font-semibold text-ink/70">
         Dugsi is not affiliated with Tanzil, Tarteel, EveryAyah or any of the projects above.{" "}
         <Link href="/" className="underline underline-offset-2">
           Back to the start

@@ -40,7 +40,7 @@ export default function Legend() {
               <span className="font-semibold" style={{ color: r.swatch }}>
                 {r.label}
               </span>
-              <span className="text-ink/60"> — {r.description}</span>
+              <span className="text-ink/70"> — {r.description}</span>
             </span>
           </li>
         ))}

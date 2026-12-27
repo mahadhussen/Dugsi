@@ -41,16 +41,17 @@ export default function PrayerView() {
                       {s.label}
                       {next && <span className="ml-2 text-sm font-bold text-emerald-bright">Next</span>}
                     </span>
-                    <span lang="ar" dir="rtl" className="block text-left font-arabic text-lg leading-normal text-ink/65">
+                    <span lang="ar" dir="rtl" className="block text-left font-arabic text-lg leading-normal text-ink/70">
                       {s.arabic}
                     </span>
                   </span>
                   <Link
                     href={`/dua?m=${AFTER[s.key]}`}
-                    className="flex min-h-12 shrink-0 items-center gap-2 rounded-full px-3 text-[0.95rem] font-bold text-emerald-bright transition-colors hover:bg-emerald/10"
+                    aria-label={s.isPrayer ? `Dua after ${s.label}` : getMoment("morning").title}
+                    className="flex min-h-12 min-w-12 justify-center shrink-0 items-center gap-2 rounded-full px-3 text-[0.95rem] font-bold text-emerald-bright transition-colors hover:bg-emerald/10"
                   >
-                    <NavIcon name="hands" className="hidden h-6 w-6 sm:block" />
-                    <span>{s.isPrayer ? "Dua after" : getMoment("morning").title}</span>
+                    <NavIcon name="hands" className="h-6 w-6 min-[360px]:hidden sm:block" />
+                    <span className="hidden min-[360px]:inline">{s.isPrayer ? "Dua after" : getMoment("morning").title}</span>
                   </Link>
                 </li>
               );
@@ -60,7 +61,7 @@ export default function PrayerView() {
         <AdhanPlayer />
       </div>
 
-      <p className="text-sm font-semibold text-ink/65">
+      <p className="text-sm font-semibold text-ink/70">
         Times are worked out on your device with the Muslim World League method and the “one-seventh of
         the night” high-latitude rule, the same method as{" "}
         <a href="https://salatgbg.se" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">

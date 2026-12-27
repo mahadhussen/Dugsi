@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { duaNow } from "../lib/dua/now";
 import { prayerSlots } from "../lib/prayer-times";
-import { foldArabic, foldLatin, searchDuas } from "../lib/dua/search";
+import { foldArabic, foldLatin, searchDuas, searchMoments } from "../lib/dua/search";
 
 const winter = (t: string) => new Date(`2026-12-27T${t}:00+01:00`);
 const summer = (t: string, day = "21") => new Date(`2026-06-${day}T${t}:00+02:00`);
@@ -22,7 +22,7 @@ test("a winter day in Gothenburg, hour by hour", () => {
   assert.equal(first("22:00"), "sleep");
 });
 
-test("in summer, when Isha falls after midnight, the night is still the night", () => {
+test("in summer the short night is Isha until Fajr, and the long afternoon is Dhuhr", () => {
   const isha = prayerSlots(summer("12:00", "20")).find((s) => s.key === "isha")!.time;
   assert.equal(duaNow(new Date(isha.getTime() + 60_000)).period, "isha");
   assert.equal(duaNow(new Date(isha.getTime() - 60_000)).period, "maghrib");
@@ -35,6 +35,16 @@ test("it changes exactly at the prayer, and says when it changes next", () => {
       assert.equal(duaNow(s.time).period, s.key, `${day} ${s.key}`);
       assert.notEqual(duaNow(new Date(s.time.getTime() - 1000)).period, s.key, `${day} before ${s.key}`);
     }
+  }
+});
+
+test("the nights the clocks change lose no day", () => {
+  for (const [now, next] of [["2026-03-28T23:30:00+01:00", "2026-03-29"], ["2026-10-24T23:30:00+02:00", "2026-10-25"], ["2026-03-30T00:30:00+02:00", "2026-03-30"], ["2026-10-26T00:15:00+01:00", "2026-10-26"]]) {
+    const fajr = prayerSlots(new Date(`${next}T12:00:00Z`))[0].time;
+    const n = duaNow(new Date(now));
+    assert.equal(n.period, "isha", now);
+    assert.equal(n.moments[0], "sleep", now);
+    assert.equal(n.until.getTime(), fajr.getTime() - 60 * 60_000, now);
   }
 });
 
@@ -62,4 +72,13 @@ test("search understands everyday words in English and Swedish", () => {
   }
   assert.deepEqual(ids("xyzzy"), []);
   assert.equal(ids("  ").length, 267);
+});
+
+test("search knows the times of day and the names people use", () => {
+  for (const [q, id] of [["dua efter duhur", "after-dhuhr"], ["duhur", "after-dhuhr"], ["zuhr", "after-dhuhr"], ["efter middag", "after-dhuhr"], ["after dhuhr", "after-dhuhr"], ["efter fajr", "after-fajr"], ["morgon", "morning"], ["kväll", "evening"], ["أذكار الصباح", "morning"], ["المساء", "evening"], ["بعد الظهر", "after-dhuhr"], ["sova", "sleep"]] as const) {
+    assert.ok(searchMoments(q).some((m) => m.id === id), q);
+    assert.ok(ids(q).length > 0, q);
+  }
+  for (const q of ["resa", "xyzzy", "dua", ""]) assert.equal(searchMoments(q).length, 0, q);
+  for (const [q, id] of [["ayat ul kursi", 71], ["آية الكرسي", 71], ["auzubillah", 138], ["audhubillah", 138], ["tahajjud", 32], ["onda ögat", 146], ["föräldrar", 145], ["astaghfirullah wa atubu ilaih", 96], ["سيد الاستغفار", 79]] as const) assert.ok(ids(q).includes(id), q);
 });

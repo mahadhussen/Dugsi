@@ -31,9 +31,10 @@ const FITTING: Record<Exclude<PrayerKey, "isha">, MomentId[]> = {
 };
 
 export function duaNow(now = new Date()): DuaNow {
-  // Yesterday's and tomorrow's times too: in the Swedish summer Isha falls
-  // after midnight, so "today" alone cannot say which prayer came last.
-  const line = [-DAY, 0, DAY]
+  // Yesterday's and tomorrow's times too: before Fajr the last prayer was
+  // yesterday's Isha. Half a day at a time, because the day the clocks change
+  // is not 24 hours long and a whole step can jump past it.
+  const line = [-DAY, -DAY / 2, 0, DAY / 2, DAY]
     .flatMap((d) => prayerSlots(new Date(now.getTime() + d)))
     .sort((a, b) => a.time.getTime() - b.time.getTime());
   let i = 0;

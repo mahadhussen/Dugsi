@@ -111,7 +111,9 @@ för aya från everyayah i stället.
 Alla 267 duor ur Hisn al-Muslim, med rätt duor för stunden först.
 
 - **Data.** `scripts/dua/hisn-raw.json` är källans text orörd. `clean.mjs`
-  städar med regler, `overrides.mjs` rättar för hand (varje rättning säger
+  städar med regler, `corrections.mjs` rättar vokaltecken och translitteration ord för ord
+  (källa per rad, bygget stoppar om en rättning ändrar bokstäver, listan skrivs
+  till `docs/dua-corrections.md`), `overrides.mjs` rättar för hand (varje rättning säger
   varför och stoppar bygget om den inte längre träffar), `build.mjs` skriver
   `lib/dua/data.json`. Ändra aldrig data.json för hand. Koranverser hämtas ur
   appens egen låsta text, aldrig ur duakällan.

@@ -49,6 +49,33 @@
    villkor finns inte. Alternativ: (a) som nu, med källan namngiven och ljudet
    strömmat därifrån, (b) skriva till sajten och fråga, (c) byta till en källa
    med MIT-licens, som har färre duor och inget ljud. Mahads beslut.
+9. **Vem bekräftar arabiskan i duorna?** 79 vokalrättningar är belagda mot
+   hadithsamlingar och Koranen, men ingen kunnig människa har läst dem. Listan
+   ligger i `docs/dua-corrections.md`. Två läsningar är val mellan kända
+   varianter: 85 (`وَشِرْكِهِ` eller `وَشَرَكِهِ`) och 144 (`قَدَرُ اللَّهِ` eller
+   `قَدَّرَ اللَّهُ`). Mahads beslut.
+
+## 2026-12-27 Dua: Heisenbergs villkor (runda 1)
+
+Domen var NOT CLEAN: källan (hisnmuslim.com) har vokalfel som jag inte sett.
+- **Varje vokal prövad på tre sätt:** mot källans egen translitteration, mot
+  samma ord i Koranen, och mot samma ord mellan samma grannord i sju
+  hadithsamlingar (3 584 av 3 960 ord återfanns). 79 vokalrättningar och 12 i
+  translitterationen ligger i `scripts/dua/corrections.mjs`, var och en med
+  källa. Listan för en kunnig person: `docs/dua-corrections.md`. Kvar i
+  jämförelsen är bara andra pronomen i andra återberättelser.
+- **Val:** 85 läses `وَشِرْكِهِ` (Abu Dawud 5067, källans egen latin och
+  engelska, samma som 109; Tirmidhi 3529 har `وَشَرَكِهِ`). 144 läses
+  `قَدَرُ اللَّهِ` (Muslim 6774; en annan känd läsning är `قَدَّرَ اللَّهُ`).
+- **Nytt test** fångar dubbla vokaler, tecken på fel bokstav och ord utan
+  vokaler. Det hittade direkt ett fel till (`لي` i 3).
+- Spelaren släpper hörlursknapparna när den stängs, säger när ljudet laddas och
+  ger upp efter 20 s. Sökningen förstår tiderna ("dua efter duhur",
+  "أذكار الصباح") och fler stavningar. Nätter då klockan ställs om tappar ingen
+  dag. "The time has changed" visas även från startsidans länk. Koranverser har
+  en rad per vers i översättningen. Kontrast, tryckytor, 320 px och liggande
+  telefon rättade.
+- **Inte prövat:** riktig iPhone. Ingen människa har bekräftat arabiskan.
 
 ## 2026-12-27 — Alla duor, och hela appens form
 

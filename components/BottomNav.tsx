@@ -63,7 +63,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink/10 bg-surface pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-[var(--rail)] lg:border-r-2 lg:border-t-0 lg:pb-0"
+      className="main-tabs fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink/10 bg-surface pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-[var(--rail)] lg:border-r-2 lg:border-t-0 lg:pb-0"
     >
       <Link href="/" aria-label="Dugsi, home" className="hidden justify-center pb-6 pt-5 lg:flex">
         <LogoMark size={48} />
@@ -77,7 +77,7 @@ export default function BottomNav() {
                 href={t.href}
                 aria-current={on ? "page" : undefined}
                 className={`flex flex-col items-center gap-0.5 py-2 text-[13px] font-bold transition-colors lg:rounded-2xl lg:py-3 ${
-                  on ? "text-emerald-bright" : "text-ink/65 hover:text-ink"
+                  on ? "text-emerald-bright" : "text-ink/70 hover:text-ink"
                 }`}
               >
                 <span className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${on ? "bg-emerald/15" : ""}`}>

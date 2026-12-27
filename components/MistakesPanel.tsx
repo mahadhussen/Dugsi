@@ -69,22 +69,22 @@ export default function MistakesPanel({ words }: { words: WordMistake[] }) {
   const shown = useMemo(() => (resolved ?? []).filter((w) => filter === "all" || w.surah === filter), [resolved, filter]);
   const due = shown.filter((w) => w.due).length;
 
-  if (!resolved) return <p className="text-xs text-ink/40">Loading…</p>;
+  if (!resolved) return <p className="text-xs text-ink/70">Loading…</p>;
   if (resolved.length === 0) {
-    return <p className="text-sm text-ink/55">No mistakes recorded yet. Recite, and every word you slip on is collected here so you can drill your weak spots.</p>;
+    return <p className="text-sm text-ink/70">No mistakes recorded yet. Recite, and every word you slip on is collected here so you can drill your weak spots.</p>;
   }
 
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-ink/50">Surah:</span>
+        <span className="text-ink/70">Surah:</span>
         <FilterChip on={filter === "all"} onClick={() => setFilter("all")} label="All" />
         {surahOptions.map((s) => (
           <FilterChip key={s} on={filter === s} onClick={() => setFilter(s)} label={surahMeta(s)?.transliteration ?? String(s)} />
         ))}
       </div>
       {due > 0 && (
-        <p className="mb-2 text-sm font-semibold text-ink/60">
+        <p className="mb-2 text-sm font-semibold text-ink/70">
           {due} word{due > 1 ? "s are" : " is"} due for practice today — the ones you slipped on and have not recited cleanly since.
         </p>
       )}
@@ -102,14 +102,14 @@ export default function MistakesPanel({ words }: { words: WordMistake[] }) {
                 <div className="ayah text-2xl leading-tight text-ink" dir="rtl">
                   {w.uthmani}
                 </div>
-                <div className="text-xs text-ink/55">
+                <div className="text-xs text-ink/70">
                   <span className={w.state === "fixed" ? "font-semibold text-emerald-bright" : w.skipped + w.wrong >= 3 ? "font-semibold text-red-500" : "font-semibold text-amber-600"}>
                     {describe(w)}
                   </span>
                   {` · ${meta?.transliteration ?? "Surah " + w.surah} ${w.verse}`}
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                  <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/55">
+                  <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/70">
                     {STATE_LABEL[w.state]}
                     {w.cleanSince > 0 && w.state !== "fixed" ? ` · ${w.cleanSince} clean since` : ""}
                   </span>
@@ -132,7 +132,7 @@ export default function MistakesPanel({ words }: { words: WordMistake[] }) {
           );
         })}
       </ul>
-      {shown.length > 60 && <p className="mt-2 text-xs text-ink/45">Showing 60 of {shown.length}.</p>}
+      {shown.length > 60 && <p className="mt-2 text-xs text-ink/70">Showing 60 of {shown.length}.</p>}
     </div>
   );
 }

@@ -58,16 +58,16 @@ export default function DuaCard({
         <PlayButton player={player} name={text.name} onClick={() => (here || !onPlay ? toggleDua(track) : onPlay())} />
         <div className="min-w-0 flex-1 self-center">
           <h3 className="text-lg font-extrabold leading-snug text-ink">
-            <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="text-left">
+            <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="-my-2.5 block w-full py-2.5 text-left">
               {text.name}
             </button>
           </h3>
-          <p className="text-sm font-semibold text-ink/65">
+          <p className="text-sm font-semibold text-ink/70">
             {chapter.title !== text.name ? `${chapter.title}, ` : ""}no. {dua.id}
             {guide ? ", guidance" : ""}
           </p>
         </div>
-        <button onClick={onSave} aria-pressed={saved} aria-label={saved ? `Remove ${text.name} from saved` : `Save ${text.name}`} className={`icon-btn -mr-2 -mt-1 ${saved ? "text-gold-soft" : "text-ink/45"}`}>
+        <button onClick={onSave} aria-pressed={saved} aria-label={saved ? `Remove ${text.name} from saved` : `Save ${text.name}`} className={`icon-btn -mr-2 -mt-1 ${saved ? "text-gold-soft" : "text-ink/70"}`}>
           <NavIcon name={saved ? "bookmark" : "bookmarkOff"} className="h-6 w-6" />
         </button>
       </header>
@@ -116,7 +116,7 @@ export default function DuaCard({
 }
 
 function Aside({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm font-semibold text-ink/60">{children}</p>;
+  return <p className="text-sm font-semibold text-ink/70">{children}</p>;
 }
 
 function PlayButton({ player, name, onClick }: { player: DuaPlayerState; name: string; onClick: () => void }) {
@@ -172,7 +172,7 @@ function ShareButton({ id, title, text }: { id: number; title: string; text: str
     }
   };
   return (
-    <button onClick={share} aria-label={`Share ${title}`} className="ml-auto flex h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-ink/65 transition hover:bg-ink/10 hover:text-ink">
+    <button onClick={share} aria-label={`Share ${title}`} className="ml-auto flex h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-ink/70 transition hover:bg-ink/10 hover:text-ink">
       <NavIcon name={copied ? "check" : "share"} className="h-5 w-5" />
       <span aria-live="polite">{copied ? "Copied" : "Share"}</span>
     </button>
