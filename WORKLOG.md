@@ -37,13 +37,26 @@
    modellen tappar ett kort ord). Beslutet togs av mig i runda 4 utan att
    läggas här; det är Mahads.
 8. **Vokalmodellen på telefon.** Den nya vokalmodellen (241 MB) körs bara på
-   dator. På telefon dömer lyssningsmodellen vokalerna som förut (fångar ungefär
-   hälften). Skälet: en iPhone-flik som håller för mycket laddas om, och det är
-   inte prövat på en riktig telefon. Prov utan risk för andra: öppna sidan en
-   gång med `?vowels=on` (`?vowels=off` stänger). Laddas sidan om medan den kör
-   stängs den av igen på den telefonen, utan att räknas mot lyssningsmodellen.
-   Alternativ: (a) som nu, dator först, (b) på för alla telefoner, (c) på för
-   telefoner med WebGPU efter Mahads prov. Mahads beslut, gärna efter provet.
+   dator. På telefon dömer lyssningsmodellen vokalerna som förut (fångar 34 av
+   56 avsiktliga fel mot datorns 41). Skälet: en iPhone-flik som håller för
+   mycket laddas om, och det är inte prövat på en riktig telefon. Prov utan risk
+   för andra: öppna sidan en gång med `?vowels=on`. Tillägget försvinner ur
+   adressen direkt och valet sparas på telefonen (`?vowels=off` stänger och
+   nollställer). Laddas sidan om medan modellen kör stängs den av på den
+   telefonen, och ett nytt `?vowels=on` ändrar inte det; "Try it again" under
+   mikrofonens pil gör det. Alternativ: (a) som nu, dator först, (b) på för alla
+   telefoner, (c) på för telefoner med WebGPU efter Mahads prov. Mahads beslut,
+   gärna efter provet.
+9. **Vokalmodellens licens.** Revisionen Dugsi använder står som Apache-2.0,
+   både i exporten (2026-10-05) och i modellförrådet när vikterna lades ut. Den
+   10 december 2026 ändrade upphovsmannen licensraden i sitt förråd till
+   CC BY-NC 4.0 (bara den raden), och träningsdatans beskrivning nämner både
+   Apache-2.0 och CC BY-NC-SA 4.0. Dugsi är gratis och utan reklam, så båda går
+   att följa i dag. Om Dugsi någon gång ska kosta pengar är det oklart om
+   modellen får vara med. Texten den dömer mot är Tanzils (CC BY 3.0, får inte
+   ändras); modellens upphovsman har lagt till ett tatweel under vissa små alif,
+   vi har inte ändrat något. Alternativ: (a) behåll, (b) fråga upphovsmannen om
+   villkoren, (c) byt eller stäng av modellen. Jag är inte jurist. Mahads beslut.
 7. **Hur strängt ska ordslut (kasusändelser) dömas?** Vokalfel i ordslut
    (rabbu för rabbi, māliku för māliki) fångas till 67 %, men det är där
    modellen gör flest egna vokalfel på rätt läsning (Qahtani "الرَّحْمَنُ",
@@ -53,8 +66,105 @@
    (fångar 44 %, nästan inga falska), (c) ordslut visas som "kolla slutet"
    utan att räknas som fel. Mahads beslut.
    *Uppdatering runda 6:* med vokalmodellen (dator) fångas ordslut 26 av 29
-   och inne i ord 22 av 27, utan falsklarm hos 14 mästare. Frågan gäller nu
+   och inne i ord 22 av 27 av vokaldomaren för sig, utan falsklarm hos 14
+   mästare (alla röster modellen är tränad på, se runda 7). Frågan gäller nu
    främst telefonen (NEEDS-DECISION 8).
+10. **Får ett vokalfel visas på ett ord som lyssningsmodellen inte fick ihop?**
+   Runda 7 mätte hela appen: vokaldomaren för sig hör 48 av 56 fel, men skärmen
+   visar 41. Sex av de sju som försvinner hör vokalmodellen tydligt (marginal 9
+   till 13), men lyssningsmodellen skrev något som inte är ett ord
+   ("النُّحْمَنِ"; i det sjunde placerades biten inte alls), och ett sådant
+   ord blir "kunde inte höra" och döms aldrig. Alternativ: (a) som nu, (b) låt
+   vokalmodellen döma ordet ändå när den hör ordets bokstäver tydligt (fler
+   riktiga fel visas, falska larm måste mätas om). Mahads beslut.
+
+## 2026-12-27 — Runda 7: Heisenbergs villkor på vokalmodellen
+
+Granskningen av PR #10 gav villkor. Varje fel återskapades med ett test som föll
+innan det rättades.
+
+- **En aldrig dömd bit såg ut som rätt uttalad.** Nådde vokalmodellen inte fram
+  till en bit (60 s-taket vid stopp, misslyckad körning, krasch, dator utan
+  WebGPU) visades vokalerna som rätt, och felet Whisper hade skrivit kastades.
+  Boken (`FollowState.vowels`) skiljer nu på dömd, väntar och aldrig dömd. En
+  aldrig dömd bit faller tillbaka till Whispers vokaler, som på telefon.
+  Resultatet säger hur många ord som kontrollerades mot ljudet, mot det skrivna
+  eller inte alls, och på vilken enhet. Motorn har fått ett eget test
+  (`test/recite-engine.test.ts`: låtsasmikrofon, skriptade modeller), med kön
+  och 60 s-taket.
+- **`?vowels=on` gick förbi kraschskyddet** eftersom tillägget låg kvar i
+  adressen och slog på modellen igen efter varje omladdning. Nu läses det en
+  gång, tas bort med `replaceState`, och rår inte på kraschflaggan. "Try it
+  again" gör det. Prövat i webbläsaren med mobil storlek: krasch → av → nytt
+  `?vowels=on` → fortfarande av → "Try it again" → på.
+- **Domen tog 133–208 ms per bit på huvudtråden** (Heisenbergs mätning): varje
+  fråga räknade om hela biten. Nu sparas CTC-tabellen och ett byte läses ur den
+  (`ctcLattice`), samma tal. En konstgjord bit på 15 s, i Node: median 156 → 25 ms,
+  första gången 166 → 35. Testet kräver att domen kostar mindre än 20
+  avläsningar; den gamla koden kostade 37.
+- **Mätt om, genom hela appens motor.** Det gamla mätskriptet dömde hela filen
+  mot versen, utan lyssningsmodell och följare, fast det sa "exactly as the
+  app". Nu kör `scripts/eval/vowels.ts` appens egen `ReciteEngine` i Node.
+  Skillnaderna som är kvar står överst i skriptet.
+  - **Avsiktliga fel** (samma 56 klipp, talsyntes): skärmen visar **41 av 56**,
+    inte 48. 48 är vad vokaldomaren hör för sig; i appen döms inget ord som
+    lyssningsmodellen inte fick ihop (NEEDS-DECISION 10). Utan vokalmodellen,
+    som på telefon: 34. Ett larm utöver felen: الصَّلَاةَ i 2:3, där talsyntesen
+    säger "-tu".
+  - **Röster modellen inte är tränad på.** "0 falsklarm på 14 mästare" var mätt
+    på röster ur modellens träningsdata och sa därför lite. Ny mätning på de sex
+    som träningsdatan håller utanför, från everyayah.com. Hafs: Warsh ligger i
+    egna mappar där, och modellens avskrift har مَالِكِ (1:4) och وَلَا يَخَافُ
+    (91:15) hos alla sex och كُفُوًا (112:4) hos fem (Mansooris 112:4 blev
+    oläslig). Ingen människa har lyssnat igenom filerna.
+    203 verser var (1, 2:1–10, 67, 91, 93–114), 163 minuter, 5 881 ord:
+
+    | Röst | Delning i träningsdatan | Min | Ord mot ljudet | Falska vokallarm | Utan vokalmodellen |
+    |---|---|---|---|---|---|
+    | Mustafa Ismail | validering | 28,8 | 976 | 0 | 1 |
+    | Yasser Ad-Dussary | validering | 20,4 | 974 | 1 | 0 |
+    | Aziz Alili | validering | 20,0 | 999 | 0 | 0 |
+    | Karim Mansoori | test | 46,1 | 959 | 1 | 0 |
+    | Khalefa Al Tunaiji | test | 21,8 | 970 | 0 | 0 |
+    | Mahmoud Ali Al Banna | test | 26,2 | 1 003 | 0 | 0 |
+    | **Alla** | | 163,3 | 5 881 | **2** | 1 |
+
+  - Tre av rösterna (validering) kan ha påverkat vilken version av modellen
+    upphovsmannen valde, så de är inte helt orörda. De tre teströsterna är det.
+  - **Alltså inte noll.** De två larmen är på rätt läsning: الشِّتَاءِ i 106:2
+    (marginal 8,3; modellen hörde "الشِّتَابَ مَاءِ") och الْأَفْئِدَةِ i 104:7 (5,0,
+    precis över tröskeln). Ytterligare en marginal låg över 5 (11,7, 2:8, ett
+    ord kapat av 15 s-taket) men visades inte, eftersom nästa bit hörde ordet
+    rätt. På rätt läsning gav telefonens sätt 1 larm, datorns 2: vinsten med
+    vokalmodellen är fler fångade fel (41 mot 34), inte färre falska.
+  - Samma läsningar, bokstäver: 11 ord falskt "fel ord", 2 falskt överhoppade,
+    45 "kunde inte höra". Det är lyssningsmodellen, inte vokalerna, och större
+    än vokallarmen.
+  - Träningsrösterna genom samma motor, som jämförelse (15 röster, Al-Fatiha och
+    Al-Ikhlas, 628 ord): 0 larm, utan vokalmodellen 1. Eko, brus och telefonljud
+    är inte omkörda genom motorn; talen i runda 6 är vokaldomarens för sig.
+  - **Första körningen, med det gamla sättet att para ihop** (bit mot hela
+    versen), gav 2 larm på de första 260 filerna: 2:255 och 112:1. Båda kom av
+    att biten parades med ord den inte hörde till. Med appens placering är båda
+    borta. Därför byggdes skriptet om, inte för att tröskeln skulle passa.
+    Tröskeln (5) är orörd.
+  - **I webbläsaren, WebGPU, låtsasmikrofon:** al-Banna (oprövad röst) läser
+    Al-Fatiha: inget fel ord, 2 av 29 "kunde inte höra", svar 0,2 s efter stopp.
+    Samma fil med tungt belastad dator: 8 av 29 "kunde inte höra" och över en
+    minuts väntan. I Node: 0 av 29. Webbläsaren hör alltså något sämre än
+    mätningen ovan. Tre klipp med vokalfel: två fångade, det tredje blev "kunde
+    inte höra".
+  - **Inte mätt:** elever, barn och Mahads egna inspelningar (mappen
+    `~/Desktop/dugsi-prov` finns inte), riktiga vokalfel av riktiga människor,
+    riktig mikrofon och rum, telefon, och större skala på WebGPU.
+    everyayah saknar 31 filer för Mustafa Ismail.
+- **Texterna sanna igen.** README, /about och kodkommentarer sa mer än som var
+  belagt ("without guessing", "0 falsklarm", "SHA-256 kontrollerad"). Talen bor
+  nu i `lib/listen/vowel-measured.ts` och `test/claims.test.ts` håller README och
+  /about till dem. Webbläsarläget (talar webbläsarens taltjänst kontrolleras inga
+  vokaler) sägs på skärmen. Tanzils notis följer med texten
+  (`lib/quran/ctc/NOTICE.txt`) och /about.
+- **Licensen ändrades** av modellens upphovsman den 10 december: NEEDS-DECISION 9.
 
 ## 2026-10-27 — Runda 6: en andra modell dömer vokalerna efter ljudet (dator)
 
@@ -68,8 +178,9 @@ hör mot texten (tränad bara på rätt läsning): 27 av 49 avsiktliga fel.
 - **Valt:** en CTC-modell utan språkmodell,
   `rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final` (Apache-2.0), som
   skriver alla vokaltecken. Den skeppas som 4-bitarsexporten
-  `mostafanewir70/quran-recitation-ctc-onnx` (241 MB, fast revision,
-  SHA-256 kontrollerad). Domen är aritmetik i `lib/follow/vowel-judge.ts`:
+  `mostafanewir70/quran-recitation-ctc-onnx` (241 MB, fast revision;
+  *rättat i runda 7:* SHA-256 kontrolleras av mätskriptet, inte i
+  webbläsaren). Domen är aritmetik i `lib/follow/vowel-judge.ts`:
   marginal = hur mycket bättre ljudet passar ordet med en annan vokal; > 5 är
   fel vokal. Python-mätningen och TypeScript ger samma tal (facittest).
 - **Fem fällor som mättes fram och stängdes:**
@@ -88,8 +199,9 @@ hör mot texten (tränad bara på rätt läsning): 27 av 49 avsiktliga fel.
   5. Kort stopp vid versslut: "i" i nästa verss "ihdinā" togs för ordslutet i
      نَسْتَعِينُ (7,3 på Fares Abbad). → Ett verss sista ordslut döms aldrig, som
      i `harakat.ts`.
-- **Mätt med den skeppade kedjan** (`scripts/eval/vowels.ts`, 4-bitarsmodellen
-  genom transformers.js + appens domare):
+- **Mätt** (`scripts/eval/vowels.ts`, 4-bitarsmodellen genom transformers.js +
+  appens domare; *rättat i runda 7:* inte hela appen, utan vokaldomaren för sig
+  på hela filen, och de 14 mästarna är röster modellen är tränad på):
   - 56 avsiktliga fel (Majed, inne i ord och i ordslut, Al-Fatiha, Al-Ikhlas,
     Al-Falaq, An-Nas, Al-Asr, Al-Kawthar, Al-Baqarah 2–5): **48 fångade**
     (86 %). Missarna: två ord som modellen skrev ihop med nästa (då döms de
