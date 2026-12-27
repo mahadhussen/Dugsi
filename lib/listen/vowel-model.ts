@@ -1,15 +1,17 @@
 // The vowel model: which files, and the letters it writes.
 //
-// rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final (Apache-2.0), a CTC
-// model fine-tuned on Quran recitation that writes Arabic with every vowel
-// mark, through a community 4-bit ONNX export for transformers.js, pinned to
-// one commit. It has no language model, so it does not pull what it hears
-// toward the text the way the listening model (Whisper) does.
+// rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final (Apache-2.0 at the
+// revision used, see THIRD_PARTY.md), a CTC model fine-tuned on Quran
+// recitation that writes Arabic with every vowel mark, through a community
+// 4-bit ONNX export for transformers.js, pinned to one commit. It has no
+// language model that pulls what it hears toward the text the way the
+// listening model (Whisper) does; it was still trained on correct recitation
+// only, so it can lean toward the right vowel.
 //
-// Measured before choosing it (2026-10-27, WORKLOG round 6): it caught 45 of
-// 49 deliberate vowel mistakes where the listening model caught 27; as
-// shipped (this 4-bit export), 48 of 56, and no false alarm on 14 masters'
-// Al-Fatiha and Al-Ikhlas or their echo, noise and phone versions.
+// The browser downloads the pinned revision and does not check its bytes. The
+// SHA-256 below is what scripts/eval/vowels.ts checks before it measures.
+//
+// How well it does: vowel-measured.ts.
 
 export const VOWEL_MODEL = {
   id: "mostafanewir70/quran-recitation-ctc-onnx",

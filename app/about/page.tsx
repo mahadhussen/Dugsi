@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BUILD_VERSION } from "@/lib/version";
 import PageHeader from "@/components/PageHeader";
+import { VOWELS_MEASURED } from "@/lib/listen/vowel-measured";
 
 export const metadata = {
   title: "Dugsi — About, sources & licences",
@@ -19,8 +20,8 @@ interface Source {
 const DATA: Source[] = [
   {
     name: "Tanzil Project",
-    what: "Transliteration and the Saheeh International English translation (via quran-json).",
-    licence: "Creative Commons Attribution 3.0 — text must stay unmodified and link back to tanzil.net",
+    what: "Transliteration and the Saheeh International English translation (via quran-json). Also the Quran text with full vowel marks that the vowel checker compares your voice with (Tanzil Quran Text, Simple Plain, Version 1.1); that text is never shown.",
+    licence: "Copyright (C) 2007-2026 Tanzil Project. Creative Commons Attribution 3.0 — text must stay unmodified and link back to tanzil.net",
     url: "https://tanzil.net",
     note: "Dugsi shows the text verbatim; nothing is edited.",
   },
@@ -95,8 +96,8 @@ const MODELS: Source[] = [
   },
   {
     name: "wav2vec2-large-xlsr-53-arabic-quran (rabah2026)",
-    what: "A second Quran model that checks the short vowels (fatha, kasra, damma) on a computer, on your device. It writes every vowel it hears without guessing from the text, so a wrong vowel is not smoothed over. Used unmodified through the community 4-bit ONNX export mostafanewir70/quran-recitation-ctc-onnx, pinned to one revision (f90650a). Its Quran text with full vowel marks (quran_text.txt, from the model's repository) is what each word is scored against.",
-    licence: "Apache-2.0",
+    what: `A second Quran model that checks the short vowels (fatha, kasra, damma) on a computer, on your device. It has no language model that corrects what it hears toward the text, but it was trained on correct recitation only, so it can still lean toward the right vowel. ${VOWELS_MEASURED} Used unmodified through the community 4-bit ONNX export mostafanewir70/quran-recitation-ctc-onnx, pinned to one revision (f90650a).`,
+    licence: "Apache-2.0 at the revision used; the author changed later versions to CC BY-NC 4.0 (2026-12-10)",
     url: "https://huggingface.co/rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final",
   },
 ];

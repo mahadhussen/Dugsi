@@ -62,10 +62,10 @@ app says so on screen.
 
 7. **Vowels too.** A word with the right letters but a wrong fatha, damma or
    kasra is marked yellow ("wrong vowel: you said مَالِكُ (damma, the text has
-   kasra)"). On a computer a second Quran model, with no language model to
-   smooth a slip over, weighs every short vowel against the sound
-   (`lib/follow/vowel-judge.ts`); on a phone the vowels the listening model
-   wrote are compared (`lib/follow/harakat.ts`).
+   kasra)"). On a computer a second Quran model weighs the short vowels
+   against the sound (`lib/follow/vowel-judge.ts`); on a phone the vowels the
+   listening model wrote are compared (`lib/follow/harakat.ts`). The result
+   says which of the two was used, and on what (graphics chip or processor).
 8. **Live following.** While you recite, the green flows along the words you
    are saying; once a piece is judged, words said right stay green, words
    said as another turn yellow and skipped words grey; added
@@ -177,14 +177,28 @@ updated.
 - The Quran model is about 93 % word-accurate on recitation, so it can still
   slip — a word marked wrong may be the recogniser, not the reciter (tap
   "You" to hear yourself).
-- Short vowels (fatha, kasra, damma) are judged too. On a computer a second
-  model checks them against the sound. Measured as shipped: it caught 48 of
-  56 deliberate vowel mistakes read by a synthetic voice, and gave no false
-  alarm on 14 masters' Al-Fatiha and Al-Ikhlas (547 words judged) nor on
-  echo, noise and phone versions (555 words). On a phone, for now, the vowels
-  come from what the listening model wrote, which catches about half. The
-  ending of a word you pause on, or of a verse, is never judged (waqf), nor a
-  vowel before a long vowel.
+- Short vowels (fatha, kasra, damma) are judged too, on a computer by a second
+  model that checks them against the sound. Measured in December 2026 by
+  running the app's engine on recordings, outside the browser: on 6 reciters
+  the vowel model was not trained on (163 minutes, 5 881 words) it called 2
+  right words a wrong vowel. Of 56 deliberate vowel mistakes read by a
+  synthetic voice it showed 41 (34 the way a phone does it). It has not been
+  measured on learners, on children or through a real microphone. Three of the
+  six reciters may have helped its author choose which version of the model to
+  keep; the other three played no part (per reciter:
+  `lib/listen/vowel-measured.ts`). It was trained on correct recitation only,
+  so it can lean toward the right vowel, and earlier numbers here ("no false
+  alarm on 14 masters") were from reciters it was trained on, so they said
+  little.
+- On a phone, for now, the vowels come from what the listening model wrote.
+  The same goes for a piece on a computer when the vowel model never got to a
+  piece in time (it waits up to a minute after you stop) or failed on it; the
+  result says how many words were checked which way. While the
+  browser's own speech service listens, the vowels are not checked, only the
+  words.
+- The ending of a word you pause on, or of a verse, is never judged (waqf), nor
+  a vowel before a long vowel, nor any vowel in a word the listening model
+  could not make out.
 - Madd-timing is a timestamp **heuristic**, not a phonetic measurement. It flags
   obviously rushed elongations; it does not judge makharij or ghunnah quality.
 - The model downloads once (about 67 MB; the vowel model on a computer about

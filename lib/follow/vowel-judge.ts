@@ -3,12 +3,12 @@
 // The listening model (Whisper) writes what it expects as much as what it
 // hears: trained on correct recitations only, it "corrects" a slip back to
 // the text, so it caught about half of deliberate vowel mistakes. A CTC model
-// has no language model behind it. For each word the reciter said, we ask it:
+// has no language model behind it, though this one too was trained on correct
+// recitation only. For each word the reciter said, we ask it:
 // does the audio fit the text better with this vowel, or with another one?
 //   margin = nll(text) − nll(text with one vowel changed)
-// A clear positive margin means the reciter said the other vowel. Measured
-// (WORKLOG, round 6; scripts/eval/vowels.ts): deliberate mistakes score about
-// 6.6 to 13.6; on masters' right readings nothing rose above 5.
+// A clear positive margin means the reciter said the other vowel. What it
+// catches and how often it is wrong: lib/listen/vowel-measured.ts.
 //
 // What is never judged, the same as lib/follow/harakat.ts:
 //   • the ending of a word the reciter paused after, or of a verse's last
@@ -33,10 +33,10 @@ export const FRAME_SECONDS = 0.02;
 /** A silence this long after a word is a pause: its ending is not judged. */
 export const PAUSE_SECONDS = 0.25;
 /**
- * A margin above this is a wrong vowel. Measured (WORKLOG, round 6): the
- * deliberate mistakes caught scored 6.6 or more; in the full-precision model
- * no right vowel of 2 790 (four masters, echo, noise, a classroom) scored
- * above 3.1, and as shipped none of 14 masters' (547 words) above 5.
+ * A margin above this is a wrong vowel. Chosen 2026-10-27 (WORKLOG, round 6)
+ * between the deliberate mistakes caught (6.6 or more) and right readings by
+ * reciters the model was trained on (none above 5), so the choice itself was
+ * not blind. On reciters it was not trained on: lib/listen/vowel-measured.ts.
  */
 export const VOWEL_MARGIN = 5;
 

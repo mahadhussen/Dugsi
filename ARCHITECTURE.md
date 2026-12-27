@@ -57,8 +57,9 @@ mikrofon ─► AudioWorklet (16 kHz mono) ─► Segmenter (pauser, max 15 s)
   bokstäver men fel fatha/damma/kasra döms fel ("wrong vowel"). Aldrig shadda,
   sukun, ordslut före paus eller vokal före lång vokal.
 - `lib/follow/ctc.ts` — ren CTC-aritmetik: sannolikheten för en text givet
-  ramarna (samma tal som PyTorchs ctc_loss), bästa vägen (Viterbi), girig
-  avläsning.
+  ramarna (samma tal som PyTorchs ctc_loss), samma tal med en bokstav utbytt ur
+  en sparad tabell (`ctcLattice`, domen körs på huvudtråden), bästa vägen
+  (Viterbi), girig avläsning.
 - `lib/follow/vowel-judge.ts` — vokaldomaren (dator): för varje kort vokal,
   hur mycket bättre ljudet passar ordet med en annan vokal (marginal > 5 = fel
   vokal). Döms i det hördas sammanhang: målet är de hörda orden, där varje hört
@@ -70,8 +71,16 @@ mikrofon ─► AudioWorklet (16 kHz mono) ─► Segmenter (pauser, max 15 s)
   av `scripts/build-ctc-text.ts`; يَٰقَوۡمِ = يَا قَوْمِ hålls ihop.
 - `lib/listen/vowel-pass.ts` + `lib/listen/vowels.ts` + `public/vowel-worker.js`
   — motorn skickar varje placerad bit till vokalmodellen när lyssningsmodellen
-  är ledig; fynden läggs per bit i `FollowState.vowels`. Finns den boken dömer
-  bara vokalmodellen vokaler.
+  är ledig; svaret läggs per bit i `FollowState.vowels`. Boken skiljer på tre
+  lägen: dömd (vilka ord som vägdes, vilka som sades fel), väntar, och aldrig
+  dömd (60 s-taket vid stopp, misslyckad körning, krasch, för långsam dator).
+  En dömd bit avgörs bara av vokalmodellen. Om en bit som väntar sägs inget om
+  vokalerna. En aldrig dömd bit faller tillbaka till vokalerna som
+  lyssningsmodellen skrev, som på telefon. Domen räknar orden efter hur
+  vokalerna kontrollerades (`Verdict.vowels`: mot ljudet, bara mot det skrivna,
+  inte alls), och `lib/listen/vowel-note.ts` säger det på skärmen med enheten
+  (WebGPU eller WebAssembly). Prövat i `test/recite-engine.test.ts` med
+  låtsasmikrofon och skriptade workers.
 - `lib/follow/lexicon.ts` — är det hörda ett ord ur Koranen alls? Stavningsnyckeln
   för varje ord i Uthmani och modern stavning (`lexicon-data.json`, byggd av
   `scripts/build-lexicon.ts`, kontrollerad mot texten i test). "Fel ord" kräver
@@ -99,7 +108,8 @@ Cirka 67 MB, hämtas en gång och cachas. Den allmänna whisper-tiny tas bort so
 reserv: den hör "المستطيع" för "المستقيم" och skulle döma fel.
 
 Vokalmodell (dator): `rabah2026/wav2vec2-large-xlsr-53-arabic-quran-v_final`
-(Apache-2.0, CTC, skriver alla vokaltecken, ingen språkmodell) via 4-bitars
+(Apache-2.0 vid använd revision, senare versioner CC BY-NC 4.0; CTC, skriver
+alla vokaltecken, ingen språkmodell, tränad bara på rätt läsning) via 4-bitars
 ONNX-exporten `mostafanewir70/quran-recitation-ctc-onnx` på fast revision,
 cirka 241 MB. På telefon används den inte än (minnet, se WORKLOG).
 
@@ -161,6 +171,14 @@ för aya från everyayah i stället.
   modellutdata, sparade i `test/fixtures/ctc/`), `test/vowel-pass.test.ts`
   (fynden landar på rätt textord och styr markeringarna), `test/ctc-text.test.ts`
   (alla 77 429 Uthmani-ord har modellens stavning och det är samma ord).
+- `scripts/eval/vowels.ts` mäter vokaldomen på riktiga ljudfiler genom appens
+  egen motor (`ReciteEngine`: segmenterare, lyssningsmodell, följare,
+  vokalmodell, bok, dom) med en låtsaswebbläsare (`test/support/fake-browser.ts`,
+  delad med motortestet). Skillnader mot appen: modellerna körs i
+  onnxruntime-node i stället för WebGPU/WASM, ljudet är filer och inte en
+  mikrofon, och varje bit väntas in. Skriver också vad domen blir utan
+  vokalmodellen (telefonen). Talen som README och /about nämner bor i
+  `lib/listen/vowel-measured.ts`.
 - `scripts/eval/transcribe.ts` kör segmenter → modell på riktiga ljudfiler i
   Node och skriver fixturer; `scripts/eval/follow.ts` skriver domen för varje
   fixtur. Körs för hand, inte i CI.

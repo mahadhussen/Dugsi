@@ -21,7 +21,7 @@ const words = (n: number) => `${n} word${n === 1 ? "" : "s"}`;
  */
 export function vowelStatusLine(quranModel: boolean, m: { status: string; percent: number; device: VowelDevice } | null): string | null {
   if (!quranModel) return "Short vowels are not checked while your browser's speech service listens, only the words.";
-  if (!m) return "Vowels are judged from what the listening model wrote, which misses about half of the slips.";
+  if (!m) return "Vowels are judged from what the listening model wrote, which misses many slips.";
   switch (m.status) {
     case "ready":
       return `Vowels are checked against the sound by a second Quran model, ${m.device ? WHERE[m.device] : "on your device"}.${
@@ -53,7 +53,7 @@ export function vowelResultLine(
   const parts: string[] = [];
   if (sound) parts.push(`${sound === total ? "Vowels" : `Vowels of ${sound} of ${words(total)}`} checked against the sound${device ? `, ${WHERE[device].replace(", which is slow", "")}` : ""}.`);
   if (written)
-    parts.push(`${sound || none ? `Vowels of ${words(written)}` : "Vowels"} compared only with what the listening model wrote, which misses about half of the slips.`);
+    parts.push(`${sound || none ? `Vowels of ${words(written)}` : "Vowels"} compared only with what the listening model wrote, which misses many slips.`);
   if (none) parts.push(`Vowels of ${words(none)} not checked.`);
   return { text: parts.join(" "), short: none > 0 || (sound > 0 && written > 0) };
 }
