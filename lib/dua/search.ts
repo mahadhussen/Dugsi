@@ -141,8 +141,9 @@ function read(query: string): Asked {
   const arabic = isArabic(query);
   // Swedish words that would read as other ones without their dots: "ånger" as
   // anger, "klär" as klar (done), "dör" (dies) as dörr and door; "hem" as him;
+  // "svårt" (difficult) as svart, black magic;
   // "resa sig" (get up) as a journey. "Hem" is also the way there, which "home" is not.
-  const all = words(arabic ? foldArabic(query) : foldLatin(query.normalize("NFC").replace(/ånger/gi, "repentance").replace(/(?<!\p{L})klär(?!\p{L})/giu, "klä").replace(/(?<!\p{L})dör(?!\p{L})/giu, "död").replace(/\bresa (?:mig|sig)\b/gi, "rising").replace(/\bg[eo]t(?:s|ting|ten)? up\b/gi, "wake").replace(/(?<!\p{L})hem(?!\p{L})/giu, "back home")));
+  const all = words(arabic ? foldArabic(query) : foldLatin(query.normalize("NFC").replace(/ånger/gi, "repentance").replace(/(?<!\p{L})klär(?!\p{L})/giu, "klä").replace(/(?<!\p{L})dör(?!\p{L})/giu, "död").replace(/\bresa (?:mig|sig)\b/gi, "rising").replace(/(?<!\p{L})svårt att(?!\p{L})/giu, " ").replace(/(?<!\p{L})svår(?:t|a|are|ast)?(?!\p{L})/giu, "difficult").replace(/\bg[eo]t(?:s|ting|ten)? up(?= from (?:the |my )?(?:ruk|bow))/gi, "rising").replace(/\bg[eo]t(?:s|ting|ten)? up\b/gi, "wake").replace(/(?<!\p{L})hem(?!\p{L})/giu, "back home")));
   const ways = new Set(all.flatMap((w) => wayOf.get(w) ?? []));
   if (ways.has("leave")) ways.delete("enter"); // "komma ut", "coming out of"
   if (ways.has("back")) ways.delete("enter"); // "komma tillbaka", "komma hem"

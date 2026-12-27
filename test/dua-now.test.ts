@@ -196,6 +196,10 @@ test("search: words that only look alike without their dots do not answer for ea
   assert.ok([51, 54, 55].includes(first("någon dör")!));
   assert.equal(first("raining"), 64);
   assert.equal(first("get up"), 1);
+  for (const q of ["get up from ruku", "getting up from ruku", "when i get up from ruku", "get up from bowing", "got up from the ruku"]) assert.equal(first(q), 18, q);
+  assert.equal(first("getting up from sujood"), 20);
+  for (const q of ["svårt", "det är svårt", "svår tenta", "en svår situation"]) assert.equal(first(q), 43, q);
+  for (const q of ["svart magi", "svart"]) assert.notEqual(first(q), 43, q);
 });
 
 test("search: a new word that folds to another chapter's word has to be looked at first", () => {
@@ -211,5 +215,5 @@ test("search: a new word that folds to another chapter's word has to be looked a
     .map((of) => [...of.keys()].sort().join(" "))
     .sort();
   // Looked at 2026-12-27: small words, or the same meaning, or both fit.
-  assert.deepEqual(alike, ["anger ånger", "be by", "dead death", "eye i", "eyes is", "mat mätt", "of off", "svart svårt", "to too"]);
+  assert.deepEqual(alike, ["anger ånger", "be by", "dead death", "eye i", "eyes is", "mat mätt", "of off", "to too"]);
 });
