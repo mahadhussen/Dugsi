@@ -23,15 +23,15 @@ export const STUDENTS = {
 /** Seven reciters on neither everyayah.com nor the list the model's teacher
  *  learned from, so not known to have been heard in training: 27 surahs each,
  *  whole. On 22 short ones the last mistakes were found and corrected (6
- *  remarks on 2310 places after that); 67, 69, 78, 79 and 80 were not touched
- *  before the run (8 on 3494). Madd munfasil apart: all 7 remarks on it are on
+ *  remarks on 2244 places after that); 67, 69, 78, 79 and 80 were not touched
+ *  before they were first run (7 on 3388). Madd munfasil apart: all 7 remarks on it are on
  *  one reciter (Khalid Jalil). The ear measured those at 1.6 to 2.4 counts and
  *  others of his at 5 to 13; nobody has listened to which is so. */
-export const UNSEEN_RECITERS = { readers: 7, minutes: 271, places: 5804, flagged: 14, munfasil: { places: 152, flagged: 7 } } as const;
+export const UNSEEN_RECITERS = { readers: 7, minutes: 271, places: 5632, flagged: 13, munfasil: { places: 150, flagged: 7 } } as const;
 
-/** Ordinary reciters on their own devices (sobolev210/quran-recitation-errors),
- *  only the clips a listener found no mistake in. Without madd munfasil, as above. */
-export const USERS = { recordings: 55, places: 586, flagged: 4 } as const;
+/** sobolev210/quran-recitation-errors, Hafs, only the clips its listener marked
+ *  no mistake in. Who recites, and on what, the set does not say. */
+export const EVERYDAY_CLIPS = { recordings: 55, unjudged: 11, places: 563, flagged: 4, munfasil: { places: 15, flagged: 1 } } as const;
 
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
 const { madd_munfasil, qalqalah, ikhfa, madd_natural } = STUDENTS.rules;
@@ -44,7 +44,7 @@ export const TAJWEED_MEASURED =
   `and ${madd_natural.caught} of ${madd_natural.slips} short natural madds, with ${falseOnes} remark on something that was right. ` +
   `On ${UNSEEN_RECITERS.readers} reciters it is not known to have been trained on (${UNSEEN_RECITERS.minutes} minutes) it remarked on ${UNSEEN_RECITERS.flagged} of ${thousands(UNSEEN_RECITERS.places)} places, ` +
   `and on ${UNSEEN_RECITERS.munfasil.flagged} of ${UNSEEN_RECITERS.munfasil.places} munfaṣil madds, all in one reciter's voice. ` +
-  `On ${USERS.recordings} recordings by ordinary reciters on their own devices, in clips a listener had found no mistake in, it remarked on ${USERS.flagged} of ${USERS.places} places. ` +
+  `On ${EVERYDAY_CLIPS.recordings} recordings from a public set of recitation mistakes, in clips a listener had marked no mistake in, it remarked on ${EVERYDAY_CLIPS.flagged} of ${EVERYDAY_CLIPS.places} places and on ${EVERYDAY_CLIPS.munfasil.flagged} of ${EVERYDAY_CLIPS.munfasil.places} munfaṣil madds; ${EVERYDAY_CLIPS.unjudged} of the ${EVERYDAY_CLIPS.recordings} got no verdict at all. ` +
   `Muttaṣil, lāzim, shaddah and idghām have not been measured on real slips.`;
 
 /** Said wherever the limits are listed. The edge rule: lib/tajweed/piece.ts. */

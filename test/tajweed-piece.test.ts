@@ -1,21 +1,41 @@
 // How the ear's answers on the pieces become the attempt's remarks.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { PieceInput } from "../lib/follow/follower";
-import { onWords, tajweedReport, trimEdges, type PieceTajweed } from "../lib/tajweed/piece";
+import type { PieceInput, PieceRecord } from "../lib/follow/follower";
+import { onWords, pieceSound, tajweedReport, trimEdges, type PieceTajweed } from "../lib/tajweed/piece";
 import type { SoundRule } from "../lib/tajweed/limits";
 
 const place = (refIndex: number, rule: SoundRule, broken: boolean, margin = broken ? 20 : -20) => ({ word: 0, refIndex, rule, broken, margin, counts: 1, seconds: 0.2, start: 0, end: 1 });
 const piece = (span: [number, number], ...weighed: ReturnType<typeof place>[]): PieceTajweed => ({ span, weighed, count: 0.2 });
 const at = (t0: number, t1: number): PieceInput => ({ id: 0, t0, t1, text: "", source: "model" });
+const said = (t0: number, t1: number, kind: PieceRecord["kind"] = "aligned"): PieceRecord => ({ input: at(t0, t1), tokens: [], tokenWord: [], formula: [], kind, align: null, jumped: false, from: 0 });
 
 test("a word at a cut that may lie inside it is not judged", () => {
   const p = piece([3, 6], place(3, "shaddah", true), place(4, "ikhfa", true), place(5, "qalqalah", true));
-  const left = (before?: PieceInput, after?: PieceInput) => trimEdges(p, at(10, 14), before, after).weighed.map((w) => w.refIndex);
+  const left = (before?: PieceRecord, after?: PieceRecord) => trimEdges(p, at(10, 14), before, after).weighed.map((w) => w.refIndex);
   assert.deepEqual(left(), [3, 4, 5], "nothing near");
-  assert.deepEqual(left(at(5, 9), at(15, 18)), [3, 4, 5], "real pauses");
-  assert.deepEqual(left(at(5, 9.95), at(15, 18)), [4, 5]);
-  assert.deepEqual(left(at(5, 9), at(13.99, 18)), [3, 4]);
+  assert.deepEqual(left(said(5, 9), said(15, 18)), [3, 4, 5], "real pauses");
+  assert.deepEqual(left(said(5, 9.95), said(15, 18)), [4, 5]);
+  assert.deepEqual(left(said(5, 9), said(13.99, 18)), [3, 4]);
+});
+
+test("voice nobody could place may be the rest of the word before it", () => {
+  // Qurashi, 2:13: as-sufahaa was cut at the faa and its long madd, 0.37 s
+  // later, was a piece of its own that fitted nowhere.
+  const p = piece([3, 7], place(3, "shaddah", true), place(4, "ikhfa", true), place(5, "ikhfa", true), place(6, "madd_muttasil", true));
+  const left = (before?: PieceRecord, after?: PieceRecord) => trimEdges(p, at(10, 14), before, after).weighed.map((w) => w.refIndex);
+  assert.deepEqual(left(undefined, said(14.37, 16, "unclear")), [3, 4]);
+  assert.deepEqual(left(said(8, 9.6, "unclear")), [5, 6]);
+  assert.deepEqual(left(undefined, said(14.37, 16)), [3, 4, 5, 6], "placed: it was another word");
+});
+
+test("a word the length cap cut, and the word next to it, are not judged", () => {
+  const word = { m: "", s: "", b: "", e: "" } as never;
+  const align = { pairs: [0, 1, 2, 3, 4].map((k) => ({ ref: k, refEnd: k + 1, sim: 1 })), extras: [] } as never;
+  const unsure = (cut: Partial<PieceInput>) => [...pieceSound({ ...said(0, 5), input: { ...at(0, 5), ...cut }, align, tokens: ["", "", "", "", ""] }, [word, word, word, word, word])!.unsure].sort();
+  assert.deepEqual(unsure({}), []);
+  assert.deepEqual(unsure({ cutStart: true }), [0, 1]);
+  assert.deepEqual(unsure({ cutEnd: true }), [3, 4]);
 });
 
 test("a remark stands only when every hearing of the word found it", () => {

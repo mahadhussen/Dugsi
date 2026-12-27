@@ -58,8 +58,9 @@ export function pieceSound(piece: PieceRecord, sounds: readonly (SoundWord | nul
   for (const p of a.pairs) if (p.sim >= CLOSE) for (let k = p.ref; k < p.refEnd; k++) right.add(k - from);
   const unsure = new Set<number>();
   for (let k = 0; k < words.length; k++) if (!right.has(k)) for (const n of [k - 1, k, k + 1]) unsure.add(n);
-  if (piece.input.cutStart) unsure.add(0);
-  if (piece.input.cutEnd) unsure.add(words.length - 1);
+  // A word cut in two is stored whole: its missing sounds press on the next one.
+  if (piece.input.cutStart) unsure.add(0).add(1);
+  if (piece.input.cutEnd) unsure.add(words.length - 1).add(words.length - 2);
   return { words: words as SoundWord[], from, unsure };
 }
 
@@ -75,13 +76,20 @@ export function judgePiece(lp: LogProbs, sound: PieceSound, munfasil: 2 | 4, cou
  *  quiet of its own at both ends, so a real pause is about 0.4 s longer. */
 const SHORT_GAP_S = 0.25;
 
-/** Without what was judged on a word at a cut that may lie inside it. */
-export function trimEdges(piece: PieceTajweed, input: PieceInput, before: PieceInput | undefined, after: PieceInput | undefined): PieceTajweed {
-  const first = !!before && input.t0 - before.t1 < SHORT_GAP_S;
-  const last = !!after && after.t0 - input.t1 < SHORT_GAP_S;
-  if (!first && !last) return piece;
-  const [from, to] = piece.span;
-  return { ...piece, weighed: piece.weighed.filter((w) => !(first && w.refIndex === from) && !(last && w.refIndex === to - 1)) };
+/** How many words at a piece's edge to leave alone, for what lies beyond it.
+ *  Two when that was voice nobody could place: it may be the rest of the word,
+ *  and then the word before it is pressed too. */
+function atEdge(beyond: PieceRecord | undefined, gap: number): number {
+  if (!beyond) return 0;
+  if (beyond.kind === "unclear" || beyond.input.failed) return 2;
+  return gap < SHORT_GAP_S ? 1 : 0;
+}
+
+/** Without what was judged on words that may have been cut in two. */
+export function trimEdges(piece: PieceTajweed, own: PieceInput, before: PieceRecord | undefined, after: PieceRecord | undefined): PieceTajweed {
+  const from = piece.span[0] + atEdge(before, own.t0 - (before?.input.t1 ?? 0));
+  const to = piece.span[1] - atEdge(after, (after?.input.t0 ?? 0) - own.t1);
+  return { ...piece, weighed: piece.weighed.filter((w) => w.refIndex >= from && w.refIndex < to) };
 }
 
 /**

@@ -139,7 +139,7 @@ export class TajweedPass {
     const pieces = follow.pieces;
     const heard = pieces.flatMap((p, i) => {
       const own = this.book.get(p.input.id);
-      return own ? [trimEdges(own, p.input, pieces[i - 1]?.input, pieces[i + 1]?.input)] : [];
+      return own ? [trimEdges(own, p.input, pieces[i - 1], pieces[i + 1])] : [];
     });
     const report = tajweedReport(heard);
     return report.places.length ? report : null;

@@ -214,17 +214,18 @@ updated.
   munfaṣil madds, 15 of 58 missing qalqalahs, 12 of 94 clear noons where
   ikhfāʾ belongs and 4 of 11 short natural madds, with 1 remark on something
   that was right. On 7 reciters it is not known to have been trained on (271
-  minutes) it remarked on 14 of 5 804 places, and on 7 of 152 munfaṣil madds,
-  all in one reciter's voice. On 55 recordings by ordinary reciters on their
-  own devices, in clips a listener had found no mistake in, it remarked on 4
-  of 586 places. Muttaṣil, lāzim, shaddah and idghām have not been measured on
-  real slips. It would rather stay silent than be wrong. The first and last
-  word of a verse are mostly judged only when you pause for about a second
-  between verses. It never says a madd was too long, does not judge the madd
-  at a stop (2, 4 and 6 are all right), nor heavy and light letters, nor
-  makharij. Ghunnah, iqlāb and ikhfāʾ shafawī are judged but not shown until a
-  teacher has listened to the places it flags. Madd munfaṣil is only judged
-  for who chose 4 to 5 counts in Options.
+  minutes) it remarked on 13 of 5 632 places, and on 7 of 150 munfaṣil madds,
+  all in one reciter's voice. On 55 recordings from a public set of recitation
+  mistakes, in clips a listener had marked no mistake in, it remarked on 4 of
+  563 places and on 1 of 15 munfaṣil madds; 11 of the 55 got no verdict at
+  all. Muttaṣil, lāzim, shaddah and idghām have not been measured on real
+  slips. It would rather stay silent than be wrong. The first and last word of
+  a verse are mostly judged only when you pause for about a second between
+  verses. It never says a madd was too long, does not judge the madd at a stop
+  (2, 4 and 6 are all right), nor heavy and light letters, nor makharij.
+  Ghunnah, iqlāb and ikhfāʾ shafawī are judged but not shown until a teacher
+  has listened to the places it flags. Madd munfaṣil is only judged for who
+  chose 4 to 5 counts in Options.
 - On a phone the tajweed model is off until it has been tried on real phones
   (open the page once with `?tajweed=on` to try it).
 - The model downloads once (about 67 MB; the vowel model on a computer about

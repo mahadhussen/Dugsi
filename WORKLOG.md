@@ -116,14 +116,15 @@ Node i stället för webbläsaren.
 
 | Ljud | Ställen | Anmärkningar |
 |---|---|---|
-| 7 osedda läsare, 22 korta suror (här hittades och rättades felen) | 2 310 | 6 (0,26 %) |
-| 7 osedda läsare, sura 67, 69, 78, 79, 80 (orörda före mätningen) | 3 494 | 8 (0,23 %) |
-| 55 inspelningar av vanliga läsare på egna enheter, klipp som en lyssnare godkänt | 586 | 4 (0,7 %) |
+| 7 osedda läsare, 22 korta suror (här hittades och rättades felen) | 2 244 | 6 (0,27 %) |
+| 7 osedda läsare, sura 67, 69, 78, 79, 80 (orörda före första mätningen) | 3 388 | 7 (0,21 %) |
+| 55 inspelningar ur `sobolev210/quran-recitation-errors`, klipp där lyssnaren inte märkt något fel | 563 | 4 (0,7 %) |
 
-Munfasil för sig: 7 av 152, alla hos Khalid Jalil. Örat mätte dem till 1,6 till 2,4
-räkningar och andra av hans munfasil till 5 till 13. Ingen har lyssnat på vilket
-som stämmer, så de räknas som möjliga falska. 16 av 181 suraläsningar fick minst en anmärkning. I användarnas korta klipp (oftast
-under tio sekunder) blev det ingen tajweeddom alls i 285 av 451.
+Munfasil för sig: hos mästarna 7 av 150, alla hos Khalid Jalil, och i de öppna
+klippen 1 av 15. Örat mätte Jalils sju till 1,6 till
+2,4 räkningar och andra av hans munfasil till 5 till 13. Ingen har lyssnat på
+vilket som stämmer, så de räknas som möjliga falska. 15 av 181 suraläsningar
+fick minst en anmärkning. I de öppna klippen (oftast under tio sekunder) blev det ingen tajweeddom alls i 285 av 451.
 
 159 elever, 5:109, experten i QDAT. **Alla fel experten hörde räknas**, också de
 örat inte kunde döma:
@@ -146,7 +147,7 @@ något för goda.
   ord hette idgham och imalan i 11:41 shaddah. Tre madd rättade i färgtabellen.
 - Falska anmärkningar i andetagets kant: bitarna var klippta så tätt att
   qalqalahns studs inte följde med. Heisenbergs 21 på 3 166 ställen (samma ljud,
-  samma suror) blev 6 på 2 310.
+  samma suror) blev 6 på 2 244.
 - Texten sade emot sig själv ("hold it for about 2. You held it for about 2."),
   munfasil räknades som kontrollerad fast den inte kunde ge en anmärkning, skälen
   till utebliven kontroll var fel och reglaget stod på utan att göra något.
@@ -156,16 +157,23 @@ anmärkningar föll på en läsare "som läser den på två". Det var en förkla
 ingen mätt. Rättad, med tre småfel: väntan i 30 s på ljud som redan kastats,
 oläslig "You" i mörkt läge, och användarnas nivå som bara stod här.
 
-**Priset för kantregeln: tyst vid versslut.** Hos mästarna dömdes 71 av 482
+**Naadirs dom** (`de866b5`): NOT CLEAN på texten om vokalerna (PR 10, se runda
+7), och en falsk anmärkning när ett ord delas mitt i. Qurashi 2:13, as-sufahaa:
+resten av ordet blev en egen bit som inte kunde placeras, och madden dömdes som
+för kort. Nu döms inte de två närmaste orden mot en bit som inte kunde placeras,
+och inte heller grannen till ett ord som längdtaket klippt. Allt ovan är ommätt
+efter det. Inget elevfel tappades.
+
+**Priset för kantregeln: tyst vid versslut** (mätt av Heisenberg på `95e05c2`). Hos mästarna dömdes 71 av 482
 versslut med qalqalah (15 %), mot 84 % inne i versen. Med en sekunds paus mellan
 verserna dömdes 14 av 14, med en halv sekund 3 av 14. Det står nu på `/about`.
 Lägre `SHORT_GAP_S` ger dem tillbaka, men då måste de falska mätas om.
 
 **Beslut längs vägen.**
-- Ghunnah hålls tillbaka: hos riktiga användare flaggades 22 av 79 ställen som en
+- Ghunnah hålls tillbaka: i de öppna klippen flaggades 22 av 79 ställen som en
   lyssnare godkänt. Antingen är det elevernas vanligaste fel eller vårt.
   NEEDS-DECISION 11.
-- Iqlab och ikhfa shafawi hålls också tillbaka: hos riktiga användare flaggades 2
+- Iqlab och ikhfa shafawi hålls också tillbaka: i de öppna klippen flaggades 2
   av 3 iqlab, och för ikhfa shafawi finns inga märkta elevfel alls.
 - Munfasil: förval två räkningar, alltså ingen anmärkning, eftersom båda
   längderna är kända läsningar. Den som lärt sig 4 till 5 väljer det i Options.

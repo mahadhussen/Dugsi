@@ -157,7 +157,8 @@ public/sounds/<sura>.json ─► expectedSound (så ska orden låta, andetag fö
 - `lib/tajweed/piece.ts` avgör vad som får dömas: bara placerade bitar, aldrig
   ord som hördes som något annat eller deras grannar, aldrig kantordet där
   tystnaden mot nästa bit är så kort att den kan ligga inne i ordet, aldrig
-  orden där två verser möts i samma andetag. En anmärkning står bara om varje
+  orden där två verser möts i samma andetag, aldrig de två orden närmast en bit
+  som inte kunde placeras (den kan vara resten av ordet). En anmärkning står bara om varje
   gång ordet sades hittade felet. `lib/listen/tajweed-pass.ts` kör modellen när de andra två
   är lediga, högst 30 s efter stopp.
 - `components/TajweedReview.tsx` visar anmärkningarna, `lib/tajweed/remark.ts`
