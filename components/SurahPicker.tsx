@@ -5,7 +5,7 @@ import { useBookmarks } from "@/lib/bookmarks";
 import { SURAHS } from "@/lib/quran";
 import { JUZ } from "@/lib/quran/juz";
 import type { Goto, Range, SearchIndex } from "@/lib/quran/search";
-import { translationOf, type Lang } from "@/lib/quran/translations";
+import { TRANSLATIONS, translationOf, type Lang } from "@/lib/quran/translations";
 import { useSettings } from "@/lib/settings";
 import { NavIcon } from "./BottomNav";
 import Sheet from "./Sheet";
@@ -37,7 +37,7 @@ export default function SurahPicker({ current, onSelect }: { current: number; on
   if (!open) return null;
   const close = () => setOpen(false);
   return (
-    <Sheet title="Find in the Quran" onClose={close}>
+    <Sheet title="Find in the Quran" onClose={close} wide>
       <Finder
         current={current}
         onOpen={(surah, verse) => {
@@ -87,7 +87,10 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
   const [shown, setShown] = useState(PAGE_SIZE);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const lang = useSettings().translationLang;
+  // Which translation is searched; the one being read, until another is picked.
+  const reading = useSettings().translationLang;
+  const [picked, setPicked] = useState<Lang | null>(null);
+  const lang = picked ?? reading;
 
   // Typing stays smooth: the results follow a moment behind.
   const asked = useDeferredValue(query).trim();
@@ -154,18 +157,37 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
             ))}
           </div>
         )}
+        {words && (
+          <div role="group" aria-label="Search the translation in" className="mt-3 grid grid-cols-3 gap-2">
+            {TRANSLATIONS.map((t) => (
+              <button
+                key={t.id}
+                lang={t.id}
+                aria-pressed={lang === t.id}
+                onClick={() => {
+                  setPicked(t.id);
+                  setShown(PAGE_SIZE);
+                  list.current?.scrollTo({ top: 0 });
+                }}
+                className={`h-11 rounded-xl border-2 px-2 text-base font-bold transition-colors ${lang === t.id ? "border-gold bg-gold/15 text-ink" : "border-ink/15 text-ink/70 hover:border-ink/30"}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto">
         {asked === "" ? (
           tab === "surah" ? (
-            <ul>
+            <ul className="lg:grid lg:grid-cols-2">
               {SURAHS.map((s) => (
                 <SurahRow key={s.id} id={s.id} on={s.id === current} onOpen={onOpen} />
               ))}
             </ul>
           ) : tab === "juz" ? (
-            <ul>
+            <ul className="lg:grid lg:grid-cols-2">
               {JUZ.map(([surah, ayah], i) => (
                 <li key={i}>
                   <PlaceRow title={`Juz ${i + 1}`} sub={`Starts at ${nameOf(surah)} ${surah}:${ayah}`} onClick={() => onOpen(surah, ayah)} />
@@ -250,7 +272,7 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
             )}
             {nothing && (
               <Note>
-                Nothing found for “{asked}”.{lang !== "en" && ` Translations are searched in ${translationOf(lang).label}.`}
+                Nothing found for “{asked}” in the Arabic or in {translationOf(lang).label}. Try another language above.
               </Note>
             )}
           </>

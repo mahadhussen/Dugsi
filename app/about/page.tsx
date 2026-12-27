@@ -22,7 +22,7 @@ interface Source {
 const DATA: Source[] = [
   {
     name: "Tanzil Project",
-    what: "The Saheeh International English translation, and the transliteration (via quran-json). Also the Quran text with full vowel marks that the vowel checker compares your voice with (Tanzil Quran Text, Simple Plain, Version 1.1); that text is never shown.",
+    what: "The Saheeh International English translation, the transliteration (via quran-json), and where each juz begins (Quran metadata 1.0). Also the Quran text with full vowel marks that the vowel checker compares your voice with (Tanzil Quran Text, Simple Plain, Version 1.1); that text is never shown.",
     licence: "Copyright (C) 2007-2026 Tanzil Project. Creative Commons Attribution 3.0 — text must stay unmodified and link back to tanzil.net",
     url: "https://tanzil.net",
     note: "Dugsi shows the text verbatim; nothing is edited.",
