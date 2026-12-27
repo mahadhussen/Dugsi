@@ -23,8 +23,8 @@ app says so on screen.
 1. **Recitation accuracy.** You recite into the mic; your voice is cut at your
    pauses and heard by Tarteel's Quran model on the device (see 17), and each
    word is laid against the verified Uthmani text by a deterministic follower.
-   Every word is marked **correct / nearly / wrong / skipped**, or faded
-   **not heard** when there was voice the model could not make out.
+   Every word is marked **correct / nearly / wrong / skipped**, or grey with a dashed
+   line, **not heard**, when there was voice the model could not make out.
 1b. **Every dua in Hisn al-Muslim, with sound.** 267 items in Arabic with
    transliteration, English and a recording. The app works out from the prayer
    times which ones belong to this moment (morning adhkar, after Dhuhr, before
@@ -71,14 +71,14 @@ app says so on screen.
    you choose a call-to-prayer recording and listen whenever you like.
 
 7. **Vowels too.** A word with the right letters but a wrong fatha, damma or
-   kasra is marked yellow ("wrong vowel: you said مَالِكُ (damma, the text has
+   kasra is marked gold ("wrong vowel: you said مَالِكُ (damma, the text has
    kasra)"). On a computer a second Quran model weighs the short vowels
    against the sound (`lib/follow/vowel-judge.ts`); on a phone the vowels the
    listening model wrote are compared (`lib/follow/harakat.ts`). The result
    says which of the two was used, and on what (graphics chip or processor).
 8. **Live following.** While you recite, the green flows along the words you
    are saying; once a piece is judged, words said right stay green, words
-   said as another turn yellow and skipped words grey; added
+   said as another turn gold and skipped words grey; added
    words are counted in a running tally. It is deliberately conservative (a
    word is only flagged once a later word clearly matched), a re-read word turns
    green again, and the full alignment at the end has the final say. Can be
@@ -118,10 +118,10 @@ app says so on screen.
     voice is cut at your pauses and each piece is heard by Tarteel's open
     **whisper-tiny-ar-quran** (Apache-2.0) in a background worker — on the
     graphics chip where the browser allows it — and laid against the text by a
-    deterministic follower (`lib/follow`). Words turn green, yellow or red a
+    deterministic follower (`lib/follow`). Words turn green, gold or grey a
     second or two after each pause, and when a verse was not caught and you
     carry on, the follower finds you in the next one. A stretch where there was
-    voice but the model heard nothing is shown faded and **never counted as
+    voice but the model heard nothing is shown grey with a dashed line and **never counted as
     skipped**; only a verse nobody said is. The verdict is ready the moment the
     last piece is decoded. Without the model (switched off, or it cannot run)
     the browser's speech service listens instead, as before.
@@ -147,7 +147,7 @@ app says so on screen.
     a surah, pick a Sheikh, then Listen or Recite); the Quran page has one
     Listen/Recite switch, a docked player or mic, and an Options sheet of
     plain switches. Recitation colours the letters themselves: green said
-    right, yellow nearly, red wrong, grey skipped; while listening, the word
+    right, a softer green nearly, gold wrong, grey skipped; while listening, the word
     the Sheikh is reciting turns green. Hidden verses in
     memorisation mode become empty ruled lines with only the markers left.
     Translation, transliteration and tajweed colouring are plain switches in

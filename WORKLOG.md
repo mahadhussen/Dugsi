@@ -106,6 +106,23 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-27 Fel, överhoppade och ohörda ord går att se
+
+Mahad sa ja till guldbrunt för fel i ljust läge och tydligare grå ord.
+
+- Ny färg `--wrong` för fel ord: `#9e5b00` i ljust läge (förut `--warn`, 2,4 mot
+  sidan, nu 5,2), samma gula som förut i mörkt. `--warn` är kvar för ringar och
+  staplar och i blandningen för "nästan rätt".
+- `--muted` är mörkare i ljust läge (3,5 till 5,1) och ljusare i mörkt (4,6 till
+  5,2). Den färgar också staplarna för nya suror i listan över suror.
+- Ord som inte hördes är inte längre genomskinliga (1,9 och 2,3) utan grå med ett
+  streckat understryk. Strecket behövs: för den som är rödgrönt färgblind ser
+  grått och grönt likadana ut. Överhoppade ord har kvar sina prickar.
+- Appens texter säger guld och grått i stället för gult, rött och blekt. Startsidan
+  lovade rött, men inget ord på sidan blir rött.
+- Misstagslistan: det hörda ordet är isolerat (U+2068, U+2069), annars hamnade
+  siffran i "4×" inne i det arabiska citatet.
+
 ## 2026-12-27 Mörkare grönt, sidnumret, gul och röd text
 
 Mahad sa ja till de tre punkter som var kvar efter PR 15.

@@ -67,8 +67,9 @@
   /* the text of a verdict: at least 4.5:1 on every background (test/contrast.test.ts) */
   --good: #10774e;
   --bad: #b92d22;
+  --wrong: #9e5b00; /* a word said wrong; --warn is for rings and charts */
   --warn: #d59a00;
-  --muted: #8f877c;
+  --muted: #736c62;
   --track: #e7dfcd;
   --chart-text: #5a4f43;
   --chart-0: #ece4d2;
@@ -111,8 +112,9 @@
 
   --good: #5ad39f;
   --bad: #ff7b6e;
+  --wrong: #f5c451;
   --warn: #f5c451;
-  --muted: #8a847a;
+  --muted: #948d82;
   --track: #3a352e;
   --chart-text: #d5cdbf;
   --chart-0: #2e2a25;
@@ -307,7 +309,8 @@ body {
 }
 
 /* Recitation marks colour the letters themselves, like a teacher's pen:
-   green said right, yellow said wrong, grey skipped, faded not heard.
+   green said right, gold said wrong, grey and dotted skipped, grey and dashed
+   not heard. Grey and green look alike to a colour-blind eye, hence the lines.
    While reciting, the green flows along under the voice ("reading": passed,
    not judged yet), each word a step after the one before; once a piece is
    judged the word settles into its colour. */
@@ -331,8 +334,8 @@ body {
   color: color-mix(in srgb, var(--good) 70%, var(--warn));
 }
 .word-wrong {
-  color: var(--warn);
-  text-shadow: 0 0 0.5em color-mix(in srgb, var(--warn) 30%, transparent);
+  color: var(--wrong);
+  text-shadow: 0 0 0.5em color-mix(in srgb, var(--wrong) 30%, transparent);
 }
 .word-missing {
   color: var(--muted);
@@ -342,7 +345,8 @@ body {
 /* voice we could not make out: not a verdict, so no colour of judgement */
 .word-unclear {
   color: var(--muted);
-  opacity: 0.55;
+  text-decoration: underline dashed 0.05em var(--muted);
+  text-underline-offset: 0.35em;
 }
 /* a tajweed remark: a dotted line under the word, whatever colour it has */
 .word-remark {
