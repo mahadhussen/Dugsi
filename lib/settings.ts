@@ -4,6 +4,7 @@
 // mirrored in a `user_settings` row (last write wins by `updatedAt`).
 
 import { useSyncExternalStore } from "react";
+import { isLang, type Lang } from "./quran/translations";
 import { getSupabase } from "./supabase/client";
 
 export interface Settings {
@@ -29,6 +30,8 @@ export interface Settings {
   /** Show the translation / transliteration under each verse of the mushaf. */
   showTranslation: boolean;
   showTranslit: boolean;
+  /** The language verses are translated to. */
+  translationLang: Lang;
   /** Under each dua: the words in Latin letters, and what they mean. */
   duaTranslit: boolean;
   duaTranslation: boolean;
@@ -58,6 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoStop: false,
   showTranslation: false,
   showTranslit: false,
+  translationLang: "en",
   duaTranslit: true,
   duaTranslation: true,
   duaSaved: [],
@@ -99,6 +103,7 @@ function sanitize(x: Partial<Settings> | null | undefined): Settings {
     autoStop: !!s.autoStop,
     showTranslation: !!s.showTranslation,
     showTranslit: !!s.showTranslit,
+    translationLang: isLang(s.translationLang) ? s.translationLang : "en",
     duaTranslit: s.duaTranslit !== false,
     duaTranslation: s.duaTranslation !== false,
     duaSaved: Array.isArray(s.duaSaved) ? [...new Set(s.duaSaved.filter((d) => Number.isInteger(d) && d >= 1 && d <= 267))] : [],

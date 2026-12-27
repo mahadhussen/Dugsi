@@ -405,7 +405,7 @@ export default function Reciter({
   // Words the reader has passed but no piece has judged yet glow green while
   // they read — each one a step after the one before, so the green flows
   // with the voice instead of jumping. Once judged they settle: green, or
-  // yellow / grey. A word keeps the step it was first lit with.
+  // gold / grey. A word keeps the step it was first lit with.
   const litSteps = useRef(new Map<number, number>());
   const liveStatuses = useMemo<Record<number, ViewStatus>>(() => {
     if (!follow) return {};

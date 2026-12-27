@@ -202,10 +202,18 @@ const FlowBlock = memo(function FlowBlock(p: FlowProps) {
               </p>
             )}
             {translation && (
-              <p className="mt-1 text-[13px] leading-relaxed text-paper-ink/70" dir="ltr">
-                <span className="mr-1 text-[10px] font-semibold text-paper-ink/70">{a.number}</span>
+              <p className="mt-1 text-[15px] leading-relaxed text-paper-ink/80" dir="ltr" lang={a.lang ?? "en"}>
+                <span className="mr-1 text-xs font-semibold text-paper-ink/70">{a.number}</span>
                 {translation}
               </p>
+            )}
+            {translation && a.notes && (
+              <details className="mt-1 text-sm text-paper-ink/70" dir="ltr">
+                <summary className="cursor-pointer font-semibold">Notes</summary>
+                <p className="whitespace-pre-line leading-relaxed" lang={a.lang}>
+                  {a.notes}
+                </p>
+              </details>
             )}
           </div>
         );

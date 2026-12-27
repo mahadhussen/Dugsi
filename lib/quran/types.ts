@@ -35,6 +35,10 @@ export interface Ayah {
   words: Word[];
   translit?: string;
   translation?: string;
+  /** The translator's notes, when there are any. */
+  notes?: string;
+  /** The language of the translation; English when absent. */
+  lang?: string;
 }
 
 export interface Surah {

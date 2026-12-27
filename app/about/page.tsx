@@ -1,3 +1,4 @@
+import { translationOf } from "@/lib/quran/translations";
 import Link from "next/link";
 import { BUILD_VERSION } from "@/lib/version";
 import PageHeader from "@/components/PageHeader";
@@ -31,6 +32,13 @@ const DATA: Source[] = [
     what: "Uthmani Quran text, Hafs ʿan ʿĀṣim (via quran-json).",
     licence: "Free to use with attribution",
     url: "https://quranenc.com",
+  },
+  {
+    name: "Swedish and Somali translations (quranenc.com)",
+    what: `What the verses mean. Svenska: ${translationOf("sv").by}. Soomaali: ${translationOf("so").by}.`,
+    licence: "Re-publishing allowed: unchanged, with the publisher, QuranEnc.com and the version named",
+    url: "https://quranenc.com/en/home/about",
+    note: "The text and the translators' notes are shown exactly as published.",
   },
   {
     name: "quran-json by Risan Bagja Pradana",

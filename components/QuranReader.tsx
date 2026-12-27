@@ -13,6 +13,7 @@ import OptionsSheet from "./OptionsSheet";
 import Legend from "./Legend";
 import { NavIcon, type IconName } from "./BottomNav";
 import { surahMeta, loadSurah, type Surah } from "@/lib/quran";
+import { withTranslation } from "@/lib/quran/translations";
 import { useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
 import { useReciter } from "@/lib/reciter-store";
 import { useReaderPosition } from "@/lib/reader-store";
@@ -73,7 +74,7 @@ function applyUrl(): void {
 /**
  * The Quran page: the printed mushaf with two ways to use it, Listen (the
  * Sheikh reads, words turn green) and Recite (you read, words turn green,
- * yellow or red). The surah and Sheikh are chosen on the home page and can be
+ * gold or grey). The surah and Sheikh are chosen on the home page and can be
  * changed from the header here.
  */
 export default function QuranReader() {
@@ -82,6 +83,8 @@ export default function QuranReader() {
   const settings = useSettings();
   const { user } = useAuth();
   const userId = user?.id ?? null;
+  // English is part of the text; another language is fetched only when shown.
+  const lang = settings.showTranslation ? settings.translationLang : "en";
   const pos = useReaderPosition();
 
   const [ready, setReady] = useState(false);
@@ -107,6 +110,7 @@ export default function QuranReader() {
   useEffect(() => {
     let cancelled = false;
     loadSurah(reading.surah)
+      .then((s) => withTranslation(s, lang))
       .then((s) => {
         if (!cancelled) {
           setSurah(s);
@@ -117,7 +121,7 @@ export default function QuranReader() {
     return () => {
       cancelled = true;
     };
-  }, [reading.surah]);
+  }, [reading.surah, lang]);
 
   // Where the reader left off (from their account, or this device).
   useEffect(() => {

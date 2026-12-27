@@ -5,6 +5,7 @@ import Sheet from "./Sheet";
 import { isHandheld, triedOnPhone } from "@/lib/crashGuard";
 import { TAJWEED_MODEL } from "@/lib/listen/tajweed-model";
 import { useSettings, updateSettings } from "@/lib/settings";
+import { TRANSLATIONS, translationOf } from "@/lib/quran/translations";
 import { useAuth } from "@/lib/supabase/AuthProvider";
 import { useReaderPosition } from "@/lib/reader-store";
 import { useBookmarks, toggleBookmark } from "@/lib/bookmarks";
@@ -46,7 +47,20 @@ export default function OptionsSheet({
     <Sheet title="Options" onClose={onClose} tall={false}>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Group title="On the page">
-          <Switch label="Translation" hint="English under each verse" on={settings.showTranslation} onChange={(v) => set({ showTranslation: v })} />
+          <Switch label="Translation" hint="What each verse means, under it" on={settings.showTranslation} onChange={(v) => set({ showTranslation: v })} />
+          <Row>
+            <fieldset>
+              <legend className="text-base font-bold text-ink">Language of the translation</legend>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {TRANSLATIONS.map((t) => (
+                  <Choice key={t.id} name="translation" on={settings.translationLang === t.id} onChange={() => set({ translationLang: t.id, showTranslation: true })}>
+                    <span lang={t.id}>{t.label}</span>
+                  </Choice>
+                ))}
+              </div>
+              <p className="mt-2 text-sm font-semibold text-ink/70">{translationOf(settings.translationLang).by}</p>
+            </fieldset>
+          </Row>
           <Switch label="Latin letters" hint="How to pronounce each verse" on={settings.showTranslit} onChange={(v) => set({ showTranslit: v })} />
           <Switch label="Tajweed colours" hint="Colour the rules of recitation" on={settings.showTajweed} onChange={(v) => set({ showTajweed: v })} />
           <Row>
@@ -112,15 +126,9 @@ export default function OptionsSheet({
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {([2, 4] as const).map((n) => (
-                    <label
-                      key={n}
-                      className={`relative flex min-h-[3rem] cursor-pointer items-center rounded-xl border-2 px-4 text-base font-bold focus-within:ring-2 focus-within:ring-gold ${
-                        settings.munfasil === n ? "border-gold bg-gold/15 text-ink" : "border-ink/15 text-ink/70"
-                      }`}
-                    >
-                      <input type="radio" name="munfasil" className="sr-only" checked={settings.munfasil === n} onChange={() => set({ munfasil: n })} />
+                    <Choice key={n} name="munfasil" on={settings.munfasil === n} onChange={() => set({ munfasil: n })}>
                       {n === 2 ? "2 counts" : "4 to 5 counts"}
-                    </label>
+                    </Choice>
                   ))}
                 </div>
               </fieldset>
@@ -152,6 +160,20 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 function Row({ children }: { children: React.ReactNode }) {
   return <div className="px-4 py-3">{children}</div>;
+}
+
+/** One of a few answers, only one of them on. */
+function Choice({ name, on, onChange, children }: { name: string; on: boolean; onChange: () => void; children: React.ReactNode }) {
+  return (
+    <label
+      className={`relative flex min-h-[3rem] cursor-pointer items-center justify-center rounded-xl border-2 px-3 text-base font-bold focus-within:ring-2 focus-within:ring-gold ${
+        on ? "border-gold bg-gold/15 text-ink" : "border-ink/15 text-ink/70"
+      }`}
+    >
+      <input type="radio" name={name} className="sr-only" checked={on} onChange={onChange} />
+      {children}
+    </label>
+  );
 }
 
 function Switch({ label, hint, on, disabled, onChange }: { label: string; hint?: string; on: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
