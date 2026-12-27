@@ -48,7 +48,7 @@ const isArabic = (s: string) => /[\u0600-\u06ff]/.test(s);
 const words = (s: string) => s.split(/[^\p{L}\p{N}\p{M}]+/u).filter(Boolean);
 
 /** Words people add that say nothing about which dua they mean. */
-const FILLER = new Set(words(foldLatin("dua duas duaa duaas dhikr zikr adhkar the a an for to of on when what how say i you my do and can cant cannot not över för när jag vid inför om att en ett på min mina mitt al ul el medan under med mot till av från i den det de som är vad ska man säga säger be ber läsa kan inte har någon gå går supplication supplications from with during against at by is it me go goes going went get gets getting someone somebody somebodys take takes taking ta tar sig mig dig vi we our us")));
+const FILLER = new Set(words(foldLatin("dua duas duaa duaas dhikr zikr adhkar the a an for to of on when what how say i you my do and can cant cannot not över för när jag vid inför om att en ett på min mina mitt al ul el medan under med mot till av från i den det de som är vad ska man säga säger be ber läsa kan inte har någon gå går supplication supplications from with during against at by is it me go goes going went get gets getting someone somebody somebodys take takes taking ta tar sig mig dig vi we our us han hon he she känns feels feel")));
 /** Compounds: "morgonadhkar", "resedua", "kvällsbön". */
 const TAILS = /^(.{3,}?)s?(?:adkar|dikr|dikir|duan|duur|dua|bunin|bun)$/;
 /** The endings a word may have beyond the one looked for, as foldLatin writes them. */
@@ -141,9 +141,9 @@ function read(query: string): Asked {
   const arabic = isArabic(query);
   // Swedish words that would read as other ones without their dots: "ånger" as
   // anger, "klär" as klar (done), "dör" (dies) as dörr and door; "hem" as him;
-  // "svårt" (difficult) as svart, black magic;
+  // "svårt" (difficult) as svart, black magic; "boss" as bus;
   // "resa sig" (get up) as a journey. "Hem" is also the way there, which "home" is not.
-  const all = words(arabic ? foldArabic(query) : foldLatin(query.normalize("NFC").replace(/ånger/gi, "repentance").replace(/(?<!\p{L})klär(?!\p{L})/giu, "klä").replace(/(?<!\p{L})dör(?!\p{L})/giu, "död").replace(/\bresa (?:mig|sig)\b/gi, "rising").replace(/(?<!\p{L})svårt att(?!\p{L})/giu, " ").replace(/(?<!\p{L})svår(?:t|a|are|ast)?(?!\p{L})/giu, "difficult").replace(/\bg[eo]t(?:s|ting|ten)? up(?= from (?:the |my )?(?:ruk|bow))/gi, "rising").replace(/\bg[eo]t(?:s|ting|ten)? up\b/gi, "wake").replace(/(?<!\p{L})hem(?!\p{L})/giu, "back home")));
+  const all = words(arabic ? foldArabic(query) : foldLatin(query.normalize("NFC").replace(/ånger/gi, "repentance").replace(/(?<!\p{L})klär(?!\p{L})/giu, "klä").replace(/(?<!\p{L})dör(?!\p{L})/giu, "död").replace(/\bresa (?:mig|sig)\b/gi, "rising").replace(/(?<!\p{L})svårt att(?!\p{L})/giu, " ").replace(/(?<!\p{L})svår(?:t|a|are|ast)?(?!\p{L})/giu, "difficult").replace(/\bg[eo]t(?:s|ting|ten)? up(?= from (?:the |my )?(?:ruk|bow))/gi, "rising").replace(/\bg[eo]t(?:s|ting|ten)? up\b/gi, "wake").replace(/\bboss\b/gi, "chef").replace(/(?<!\p{L})hem(?!\p{L})/giu, "back home")));
   const ways = new Set(all.flatMap((w) => wayOf.get(w) ?? []));
   if (ways.has("leave")) ways.delete("enter"); // "komma ut", "coming out of"
   if (ways.has("back")) ways.delete("enter"); // "komma tillbaka", "komma hem"
@@ -264,6 +264,9 @@ export function searchDuas(query: string, among: Dua[] = DUAS): Dua[] {
   const pool = entries().filter((e) => allowed.has(e.dua.id));
   const asked = read(q);
   const { arabic, ways } = asked;
+  // "svårt sjuk", "svår sorg": the illness or the grief is what is asked for.
+  const subject = asked.words.filter((w) => w !== foldLatin("difficult"));
+  if (subject.some((w) => entries().some((e) => best(e.tags, w, 1, 0) > 0))) asked.words = subject;
   // "zzz" is no word, however it folds.
   if (/^(.)\1{2,}$/u.test(q.toLowerCase())) return [];
   if (asked.words.length === 0 && ways.size === 0) return /[\p{L}\p{N}]/u.test(q) ? among : [];
