@@ -1,0 +1,85 @@
+// The cleaning rules for the Hisn al-Muslim source text. Pure functions: the
+// words themselves are never changed, only the source's own markup around them.
+
+/** Split "(main)(note)(note)" into its top-level bracket groups. */
+export function groups(s) {
+  const out = [];
+  let depth = 0;
+  let cur = "";
+  let bare = "";
+  for (const ch of s) {
+    if (ch === "(") {
+      if (depth === 0 && bare.trim()) out.push(bare.trim());
+      if (depth === 0) bare = "";
+      if (depth > 0) cur += ch;
+      depth++;
+    } else if (ch === ")") {
+      if (depth === 0) continue;
+      depth--;
+      if (depth === 0) {
+        out.push(cur.trim());
+        cur = "";
+      } else cur += ch;
+    } else if (depth > 0) cur += ch;
+    else bare += ch;
+  }
+  if ((cur + bare).trim()) out.push((cur + bare).trim());
+  return out.filter((g) => g && !/^[.\s'’]+$/.test(g));
+}
+
+const COUNT_EN = /[([]*\s*(?:recite )?(?:three|four|seven|ten|\d+|one hundred|thirty-three|thirty-four)\s*times?[^)\]]*[)\]]*\.?/gi;
+
+/** "AA" is the source's ʿayn, "/" its hamza. */
+export function latin(s) {
+  return s
+    .replace(/AA/g, "ʿ")
+    .replace(/(?<=[a-zʿ])\/(?=[a-z])/gi, "ʾ")
+    .replace(/(?<=[a-z])\/(?=[\s,.]|$)/gi, "ʾ")
+    .replace(/([a-zʿ])- (?=[a-zʿ])/gi, "$1-")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.!])/g, "$1")
+    .replace(/,(?=\S)/g, ", ")
+    .trim();
+}
+export const sentence = (s) => s.replace(/^[\s'‘"’.]+|[\s'‘"’]+$/g, "").replace(/^(ʿ?)([a-z])/, (_, a, b) => a + b.toUpperCase());
+
+export function english(s) {
+  return s
+    .replace(/\bangles\b/g, "angels")
+    .replace(/\bit’s\b/g, "its")
+    .replace(/Allaah/g, "Allah")
+    .replace(/AA/g, "ʿ")
+    .replace(/\bfor usand\b/g, "for us and")
+    .replace(/([.!?])(?=[A-Z])/g, "$1 ")
+    // The source's fonts drew "peace be upon him" as the letter u, and ﷺ as nothing.
+    .replace(/\b(Moosa|Easa|Ibraheem) u\b/g, "$1 (peace be upon him)")
+    .replace(/to Allah \(al\) has/, "to Allah. “Al” has")
+    .replace(/<<\s*/g, "")
+    .replace(/\bcommited\b/g, "committed")
+    .replace(/([,:;])(?=[A-Za-z])/g, "$1 ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+export const uncount = (s) => s.replace(COUNT_EN, " ").replace(/\s+/g, " ").replace(/\s+([,.])/g, "$1").trim();
+
+const AR_COUNT = /\(?\s*(?:ثلاث|ثَلاَث|سَبْع|سبع|عشر|عَشْر|أربع|مائة|مِائَة)[^()]*?(?:مر|مَر)[^()]*\)?\s*\.?\s*$/u;
+export function arabic(s) {
+  let t = s.replace(/ـ/g, "").replace(/\s+/g, " ").trim();
+  // The source closes each invocation in (( )); keep only what is inside when
+  // the whole text is one such block.
+  t = t.replace(AR_COUNT, "").trim();
+  t = t.replace(/^\(+\s*\.?/, "").replace(/\s*\)+\s*\.?\s*$/, "").trim();
+  t = t.replace(/\(\(|\)\)/g, "").replace(/,/g, "،").replace(/[ \t]+([،.\])])/g, "$1");
+  return tidyArabic(t);
+}
+
+/** Spacing and the end of the line; keeps line breaks. */
+export function tidyArabic(s) {
+  return s
+    .replace(/صلى الله عليه وسلم/g, "ﷺ")
+    .replace(/لَاَ/g, "لَا")
+    .replace(/([،:])(?=[^\s\d])/gu, "$1 ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/[ \t.،]+$/gm, "")
+    .trim();
+}

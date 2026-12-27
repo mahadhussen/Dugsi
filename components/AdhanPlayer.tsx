@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { claimSound } from "@/lib/sound-focus";
 import { ADHANS, DEFAULT_ADHAN_ID, getAdhan } from "@/lib/adhan-audio";
 
 const STORAGE_KEY = "dugsi:adhan";
@@ -27,8 +28,12 @@ export default function AdhanPlayer() {
   // One audio element, wired once.
   useEffect(() => {
     const a = new Audio();
+    const stop = () => a.pause();
     a.preload = "none";
-    a.onplay = () => setPlaying(true);
+    a.onplay = () => {
+      claimSound(stop);
+      setPlaying(true);
+    };
     a.onpause = () => setPlaying(false);
     a.onended = () => setPlaying(false);
     a.onplaying = () => setStatus("idle");
