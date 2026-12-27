@@ -126,3 +126,41 @@ export function reEnableWhisper(): void {
     /* ignore */
   }
 }
+
+/**
+ * Whether the vowel model is switched on for this phone. ?vowels=on switches
+ * it on, ?vowels=off off (and forgets a crash). The address is used once and
+ * then taken out of the bar: a page killed for memory is loaded again from the
+ * same address, which would switch the model straight back on. For the same
+ * reason "on" does nothing after a crash until the crash is forgotten.
+ */
+export function vowelsOnPhone(): boolean {
+  const ls = storage();
+  if (!ls) return false;
+  try {
+    const url = new URL(window.location.href);
+    const asked = url.searchParams.get("vowels");
+    if (asked !== null) {
+      url.searchParams.delete("vowels");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    }
+    if (asked === "on" && !ls.getItem(VOWELS_CRASHED_KEY)) ls.setItem(VOWELS_ON_PHONE_KEY, "1");
+    if (asked === "off") {
+      ls.removeItem(VOWELS_ON_PHONE_KEY);
+      ls.removeItem(VOWELS_CRASHED_KEY);
+    }
+    return ls.getItem(VOWELS_ON_PHONE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** The reciter wants to try the vowel model on this phone again after a crash. */
+export function retryVowelsOnPhone(): void {
+  try {
+    storage()?.removeItem(VOWELS_CRASHED_KEY);
+    storage()?.setItem(VOWELS_ON_PHONE_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+}

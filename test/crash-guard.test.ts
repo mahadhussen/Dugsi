@@ -35,6 +35,7 @@ import {
   reEnableWhisper,
   VOWELS_ON_PHONE_KEY,
   VOWELS_CRASHED_KEY,
+  vowelsOnPhone,
 } from "../lib/crashGuard";
 
 const T = 1_000_000_000_000; // fixed "now"
@@ -131,3 +132,54 @@ test("a page killed while the vowel model was being tried on the phone switches 
   reEnableWhisper();
 });
 
+
+/** The page's address, as a browser keeps it across a reload. */
+function at(url: string) {
+  const location = new URL(url);
+  const history = {
+    state: { tree: "next" },
+    replaceState(state: unknown, _title: string, to: string) {
+      assert.deepEqual(state, history.state, "the router's own state is kept");
+      location.href = new URL(to, location.href).href;
+    },
+  };
+  (globalThis as unknown as { window: unknown }).window = { location, history };
+  return location;
+}
+/** Open (or reload) the page: the guard first, then the switch, as Reciter does. */
+const visit = (now: number) => {
+  checkForPriorCrash(now);
+  return vowelsOnPhone();
+};
+
+test("?vowels=on is taken once: a killed page that reloads does not switch the vowel model on again", () => {
+  mem.clear();
+  asDevice(IPHONE, 5);
+  const url = at("https://dugsi.test/quran/?surah=1&vowels=on#a");
+  assert.equal(visit(T), true, "tried on this phone");
+  assert.equal(url.href, "https://dugsi.test/quran/?surah=1#a", "the rest of the address stays");
+  assert.equal(visit(T + 1), true, "an ordinary reload keeps it on");
+  markWhisperRunning();
+  // The tab is killed while the model runs, and the same address loads again.
+  assert.equal(visit(T + 2), false, "off after the crash");
+  assert.ok(mem.getItem(VOWELS_CRASHED_KEY), "and the screen can say why");
+  assert.equal(visit(T + 3), false, "and it stays off");
+});
+
+test("the old link opened again after a crash does not get past the guard", () => {
+  mem.clear();
+  asDevice(IPHONE, 5);
+  at("https://dugsi.test/quran/?vowels=on");
+  visit(T);
+  markWhisperRunning();
+  at("https://dugsi.test/quran/?vowels=on"); // the browser restored the address it was given
+  assert.equal(visit(T + 1), false);
+  assert.ok(mem.getItem(VOWELS_CRASHED_KEY));
+  // Trying again is a choice of its own: off forgets the crash, then on.
+  const url = at("https://dugsi.test/quran/?vowels=off");
+  assert.equal(visit(T + 2), false);
+  assert.equal(url.search, "");
+  assert.equal(mem.getItem(VOWELS_CRASHED_KEY), null);
+  at("https://dugsi.test/quran/?vowels=on");
+  assert.equal(visit(T + 3), true);
+});
