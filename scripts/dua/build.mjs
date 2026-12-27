@@ -7,6 +7,7 @@ import { arabic, english, groups, latin, sentence, tidyArabic, uncount, vocalise
 import { OVERRIDES } from "./overrides.mjs";
 import { LATIN, VOWELS } from "./corrections.mjs";
 import { CHAPTERS, TOPICS } from "./chapters.mjs";
+import { TITLES_AR } from "./titles-ar.mjs";
 import { fatiha } from "../../lib/quran/fatiha.ts";
 
 const at = (p) => new URL(p, import.meta.url);
@@ -160,7 +161,7 @@ const byName = (id) => out[Number(id) - 1].name;
 const chapters = Object.entries(CHAPTERS)
   .map(([n, [title, topic, words]]) => {
     if (!TOPICS.some((t) => t[0] === topic)) die(`chapter ${n}`, `unknown topic ${topic}`);
-    return { n: Number(n), title, topic, words };
+    return { n: Number(n), title, ar: TITLES_AR[n], topic, words };
   })
   .sort((a, b) => a.n - b.n);
 

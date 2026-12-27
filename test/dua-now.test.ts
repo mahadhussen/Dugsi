@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { duaNow } from "../lib/dua/now";
 import { prayerSlots } from "../lib/prayer-times";
-import { foldArabic, foldLatin, searchDuas, searchMoments } from "../lib/dua/search";
+import { CHAPTERS } from "../lib/dua";
+import { boneArabic, foldArabic, foldLatin, searchDuas, searchMoments } from "../lib/dua/search";
 
 const winter = (t: string) => new Date(`2026-12-27T${t}:00+01:00`);
 const summer = (t: string, day = "21") => new Date(`2026-06-${day}T${t}:00+02:00`);
@@ -94,4 +95,65 @@ test("everyday questions find something, whatever the language", () => {
   for (const q of asked) assert.ok(ids(q).length < 130, `${q}: ${ids(q).length}`);
   for (const [q, id] of [["دعاء السفر", 207], ["bryta fastan", 176], ["före maten", 178], ["nyser", 188], ["المطر", 172], ["morgonadhkar", 77], ["resedua", 207], ["دعاء الخروج من المنزل", 16], ["sick", 147]] as const) assert.ok(ids(q).slice(0, 12).includes(id), `${q}: ${ids(q)}`);
   for (const q of ["xyzzy", "kvantfysik", "برمجة"]) assert.equal(ids(q).length, 0, q);
+});
+
+/** The chapter of the first dua a search gives. */
+const first = (q: string) => searchDuas(q)[0]?.ch;
+
+test("the right dua comes first: into or out of, before or after", () => {
+  const asked: [string, number][] = [
+    ["lämna moskén", 14], ["ut ur moskén", 14], ["gå ut ur moskén", 14], ["på väg till moskén", 12],
+    ["efter bönen", 25], ["efter bön", 25], ["efter salah", 25], ["adhkar efter bönen", 25],
+    ["efter tvagning", 9], ["efter wudu", 9], ["efter adhan", 15], ["efter maten", 70],
+    ["efter äta", 70], ["innan bönen", 16], ["innan jag äter", 69], ["när jag ätit", 70],
+    ["dua efter mat", 70], ["bryta fastan", 68], ["resa hem", 105], ["komma hem från resa", 105],
+    ["ny bil", 95], ["lämna toaletten", 7], ["gå ut från toaletten", 7], ["gå ut från badrummet", 7],
+    ["mellan sujood", 20], ["sitta mellan sujud", 20], ["resa sig från ruku", 18], ["innan salam", 24],
+    ["after eating", 70], ["after the prayer", 25], ["leaving the mosque", 14], ["leaving the toilet", 7],
+    ["leaving bathroom", 7], ["between sujood", 20], ["rising from ruku", 18], ["after rain", 65],
+    ["efter regn", 65], ["before sleep", 28], ["visiting graves", 60], ["jag är orolig", 34],
+    ["kan inte sova", 28], ["before eating", 69], ["mardröm", 31], ["ånger", 44],
+    ["angry", 82], ["åskväder", 62], ["flygplan", 95], ["driving", 95],
+    ["toan", 6], ["jumma", 107], ["sick person", 49], ["sujood", 19],
+    ["ruku", 17], ["rain", 64], ["new moon", 67], ["svart magi", 27],
+    ["دعاء يوم عرفة", 119], ["دعاء عرفة", 119], ["كفارة المجلس", 85], ["دعاء ختم المجلس", 85],
+    ["دعاء نزول المطر", 64], ["دعاء القلق", 30], ["دعاء الاستفتاح", 16], ["التشهد", 22],
+    ["الصلاة الابراهيمية", 23], ["دعاء زيارة القبور", 60], ["دعاء زيارة المريض", 49], ["دعاء الرجوع من السفر", 105],
+    ["دعاء الركوب", 95], ["دعاء ركوب الدابة", 95], ["دعاء رؤية الهلال", 67], ["دعاء الفزع", 126],
+    ["دعاء هبوب الريح", 61], ["دعاء صلاة الاستخارة", 26], ["دعاء سجود التلاوة", 21], ["دعاء بين السجدتين", 20],
+    ["دعاء المسافر", 96], ["دعاء المسافر للمقيم", 100], ["دعاء من استصعب عليه أمر", 43], ["دعاء قنوت الوتر", 32],
+    ["دعاء الذهاب إلى المسجد", 12], ["دعاء لبس الثوب الجديد", 3], ["دعاء الضيف", 71], ["دعاء العطس", 77],
+    ["دعاء للمتزوج", 79], ["دعاء الجماع", 81], ["دعاء قبل الجماع", 81], ["دعاء دخول السوق", 98],
+    ["دعاء صياح الديك", 110], ["دعاء التعزية", 57], ["دعاء دفن الميت", 59], ["فضل التسبيح", 130],
+    ["دعاء الدخول إلى المنزل", 11], ["دعاء الدخول للمسجد", 13], ["دعاء الخروج من الحمام", 7], ["دعاء الخروج من البيت", 10],
+    ["دعاء لقاء العدو", 36], ["دعاء الظالم", 37], ["دعاء الأرق", 30], ["دعاء الحلم", 31],
+    ["دعاء الرؤيا", 31], ["دعاء الصفا والمروة", 118], ["دعاء المولود", 47], ["دعاء الشفاء", 49],
+    ["دعاء الالم", 124], ["أذكار الاستيقاظ من النوم", 1], ["دعاء الاستيقاظ من النوم", 1], ["دعاء النوم", 28],
+    ["أذكار الأذان", 15], ["دعاء بعد الأذان", 15], ["دعاء بعد السلام", 25], ["اذكار بعد السلام من الصلاة", 25],
+  ];
+  const wrong = asked.filter(([q, ch]) => first(q) !== ch).map(([q, ch]) => `${q}: ${first(q)}, not ${ch}`);
+  assert.deepEqual(wrong, []);
+});
+
+test("every Arabic heading of the book leads to its own chapter", () => {
+  // 4 and 101 use the same words as 3 and 100, turned round.
+  const wrong = CHAPTERS.filter((c) => first(c.ar) !== c.n).map((c) => c.n);
+  assert.deepEqual(wrong, [4, 101]);
+});
+
+test("the Quran's own spelling is found from a phone's", () => {
+  assert.equal(boneArabic("ٱلسَّمَٰوَٰتِ"), boneArabic("السماوات"));
+  assert.equal(boneArabic("ءَاتِنَا"), boneArabic("آتنا"));
+  for (const [q, id] of [
+    ["ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة", 235], ["إن في خلق السماوات والأرض واختلاف الليل والنهار", 4], ["آمن الرسول بما أنزل إليه من ربه", 101], ["قل أعوذ برب الناس", 76],
+    ["قل أعوذ برب الفلق", 76], ["وسع كرسيه السماوات والأرض", 71], ["لا تأخذه سنة ولا نوم", 71], ["من شر الوسواس الخناس", 76],
+    ["ربنا اتنا", 235], ["الحمد لله", 1], ["إنا لله وإنا إليه راجعون", 154],
+  ] as const) assert.ok(ids(q).includes(id), q);
+  // الهم, worry, is not اللهم.
+  assert.ok(ids("دعاء الهم").length < 10);
+});
+
+test("what is no question finds nothing", () => {
+  for (const q of ["asdfgh", "qwerty", "zzz", "ققققق", "12345", "ikea", "pizza", "fotboll", "window", "laylatul qadr", "كرة القدم", "بيتزا", "???", "-"]) assert.deepEqual(ids(q), [], q);
+  assert.equal(ids("77")[0], 77);
 });

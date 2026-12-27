@@ -58,6 +58,24 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-27 Dua: Naadirs villkor (runda 3)
+
+Runda 2 gav NOT CLEAN, fem fel: fyra i sökningen, ett i spelaren. Texten höll.
+- **Sökningen omskriven.** Arabiska rangordnas nu som latinska bokstäver, med
+  samma lösare sökning på hela meningar. Riktningen styr ordningen: efter eller
+  före, in eller ut, mellan. Förut var de fyllnadsord, så "efter bönen" gav duan
+  som inleder bönen.
+- **Koranens stavning:** ord jämförs utan alif, hamza och dubbla bokstäver, så
+  `السماوات` hittar `ٱلسَّمَٰوَٰتِ` och `ربنا آتنا` hittar `رَبَّنَآ ءَاتِنَا`.
+- **Bokens 132 arabiska rubriker** ligger i `scripts/dua/titles-ar.mjs` och är
+  sökord. 130 ger sitt eget kapitel först (38 förut). De två andra, 4 och 101,
+  har samma ord som 3 och 100.
+- **Testerna kräver rätt dua först**, inte bara en träff: 112 frågor på tre
+  språk, alla rubriker, och skräpord som ska ge noll.
+- **Spelaren:** stängkrysset står bredvid namnet och knapparna har en egen rad.
+  Två rader på 320 till 414 px, en rad från 640.
+- Ord boken saknar ger noll med flit: tålamod, skilsmässa, laylatul qadr, spegel.
+
 ## 2026-12-27 Dua: Naadirs villkor (runda 2)
 
 Domen var NOT CLEAN, sju fel. Mitt påstående i runda 1 att varje vokal var

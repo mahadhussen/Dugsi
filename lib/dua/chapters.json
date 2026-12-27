@@ -57,792 +57,924 @@
   {
    "n": 1,
    "title": "When you wake up",
+   "ar": "أذكار الاستيقاظ من النوم",
    "topic": "sleep",
-   "words": "vakna morgon wake vaknar الاستيقاظ النوم"
+   "words": "vakna morgon wake vaknar الاستيقاظ"
   },
   {
    "n": 2,
    "title": "Getting dressed",
+   "ar": "دعاء لبس الثوب",
    "topic": "home",
    "words": "kläder clothes لبس الثوب اللباس"
   },
   {
    "n": 3,
    "title": "Wearing something new",
+   "ar": "دعاء لبس الثوب الجديد",
    "topic": "home",
    "words": "nya kläder clothes ny الثوب الجديد"
   },
   {
    "n": 4,
    "title": "To someone in new clothes",
+   "ar": "الدعاء لمن لبس ثوبا جديدا",
    "topic": "home",
    "words": "nya kläder الثوب الجديد"
   },
   {
    "n": 5,
    "title": "Undressing",
+   "ar": "ما يقول إذا وضع ثوبه",
    "topic": "home",
    "words": "klä av sig خلع الثوب"
   },
   {
    "n": 6,
    "title": "Entering the bathroom",
+   "ar": "دعاء دخول الخلاء",
    "topic": "home",
-   "words": "toalett toilet restroom wc gå in toaletten badrum badrummet دخول الخلاء الحمام"
+   "words": "toalett toilet restroom wc gå in toaletten badrum badrummet دخول الخلاء الحمام toan toa"
   },
   {
    "n": 7,
    "title": "Leaving the bathroom",
+   "ar": "دعاء الخروج من الخلاء",
    "topic": "home",
-   "words": "toalett toilet restroom wc gå ut toaletten badrum badrummet الخروج الخلاء الحمام"
+   "words": "toalett toilet restroom wc gå ut toaletten badrum badrummet الخروج الخلاء الحمام toan toa"
   },
   {
    "n": 8,
    "title": "Before wudu",
+   "ar": "الذكر قبل الوضوء",
    "topic": "prayer",
    "words": "ablution tvagning wudhu tvätta الوضوء"
   },
   {
    "n": 9,
    "title": "After wudu",
+   "ar": "الذكر بعد الفراغ من الوضوء",
    "topic": "prayer",
    "words": "ablution tvagning wudhu الوضوء"
   },
   {
    "n": 10,
    "title": "Leaving home",
+   "ar": "الذكر عند الخروج من المنزل",
    "topic": "home",
    "words": "gå ut hemifrån house lämna hemmet huset الخروج المنزل البيت"
   },
   {
    "n": 11,
    "title": "Entering home",
+   "ar": "الذكر عند دخول المنزل",
    "topic": "home",
-   "words": "komma hem house hemma huset دخول المنزل البيت"
+   "words": "komma hem house hemma huset دخول المنزل البيت hemma"
   },
   {
    "n": 12,
    "title": "Walking to the mosque",
+   "ar": "دعاء الذهاب إلى المسجد",
    "topic": "prayer",
-   "words": "moské masjid light gå الذهاب المسجد"
+   "words": "moské masjid light gå الذهاب المسجد väg"
   },
   {
    "n": 13,
    "title": "Entering the mosque",
+   "ar": "دعاء دخول المسجد",
    "topic": "prayer",
    "words": "moské masjid دخول المسجد"
   },
   {
    "n": 14,
    "title": "Leaving the mosque",
+   "ar": "دعاء الخروج من المسجد",
    "topic": "prayer",
    "words": "moské masjid الخروج المسجد"
   },
   {
    "n": 15,
    "title": "When you hear the adhan",
+   "ar": "أذكار الآذان",
    "topic": "prayer",
    "words": "böneutrop athan azan call الاذان"
   },
   {
    "n": 16,
    "title": "Opening the prayer",
+   "ar": "دعاء الاستفتاح",
    "topic": "prayer",
    "words": "istiftah början bön salah inleda الاستفتاح الصلاة"
   },
   {
    "n": 17,
    "title": "In ruku",
+   "ar": "دعاء الركوع",
    "topic": "prayer",
    "words": "bowing buga salah الركوع"
   },
   {
    "n": 18,
    "title": "Rising from ruku",
+   "ar": "دعاء الرفع من الركوع",
    "topic": "prayer",
    "words": "bowing salah الرفع الركوع"
   },
   {
    "n": 19,
    "title": "In sujood",
+   "ar": "دعاء السجود",
    "topic": "prayer",
    "words": "prostration sajda salah السجود"
   },
   {
    "n": 20,
    "title": "Between the two sujood",
+   "ar": "دعاء الجلسة بين السجدتين",
    "topic": "prayer",
-   "words": "sitting sajda salah الجلسة السجدتين"
+   "words": "sitting sajda salah الجلسة السجدتين sujood sajda"
   },
   {
    "n": 21,
    "title": "Sujood of recitation",
+   "ar": "دعاء سجود التلاوة",
    "topic": "prayer",
    "words": "tilawah quran sajda سجود التلاوة"
   },
   {
    "n": 22,
    "title": "Tashahhud",
+   "ar": "التشهد",
    "topic": "prayer",
    "words": "attahiyyat sitting salah sitta التشهد"
   },
   {
    "n": 23,
    "title": "Prayers on the Prophet ﷺ after tashahhud",
+   "ar": "الصلاة على النبي بعد التشهد",
    "topic": "prayer",
    "words": "salawat ibrahimiyya durood الصلاة على النبي"
   },
   {
    "n": 24,
    "title": "Before the final salam",
+   "ar": "الدعاء بعد التشهد الأخير قبل السلام",
    "topic": "prayer",
    "words": "end of prayer salah avsluta التشهد السلام"
   },
   {
    "n": 25,
    "title": "After the prayer",
+   "ar": "الأذكار بعد السلام من الصلاة",
    "topic": "prayer",
    "words": "efter bön salah dhikr tasbih السلام الصلاة"
   },
   {
    "n": 26,
    "title": "Istikharah: asking for guidance",
+   "ar": "دعاء صلاة الاستخارة",
    "topic": "prayer",
-   "words": "beslut decision choice välja الاستخارة"
+   "words": "beslut decision choice välja الاستخارة beslut decision guidance"
   },
   {
    "n": 27,
    "title": "Morning and evening adhkar",
+   "ar": "أذكار الصباح والمساء",
    "topic": "daily",
    "words": "morgon kväll dhikr sabah masa الصباح المساء"
   },
   {
    "n": 28,
    "title": "Before you sleep",
+   "ar": "أذكار النوم",
    "topic": "sleep",
    "words": "sova natt night bed läggdags sovdags godnatt lägger النوم"
   },
   {
    "n": 29,
    "title": "Turning over at night",
+   "ar": "الدعاء إذا تقلب ليلا",
    "topic": "sleep",
    "words": "vakna natt النوم الليل"
   },
   {
    "n": 30,
    "title": "Afraid or uneasy at night",
+   "ar": "دعاء الفزع في النوم و من بُلِيَ بالوحشة",
    "topic": "sleep",
-   "words": "rädd sömn fear anxiety sömnlös kan inte الفزع النوم القلق"
+   "words": "rädd sömn fear anxiety sömnlös kan inte الفزع النوم القلق insomnia mörkret الارق القلق"
   },
   {
    "n": 31,
    "title": "After a bad dream",
+   "ar": "ما يفعل من رأى الرؤيا أو الحلم",
    "topic": "sleep",
-   "words": "mardröm nightmare dröm drömt الرؤيا الحلم"
+   "words": "mardröm nightmare dröm drömt الرؤيا الحلم mardrömmar bad dream"
   },
   {
    "n": 32,
    "title": "Qunut in Witr",
+   "ar": "دعاء قنوت الوتر",
    "topic": "prayer",
    "words": "witr qunoot قنوت الوتر"
   },
   {
    "n": 33,
    "title": "After Witr",
+   "ar": "الذكر عقب السلام من الوتر",
    "topic": "prayer",
    "words": "witr الوتر"
   },
   {
    "n": 34,
    "title": "Worry and grief",
+   "ar": "دعاء الهم والحزن",
    "topic": "hard",
-   "words": "oro sorg stress anxiety sad ledsen depression ledsamhet nedstämd bekymmer deprimerad الهم الحزن"
+   "words": "oro sorg stress anxiety sad ledsen depression ledsamhet nedstämd bekymmer deprimerad الهم الحزن depressed orolig oroad worried"
   },
   {
    "n": 35,
    "title": "Anguish",
+   "ar": "دعاء الكرب",
    "topic": "hard",
    "words": "ångest distress stress panik stressad الكرب"
   },
   {
    "n": 36,
    "title": "Facing an enemy or a ruler",
+   "ar": "دعاء لقاء العدو و ذي السلطان",
    "topic": "hard",
    "words": "fiende power möta chef myndighet لقاء العدو"
   },
   {
    "n": 37,
    "title": "Against an unjust ruler",
+   "ar": "دعاء من خاف ظلم السلطان",
    "topic": "hard",
-   "words": "förtryck oppression orättvis förtryckare ظلم السلطان"
+   "words": "förtryck oppression orättvis förtryckare ظلم السلطان الظالم الظلم"
   },
   {
    "n": 38,
    "title": "Against an enemy",
+   "ar": "الدعاء على العدو",
    "topic": "hard",
    "words": "fiende العدو"
   },
   {
    "n": 39,
    "title": "When you fear people",
+   "ar": "ما يقول من خاف قوما",
    "topic": "hard",
    "words": "rädd fear orolig nervös الخوف"
   },
   {
    "n": 40,
    "title": "Doubts in faith",
+   "ar": "دعاء من أصابه وسوسة في الإيمان",
    "topic": "hard",
    "words": "tvivel waswas iman tvivlar الوسوسة الايمان"
   },
   {
    "n": 41,
    "title": "Paying off a debt",
+   "ar": "دعاء قضاء الدين",
    "topic": "hard",
    "words": "skuld pengar money loan lån skulder skuldsatt قضاء الدين"
   },
   {
    "n": 42,
    "title": "Distracted in prayer",
+   "ar": "دعاء الوسوسة في الصلاة و القراءة",
    "topic": "prayer",
    "words": "waswas tankar khanzab koncentration fokus الوسوسة الصلاة"
   },
   {
    "n": 43,
    "title": "When something is difficult",
+   "ar": "دعاء من استصعب عليه أمر",
    "topic": "hard",
    "words": "svårt ease exam prov tenta svårigheter lätt arbetsintervju jobb körkort الصعب تيسير"
   },
   {
    "n": 44,
    "title": "After a sin",
+   "ar": "ما يقول ويفعل من أذنب ذنبا",
    "topic": "praise",
-   "words": "synd repent syndat ånger الذنب التوبة"
+   "words": "synd repent syndat ånger الذنب التوبة repentance"
   },
   {
    "n": 45,
    "title": "Against shaytan's whispers",
+   "ar": "دعاء طرد الشيطان و وساوسه",
    "topic": "hard",
    "words": "waswas devil djävul الشيطان الوسوسة"
   },
   {
    "n": 46,
    "title": "When things go wrong",
+   "ar": "الدعاء حينما يقع ما لا يرضاه أو غلب على أمره",
    "topic": "hard",
-   "words": "qadr otur fail misslyckas القدر"
+   "words": "otur fail misslyckas"
   },
   {
    "n": 47,
    "title": "For new parents",
+   "ar": "تهنئة المولود له وجوابه",
    "topic": "family",
-   "words": "bebis baby newborn föräldrar parents nyfödd förlossning gravid المولود"
+   "words": "bebis baby newborn föräldrar parents nyfödd förlossning gravid المولود graviditet barn"
   },
   {
    "n": 48,
    "title": "Protecting children",
+   "ar": "ما يعوذ به الأولاد",
    "topic": "family",
    "words": "barn kids evil eye skydd barnen الاولاد العين"
   },
   {
    "n": 49,
    "title": "Visiting the sick",
+   "ar": "الدعاء للمريض في عيادته",
    "topic": "sick",
-   "words": "sjuk health shifa cure bota besök hälsa på frisk tillfrisknande sjukhus feber المريض الشفاء عيادة"
+   "words": "sjuk health shifa cure bota besök hälsa på frisk tillfrisknande sjukhus feber المريض الشفاء عيادة cancer feber fever illness hospital sjukdom زيارة person"
   },
   {
    "n": 50,
    "title": "The reward of visiting the sick",
+   "ar": "فضل عيادة المريض",
    "topic": "sick",
-   "words": "sjuk عيادة المريض"
+   "words": "sjuk عيادة المريض زيارة"
   },
   {
    "n": 51,
    "title": "When death is near",
+   "ar": "دعاء المريض الذي يئس من حياته",
    "topic": "sick",
    "words": "död dying döende المريض الموت"
   },
   {
    "n": 52,
    "title": "What a dying person should hear",
+   "ar": "تلقين المحتضر",
    "topic": "sick",
    "words": "död shahadah المحتضر"
   },
   {
    "n": 53,
    "title": "When tragedy strikes",
+   "ar": "دعاء من أصيب بمصيبة",
    "topic": "sick",
    "words": "sorg loss inna lillahi olycka förlust sorgen المصيبة"
   },
   {
    "n": 54,
    "title": "Closing the eyes of the dead",
+   "ar": "الدعاء عند إغماض الميت",
    "topic": "sick",
    "words": "död الميت"
   },
   {
    "n": 55,
    "title": "In the funeral prayer",
+   "ar": "الدعاء للميت في الصلاة عليه",
    "topic": "sick",
-   "words": "janazah begravning död avliden dött dog avlidit الميت الجنازة"
+   "words": "janazah begravning död avliden dött dog avlidit الميت الجنازة kyrkogård"
   },
   {
    "n": 56,
    "title": "Funeral prayer for a child",
+   "ar": "الدعاء للفرط في الصلاة عليه",
    "topic": "sick",
    "words": "janazah barn الجنازة الطفل"
   },
   {
    "n": 57,
    "title": "Condolences",
+   "ar": "دعاء التعزية",
    "topic": "sick",
-   "words": "beklaga sorg grief beklagar kondolera التعزية"
+   "words": "beklaga sorg grief beklagar kondolera التعزية kondoleanser"
   },
   {
    "n": 58,
    "title": "Placing the dead in the grave",
+   "ar": "الدعاء عند إدخال الميت القبر",
    "topic": "sick",
    "words": "begravning burial القبر الميت"
   },
   {
    "n": 59,
    "title": "After the burial",
+   "ar": "الدعاء بعد دفن الميت",
    "topic": "sick",
    "words": "begravning الدفن الميت"
   },
   {
    "n": 60,
    "title": "Visiting graves",
+   "ar": "دعاء زيارة القبور",
    "topic": "sick",
-   "words": "grav cemetery kyrkogård gravar gravplats besöka زيارة القبور"
+   "words": "grav cemetery kyrkogård gravar gravplats besöka زيارة القبور kyrkogård cemetery"
   },
   {
    "n": 61,
    "title": "When the wind blows",
+   "ar": "دعاء الريح",
    "topic": "nature",
    "words": "vind blåst storm blåser الريح"
   },
   {
    "n": 62,
    "title": "Thunder",
+   "ar": "دعاء الرعد",
    "topic": "nature",
-   "words": "åska åskar blixt الرعد"
+   "words": "åska åskar blixt الرعد åskväder åskan lightning"
   },
   {
    "n": 63,
    "title": "Asking for rain",
+   "ar": "من أدعية الاستسقاء",
    "topic": "nature",
    "words": "regn drought torka torrt الاستسقاء المطر"
   },
   {
    "n": 64,
    "title": "When it rains",
+   "ar": "الدعاء إذا نزل المطر",
    "topic": "nature",
-   "words": "regn regnar المطر نزول"
+   "words": "regn regnar المطر نزول نزول rain"
   },
   {
    "n": 65,
    "title": "After the rain",
+   "ar": "الذكر بعد نزول المطر",
    "topic": "nature",
-   "words": "regn المطر نزول"
+   "words": "regn المطر"
   },
   {
    "n": 66,
    "title": "Too much rain",
+   "ar": "من أدعية الاستصحاء",
    "topic": "nature",
    "words": "regn översvämning flood المطر الاستصحاء"
   },
   {
    "n": 67,
    "title": "Seeing the new moon",
+   "ar": "دعاء رؤية الهلال",
    "topic": "nature",
    "words": "måne ramadan crescent nymåne الهلال"
   },
   {
    "n": 68,
    "title": "Breaking the fast",
+   "ar": "الدعاء عند إفطار الصائم",
    "topic": "food",
-   "words": "iftar fasta ramadan bryta fastan bryter افطار الصائم الافطار"
+   "words": "iftar fasta ramadan bryta fastan bryter افطار الصائم الافطار opening"
   },
   {
    "n": 69,
    "title": "Before eating",
+   "ar": "الدعاء قبل الطعام",
    "topic": "food",
    "words": "mat äta meal bismillah äter middag lunch frukost الطعام الاكل"
   },
   {
    "n": 70,
    "title": "After eating",
+   "ar": "الدعاء عند الفراغ من الطعام",
    "topic": "food",
    "words": "mat äta meal äter ätit mätt الطعام الاكل الفراغ"
   },
   {
    "n": 71,
    "title": "A guest for the host",
+   "ar": "دعاء الضيف لصاحب الطعام",
    "topic": "food",
    "words": "gäst mat dinner الضيف"
   },
   {
    "n": 72,
    "title": "For someone who gives you a drink",
+   "ar": "التعريض بالدعاء لطلب الطعام أو الشراب",
    "topic": "food",
    "words": "dricka dricker vatten mjölk الشراب"
   },
   {
    "n": 73,
    "title": "When you break your fast at someone's home",
+   "ar": "الدعاء إذا أفطر عند أهل بيت",
    "topic": "food",
    "words": "iftar gäst الافطار"
   },
   {
    "n": 74,
    "title": "Invited while fasting",
+   "ar": "دعاء الصائم إذا حضر الطعام ولم يفطر",
    "topic": "food",
    "words": "fasta gäst bjuden الصائم الدعوة"
   },
   {
    "n": 75,
    "title": "Fasting and someone is rude",
+   "ar": "ما يقول الصائم إذا سابه أحد",
    "topic": "food",
    "words": "fasta ramadan bråk الصائم الصيام"
   },
   {
    "n": 76,
    "title": "The first fruit of the season",
+   "ar": "الدعاء عند رؤية باكورة الثمر",
    "topic": "food",
    "words": "frukt dates dadlar الثمر"
   },
   {
    "n": 77,
    "title": "Sneezing",
+   "ar": "دعاء العطاس",
    "topic": "people",
-   "words": "nysa sneeze prosit nyser nyst nysning العطاس"
+   "words": "nysa sneeze prosit nyser nyst nysning العطاس عطس"
   },
   {
    "n": 78,
    "title": "When a non-Muslim sneezes",
+   "ar": "ما يقال للكافر إذا عطس فحمد الله",
    "topic": "people",
    "words": "nysa العطاس الكافر"
   },
   {
    "n": 79,
    "title": "For the newly married",
+   "ar": "الدعاء للمتزوج",
    "topic": "family",
-   "words": "bröllop wedding gift nikah gift gifta sig par الزواج المتزوج"
+   "words": "bröllop wedding gift nikah gift gifta sig par الزواج المتزوج wife husband"
   },
   {
    "n": 80,
    "title": "The wedding night",
+   "ar": "دعاء المتزوج و شراء الدابة",
    "topic": "family",
    "words": "bröllop marriage gifta brudgum fru الزواج"
   },
   {
    "n": 81,
    "title": "Before intimacy",
+   "ar": "الدعاء قبل إتيان الزوجة",
    "topic": "family",
    "words": "samlag wife الجماع"
   },
   {
    "n": 82,
    "title": "Anger",
+   "ar": "دعاء الغضب",
    "topic": "hard",
-   "words": "arg ilska ilsken irriterad الغضب"
+   "words": "arg ilska ilsken irriterad الغضب angry"
   },
   {
    "n": 83,
    "title": "Seeing someone in hardship",
+   "ar": "دعاء من رأى مبتلى",
    "topic": "hard",
    "words": "olycka afflicted المبتلى"
   },
   {
    "n": 84,
    "title": "In a gathering",
+   "ar": "ما يقال في المجلس",
    "topic": "people",
    "words": "möte meeting assembly المجلس"
   },
   {
    "n": 85,
    "title": "Ending a gathering",
+   "ar": "كفارة المجلس",
    "topic": "people",
    "words": "möte kaffarah majlis avsluta mötet كفارة المجلس"
   },
   {
    "n": 86,
    "title": "Reply to “may Allah forgive you”",
+   "ar": "الدعاء لمن قال غفر الله لك",
    "topic": "people",
    "words": "svar المغفرة"
   },
   {
    "n": 87,
    "title": "Thanking someone",
+   "ar": "الدعاء لمن صنع إليك معروفا",
    "topic": "people",
    "words": "tack thanks jazakallah tacka الشكر المعروف"
   },
   {
    "n": 88,
    "title": "Protection from the Dajjal",
+   "ar": "ما يعصم الله به من الدجال",
    "topic": "hard",
    "words": "kahf antichrist الدجال"
   },
   {
    "n": 89,
    "title": "Reply to “I love you for Allah's sake”",
+   "ar": "الدعاء لمن قال إني أحبك في الله",
    "topic": "people",
    "words": "kärlek love الحب"
   },
   {
    "n": 90,
    "title": "To someone who offers you wealth",
+   "ar": "الدعاء لمن عرض عليك ماله",
    "topic": "people",
    "words": "pengar المال"
   },
   {
    "n": 91,
    "title": "Repaying a loan",
+   "ar": "الدعاء لمن أقرض عند القضاء",
    "topic": "people",
    "words": "lån skuld debt betala tillbaka القرض الدين"
   },
   {
    "n": 92,
    "title": "Fear of shirk",
+   "ar": "دعاء الخوف من الشرك",
    "topic": "hard",
    "words": "shirk الشرك"
   },
   {
    "n": 93,
    "title": "Reply to “may Allah bless you”",
+   "ar": "الدعاء لمن قال بارك الله فيك",
    "topic": "people",
    "words": "barakallah svar البركة"
   },
   {
    "n": 94,
    "title": "Against bad omens",
+   "ar": "دعاء كراهية الطيرة",
    "topic": "hard",
    "words": "otur superstition vidskepelse الطيرة"
   },
   {
    "n": 95,
    "title": "Getting into a vehicle",
+   "ar": "دعاء الركوب",
    "topic": "travel",
-   "words": "bil car bus buss flyg plane tåg köra åka båt الركوب السيارة"
+   "words": "bil car bus buss flyg plane tåg köra åka båt الركوب السيارة flygplan airplane driving drive ny bil"
   },
   {
    "n": 96,
    "title": "Travelling",
+   "ar": "دعاء السفر",
    "topic": "travel",
-   "words": "resa safar journey bil flyg reser السفر المسافر"
+   "words": "resa safar journey bil flyg reser السفر المسافر flygplan airplane"
   },
   {
    "n": 97,
    "title": "Entering a town",
+   "ar": "دعاء دخول القرية أو البلدة",
    "topic": "travel",
    "words": "stad city staden by دخول القرية"
   },
   {
    "n": 98,
    "title": "Entering a market",
+   "ar": "دعاء دخول السوق",
    "topic": "travel",
-   "words": "affär shop butik köpcentrum handla marknad marknaden السوق"
+   "words": "affär shop butik köpcentrum handla marknad marknaden السوق köpcentrum shopping"
   },
   {
    "n": 99,
    "title": "When the vehicle breaks down",
+   "ar": "الدعاء إذا تعس المركوب",
    "topic": "travel",
    "words": "bil stumble motorstopp الدابة"
   },
   {
    "n": 100,
    "title": "From the traveller to those at home",
+   "ar": "دعاء المسافر للمقيم",
    "topic": "travel",
-   "words": "resa hejdå goodbye المسافر المقيم"
+   "words": "resa hejdå goodbye"
   },
   {
    "n": 101,
    "title": "To someone who is travelling",
+   "ar": "دعاء المقيم للمسافر",
    "topic": "travel",
-   "words": "resa hejdå goodbye المسافر المقيم"
+   "words": "resa hejdå goodbye"
   },
   {
    "n": 102,
    "title": "Going uphill and downhill",
+   "ar": "التكبير و التسبيح في سير السفر",
    "topic": "travel",
    "words": "backe takbir السفر التكبير"
   },
   {
    "n": 103,
    "title": "A traveller at dawn",
+   "ar": "دعاء المسافر إذا أسحر",
    "topic": "travel",
-   "words": "resa morgon المسافر السحر"
+   "words": "resa morgon السحر"
   },
   {
    "n": 104,
    "title": "Stopping along the way",
+   "ar": "الدعاء إذا نزل منزلا في سفر أو غيره",
    "topic": "travel",
    "words": "hotell hotel layover المنزل السفر"
   },
   {
    "n": 105,
    "title": "Returning from a journey",
+   "ar": "ذكر الرجوع من السفر",
    "topic": "travel",
-   "words": "hem resa hemkomst återvända الرجوع السفر"
+   "words": "hem resa hemkomst återvända الرجوع السفر hem hemresa komma"
   },
   {
    "n": 106,
    "title": "Good news and bad news",
+   "ar": "ما يقول من أتاه أمر يسره أو يكرهه",
    "topic": "praise",
    "words": "glad happy nyheter tacksam tacksamhet السرور"
   },
   {
    "n": 107,
    "title": "Sending prayers on the Prophet ﷺ",
+   "ar": "فضل الصلاة على النبي صلى الله عليه و سلم",
    "topic": "praise",
-   "words": "salawat durood friday fredag الصلاة على النبي"
+   "words": "salawat durood friday fredag الصلاة على النبي jumma jumuah"
   },
   {
    "n": 108,
    "title": "Spreading salam",
+   "ar": "إفشاء السلام",
    "topic": "people",
    "words": "hälsa greeting hälsa salam säga hej السلام"
   },
   {
    "n": 109,
    "title": "Reply to a non-Muslim's salam",
+   "ar": "كيف يرد السلام على الكافر إذا سلم",
    "topic": "people",
    "words": "hälsa greeting السلام الكافر"
   },
   {
    "n": 110,
    "title": "A rooster or a donkey",
+   "ar": "الدُّعاءُ عِنْدَ سَمَاعِ صِياحِ الدِّيكِ ونَهِيقِ الْحِمَارِ",
    "topic": "nature",
    "words": "tupp åsna animal الديك الحمار"
   },
   {
    "n": 111,
    "title": "Dogs barking at night",
+   "ar": "دعاء نباح الكلاب بالليل",
    "topic": "nature",
    "words": "hund dog الكلاب"
   },
   {
    "n": 112,
    "title": "For someone you spoke ill to",
+   "ar": "الدعاء لمن سببته",
    "topic": "people",
    "words": "förlåt sorry insult ursäkt السب"
   },
   {
    "n": 113,
    "title": "Praising someone",
+   "ar": "ما يقول المسلم إذا مدح المسلم",
    "topic": "people",
    "words": "beröm compliment berömma المدح"
   },
   {
    "n": 114,
    "title": "When you are praised",
+   "ar": "ما يقول المسلم إذا زكي",
    "topic": "people",
    "words": "beröm compliment المدح التزكية"
   },
   {
    "n": 115,
    "title": "The talbiyah",
+   "ar": "كيف يلبي المحرم في الحج أو العمرة ؟",
    "topic": "hajj",
    "words": "labbayk ihram التلبية الحج العمرة"
   },
   {
    "n": 116,
    "title": "At the Black Stone",
+   "ar": "التكبير إذا أتى الركن الأسود",
    "topic": "hajj",
    "words": "tawaf kaaba الحجر الاسود الطواف الحج"
   },
   {
    "n": 117,
    "title": "Between the Yemeni corner and the Black Stone",
+   "ar": "الدعاء بين الركن اليماني والحجر الأسود",
    "topic": "hajj",
-   "words": "tawaf rabbana atina الركن اليماني الحج"
+   "words": "tawaf rabbana atina الركن اليماني الحج الطواف"
   },
   {
    "n": 118,
    "title": "At Safa and Marwah",
+   "ar": "دعاء الوقوف على الصفا والمروة",
    "topic": "hajj",
    "words": "sai الصفا المروة الحج"
   },
   {
    "n": 119,
    "title": "The day of Arafah",
+   "ar": "الدعاء يوم عرفة",
    "topic": "hajj",
    "words": "arafat عرفة الحج"
   },
   {
    "n": 120,
    "title": "At Muzdalifah",
+   "ar": "الذكر عند المشعر الحرام",
    "topic": "hajj",
    "words": "mashar haram المشعر الحرام مزدلفة الحج"
   },
   {
    "n": 121,
    "title": "Stoning the pillars",
+   "ar": "التكبير عند رمي الجمار مع كل حصاة",
    "topic": "hajj",
    "words": "mina jamarat الجمرات الحج"
   },
   {
    "n": 122,
    "title": "Surprised or amazed",
+   "ar": "دعاء التعجب والأمر السار",
    "topic": "praise",
    "words": "förvånad wow التعجب"
   },
   {
    "n": 123,
    "title": "When something good happens",
+   "ar": "ما يفعل من أتاه أمر يسره",
    "topic": "praise",
    "words": "glad happy sujood shukr السرور الشكر"
   },
   {
    "n": 124,
    "title": "Pain in the body",
+   "ar": "ما يقول من أحس وجعا في جسده",
    "topic": "sick",
-   "words": "ont smärta sjuk ache huvudvärk värk smärtor magont headache الوجع الالم"
+   "words": "ont smärta sjuk ache huvudvärk värk smärtor magont headache الوجع الالم tandvärk magen الالم"
   },
   {
    "n": 125,
    "title": "Fear of giving the evil eye",
+   "ar": "دعاء من خشي أن يصيب شيئا بعينه",
    "topic": "people",
-   "words": "ayn mashallah onda ögat العين"
+   "words": "ayn mashallah onda ögat العين avund svartsjuka envy الحسد"
   },
   {
    "n": 126,
    "title": "When you are frightened",
+   "ar": "ما يقال عند الفزع",
    "topic": "hard",
    "words": "rädd fear skrämd الفزع الخوف"
   },
   {
    "n": 127,
    "title": "Slaughtering an animal",
+   "ar": "ما يقول عند الذبح أو النحر",
    "topic": "hajj",
    "words": "slakt qurbani eid sacrifice slakta الذبح الاضحية"
   },
   {
    "n": 128,
    "title": "Against the plots of shaytan",
+   "ar": "ما يقول لرد كيد مردة الشياطين",
    "topic": "hard",
-   "words": "jinn devil ruqyah الشياطين الجن الرقية"
+   "words": "jinn devil ruqyah الشياطين الجن الرقية svart magi sihr black magic magic السحر"
   },
   {
    "n": 129,
    "title": "Seeking forgiveness",
+   "ar": "الاستغفار و التوبة",
    "topic": "praise",
    "words": "istighfar tawbah förlåtelse repent be om förlåtelse الاستغفار التوبة"
   },
   {
    "n": 130,
    "title": "The best words of remembrance",
+   "ar": "فضل التسبيح و التحميد، و التهليل، و التكبير",
    "topic": "praise",
    "words": "dhikr tasbih subhanallah lovprisa التسبيح التحميد التهليل التكبير الذكر"
   },
   {
    "n": 131,
    "title": "How the Prophet ﷺ counted tasbih",
+   "ar": "كيف كان النبي يسبح؟",
    "topic": "praise",
    "words": "fingrar fingers التسبيح"
   },
   {
    "n": 132,
    "title": "Good habits at nightfall",
+   "ar": "من أنواع الخير والآداب الجامعة",
    "topic": "home",
    "words": "natt barn dörr door الليل الاداب"
   }

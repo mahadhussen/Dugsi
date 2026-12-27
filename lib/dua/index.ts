@@ -41,6 +41,8 @@ export interface Dua extends DuaText {
 export interface DuaChapter {
   n: number;
   title: string;
+  /** The book's own heading. */
+  ar: string;
   topic: string;
   words: string;
 }
