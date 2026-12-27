@@ -4,16 +4,15 @@
 // marked here by hand.
 
 import type { Ayah, RuleId, Surah, Word } from "./types";
-import { rulesFor, wordMadd, type RuleTable } from "../tajweed/table";
+import { rulesFor, type RuleTable } from "../tajweed/table";
 import table from "./rules/1.json";
 
 // Re-export the shared types so existing imports from this module keep working.
 export type { Ayah, RuleId, Surah, Word };
 export { flattenWords } from "./types";
 
-/** A word as written here: `heavy` marks tafkheem; `madd` is the two-count madd
- *  used by the timing check. */
-type Tagged = Pick<Word, "uthmani" | "translit" | "madd"> & { heavy?: boolean };
+/** A word as written here: `heavy` marks tafkheem. */
+type Tagged = Pick<Word, "uthmani" | "translit"> & { heavy?: boolean };
 
 const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged[] })[] } = {
   number: 1,
@@ -27,9 +26,9 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
       translation: "In the name of Allah, the Most Gracious, the Most Merciful.",
       words: [
         { uthmani: "بِسْمِ", translit: "bismi" },
-        { uthmani: "ٱللَّهِ", translit: "llāhi", madd: "natural" },
-        { uthmani: "ٱلرَّحْمَٰنِ", translit: "r-raḥmāni", madd: "natural" },
-        { uthmani: "ٱلرَّحِيمِ", translit: "r-raḥīm", madd: "natural" },
+        { uthmani: "ٱللَّهِ", translit: "llāhi" },
+        { uthmani: "ٱلرَّحْمَٰنِ", translit: "r-raḥmāni" },
+        { uthmani: "ٱلرَّحِيمِ", translit: "r-raḥīm" },
       ],
     },
     {
@@ -38,9 +37,9 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
       translation: "All praise is due to Allah, Lord of all the worlds.",
       words: [
         { uthmani: "ٱلْحَمْدُ", translit: "al-ḥamdu" },
-        { uthmani: "لِلَّهِ", translit: "lillāhi", madd: "natural" },
+        { uthmani: "لِلَّهِ", translit: "lillāhi" },
         { uthmani: "رَبِّ", translit: "rabbi" },
-        { uthmani: "ٱلْعَٰلَمِينَ", translit: "l-ʿālamīn", madd: "natural" },
+        { uthmani: "ٱلْعَٰلَمِينَ", translit: "l-ʿālamīn" },
       ],
     },
     {
@@ -48,8 +47,8 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
       translit: "Ar-raḥmāni r-raḥīm",
       translation: "The Most Gracious, the Most Merciful.",
       words: [
-        { uthmani: "ٱلرَّحْمَٰنِ", translit: "r-raḥmāni", madd: "natural" },
-        { uthmani: "ٱلرَّحِيمِ", translit: "r-raḥīm", madd: "natural" },
+        { uthmani: "ٱلرَّحْمَٰنِ", translit: "r-raḥmāni" },
+        { uthmani: "ٱلرَّحِيمِ", translit: "r-raḥīm" },
       ],
     },
     {
@@ -57,9 +56,9 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
       translit: "Māliki yawmi d-dīn",
       translation: "Master of the Day of Judgement.",
       words: [
-        { uthmani: "مَٰلِكِ", translit: "māliki", madd: "natural" },
+        { uthmani: "مَٰلِكِ", translit: "māliki" },
         { uthmani: "يَوْمِ", translit: "yawmi" },
-        { uthmani: "ٱلدِّينِ", translit: "d-dīn", madd: "natural" },
+        { uthmani: "ٱلدِّينِ", translit: "d-dīn" },
       ],
     },
     {
@@ -67,10 +66,10 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
       translit: "Iyyāka naʿbudu wa-iyyāka nastaʿīn",
       translation: "You alone we worship, and You alone we ask for help.",
       words: [
-        { uthmani: "إِيَّاكَ", translit: "iyyāka", madd: "natural" },
+        { uthmani: "إِيَّاكَ", translit: "iyyāka" },
         { uthmani: "نَعْبُدُ", translit: "naʿbudu" },
-        { uthmani: "وَإِيَّاكَ", translit: "wa-iyyāka", madd: "natural" },
-        { uthmani: "نَسْتَعِينُ", translit: "nastaʿīn", madd: "natural" },
+        { uthmani: "وَإِيَّاكَ", translit: "wa-iyyāka" },
+        { uthmani: "نَسْتَعِينُ", translit: "nastaʿīn" },
       ],
     },
     {
@@ -78,9 +77,9 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
       translit: "Ihdinā ṣ-ṣirāṭa l-mustaqīm",
       translation: "Guide us to the straight path.",
       words: [
-        { uthmani: "ٱهْدِنَا", translit: "ihdinā", madd: "natural" },
-        { uthmani: "ٱلصِّرَٰطَ", translit: "ṣ-ṣirāṭa", heavy: true, madd: "natural" },
-        { uthmani: "ٱلْمُسْتَقِيمَ", translit: "l-mustaqīm", madd: "natural" },
+        { uthmani: "ٱهْدِنَا", translit: "ihdinā" },
+        { uthmani: "ٱلصِّرَٰطَ", translit: "ṣ-ṣirāṭa", heavy: true },
+        { uthmani: "ٱلْمُسْتَقِيمَ", translit: "l-mustaqīm" },
       ],
     },
     {
@@ -89,14 +88,14 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
       translation:
         "The path of those You have blessed — not of those who earned Your anger, nor of those who went astray.",
       words: [
-        { uthmani: "صِرَٰطَ", translit: "ṣirāṭa", heavy: true, madd: "natural" },
-        { uthmani: "ٱلَّذِينَ", translit: "lladhīna", madd: "natural" },
+        { uthmani: "صِرَٰطَ", translit: "ṣirāṭa", heavy: true },
+        { uthmani: "ٱلَّذِينَ", translit: "lladhīna" },
         { uthmani: "أَنْعَمْتَ", translit: "anʿamta" },
         { uthmani: "عَلَيْهِمْ", translit: "ʿalayhim" },
         { uthmani: "غَيْرِ", translit: "ghayri" },
-        { uthmani: "ٱلْمَغْضُوبِ", translit: "l-maghḍūbi", heavy: true, madd: "natural" },
+        { uthmani: "ٱلْمَغْضُوبِ", translit: "l-maghḍūbi", heavy: true },
         { uthmani: "عَلَيْهِمْ", translit: "ʿalayhim" },
-        { uthmani: "وَلَا", translit: "wa-lā", madd: "natural" },
+        { uthmani: "وَلَا", translit: "wa-lā" },
         { uthmani: "ٱلضَّآلِّينَ", translit: "ḍ-ḍāllīn", heavy: true },
       ],
     },
@@ -110,11 +109,10 @@ export const fatiha: Surah = {
     const listed = new Map((table as unknown as RuleTable)[vi]);
     return {
       ...a,
-      words: a.words.map(({ heavy, madd, ...w }, i): Word => {
+      words: a.words.map(({ heavy, ...w }, i): Word => {
         const rules = rulesFor(listed.get(i + 1) ?? [], w.uthmani, { natural: true });
         if (heavy) rules.push("tafkheem");
-        const length = wordMadd(rules) ?? madd;
-        return length ? { ...w, rules, madd: length } : { ...w, rules };
+        return { ...w, rules };
       }),
     };
   }),

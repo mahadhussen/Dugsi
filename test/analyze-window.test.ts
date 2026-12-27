@@ -23,7 +23,7 @@ test("long surah analysis windows to the recited passage (no full-surah matrix)"
   const v255 = data.verses[254].text; // Ayat al-Kursi, mid-surah
 
   const start = Date.now();
-  const fb = analyzeRecitation(ayat, v255, [], "test");
+  const fb = analyzeRecitation(ayat, v255, "test");
   const ms = Date.now() - start;
 
   // Verbatim verse → high accuracy.

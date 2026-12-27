@@ -15,7 +15,7 @@ import { basename, join, resolve } from "node:path";
 import type { LogProbs } from "../../lib/follow/ctc";
 import { TAJWEED_MODEL } from "../../lib/listen/tajweed-model";
 import { loadSurah } from "../../lib/quran";
-import { loadSoundWords } from "../../lib/quran/phonetic";
+import { readSoundWords } from "../../test/support/sounds";
 import { judgeSound, type SoundHearing } from "../../lib/tajweed/judge";
 import { HELD_BACK } from "../../lib/tajweed/limits";
 import { SIGNS, type SoundWord } from "../../lib/tajweed/sound-text";
@@ -92,15 +92,13 @@ function clipsOf(what: string): Clip[] {
 async function main() {
   const munfasil = arg("munfasil") === "2" ? 2 : 4;
   const listen = await listener();
-  const surahs = new Map<number, (SoundWord[] | null)[]>();
   const tally: Record<string, { places: number; broken: number }> = {};
   const report: unknown[] = [];
   let seconds = 0;
   let left = 0;
   const args = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !all[i - 1]?.startsWith("--"));
   for (const c of args.flatMap(clipsOf)) {
-    if (!surahs.has(c.surah)) surahs.set(c.surah, await loadSoundWords(c.surah, (await loadSurah(c.surah)).ayat.map((a) => a.words.map((w) => w.uthmani))));
-    const words = surahs.get(c.surah)!.slice(c.from - 1, c.to).flatMap((v) => v ?? []).slice(c.word);
+    const words = (readSoundWords(c.surah, (await loadSurah(c.surah)).ayat.slice(c.from - 1, c.to))).slice(c.word).filter((w): w is SoundWord => !!w);
     const audio = pcm(c.file);
     seconds += audio.length / RATE;
     const r: SoundHearing | null =

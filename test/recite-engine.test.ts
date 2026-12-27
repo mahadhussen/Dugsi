@@ -5,7 +5,6 @@
 import { afterEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { loadSurah } from "../lib/quran";
-import { flattenAyat } from "../lib/quran/types";
 import { loadCtcText } from "../lib/quran/ctc-text";
 import { buildRef } from "../lib/follow/text";
 import { bestMarks } from "../lib/follow/follower";
@@ -14,6 +13,9 @@ import { ReciteEngine, type EngineResult, type EngineSnapshot } from "../lib/lis
 import { VOWEL_VOCAB } from "../lib/listen/vowel-pass";
 import { asr } from "../lib/listen/asr";
 import { vowels } from "../lib/listen/vowels";
+import { tajweedEar } from "../lib/listen/tajweed-model";
+import { readSoundWords } from "./support/sounds";
+import { expectedSound, signIds, SIGNS, type SoundWord } from "../lib/tajweed/sound-text";
 import { feedMic, installBrowser, SAMPLE_RATE as SR } from "./support/fake-browser";
 
 type Msg = { type: string; id: number; audio: Float32Array };
@@ -23,6 +25,8 @@ type VowelReply = string[] | "failed" | "crash" | "silent";
 let heardText: string[] = [];
 let vowelReplies: VowelReply[] = [];
 let vowelDevice = "webgpu";
+/** What the tajweed ear hears, in its own signs. */
+let soundReplies: (string | "failed" | "silent")[] = [];
 let log: string[] = [];
 let holdAsr = false;
 let heldAsr: (() => void)[] = [];
@@ -37,12 +41,21 @@ function logitsOf(words: string[]) {
   return { frames: seq.length, vocab, data };
 }
 
+/** The same for the tajweed model: every sign lasts five frames, one count. */
+function soundLogits(text: string) {
+  const vocab = SIGNS.length + 1;
+  const ids = signIds(text).flatMap((id, i, all) => (all[i - 1] === id ? [0, id, id, id, id] : [id, id, id, id, id]));
+  const data = new Float32Array(ids.length * vocab);
+  ids.forEach((id, t) => (data[t * vocab + id] = 12));
+  return { frames: ids.length, vocab, data };
+}
+
 class FakeWorker {
   onmessage: ((e: { data: unknown }) => void) | null = null;
   onerror: (() => void) | null = null;
-  private readonly kind: "asr" | "vowel";
+  private readonly kind: "asr" | "vowel" | "tajweed";
   constructor(url: string) {
-    this.kind = url.includes("vowel") ? "vowel" : "asr";
+    this.kind = url.includes("vowel") ? "vowel" : url.includes("tajweed") ? "tajweed" : "asr";
   }
   terminate() {
     this.onmessage = null;
@@ -63,6 +76,13 @@ class FakeWorker {
       if (holdAsr) heldAsr.push(answer);
       else answer();
       return;
+    }
+    if (this.kind === "tajweed") {
+      log.push("tajweed");
+      const reply = soundReplies.shift() ?? "silent";
+      if (reply === "silent") return;
+      if (reply === "failed") return this.say({ type: "logits-failed", id: m.id, message: "out of memory" });
+      return this.say({ type: "result", id: m.id, ...soundLogits(reply), ms: 100 });
     }
     log.push("vowels");
     const r = vowelReplies.shift() ?? "silent";
@@ -87,18 +107,19 @@ const settle = async () => {
   for (let i = 0; i < 50; i++) await Promise.resolve();
 };
 
-async function reciter(script: { heard: string[]; vowels: VowelReply[] }) {
+async function reciter(script: { heard: string[]; vowels: VowelReply[]; tajweed?: typeof soundReplies }) {
   heardText = [...script.heard];
   vowelReplies = [...script.vowels];
+  soundReplies = [...(script.tajweed ?? [])];
   log = [];
   const ayat = (await loadSurah(1)).ayat;
   const ctc = await loadCtcText(1);
   const snaps: EngineSnapshot[] = [];
   const engine = new ReciteEngine({
     ref: buildRef(ayat),
-    words: flattenAyat(ayat).map((f) => f.word),
     useModel: true,
     vowelWords: ayat.flatMap((a) => ctc[a.number - 1]),
+    tajweed: script.tajweed && { sounds: readSoundWords(1, ayat), munfasil: 2 },
     autoStopMs: null,
     onUpdate: (s) => snaps.push(s),
   });
@@ -137,6 +158,7 @@ mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
 afterEach(() => {
   asr.unload();
   vowels.unload();
+  tajweedEar.unload();
   holdAsr = false;
   heldAsr = [];
   vowelDevice = "webgpu";
@@ -238,4 +260,70 @@ test("vowel jobs wait for the listening model, and run in order", async () => {
   await settle();
   assert.deepEqual(log, ["listen", "listen", "vowels", "vowels"]);
   assert.deepEqual(vowelMistakes(await r.stop()), []);
+});
+
+// ── The tajweed ear ───────────────────────────────────────────────────────
+const SIRAT = "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ";
+const DALLIN = 28; // the last word of the surah
+/** Verse 7 as it should sound, and with the six-count madd held for two. */
+async function verse7() {
+  const words = (readSoundWords(1, (await loadSurah(1)).ayat)).slice(20) as SoundWord[];
+  assert.equal(words.length, 9);
+  const right = expectedSound(words, [], { munfasil: 2, stop: 4 });
+  const madd = right.units.find((u) => u.kind === "lazim")!;
+  return { right: right.text, short: right.text.slice(0, madd.start + 2) + right.text.slice(madd.end) };
+}
+const silentVowels: VowelReply[] = ["failed", "failed"];
+
+test("tajweed: a madd of six held for two is a remark, and the score is the same", async () => {
+  const { right, short } = await verse7();
+  const said = async (sound: string) => {
+    const r = await reciter({ heard: [SIRAT], vowels: silentVowels, tajweed: [sound] });
+    await r.say(6);
+    return r.stop();
+  };
+  const good = await said(right);
+  assert.deepEqual(good.tajweed!.remarks, []);
+  assert.equal(good.tajweed!.judged.madd_lazim, 1);
+  assert.deepEqual(log, ["listen", "vowels", "tajweed"], "it listens after the others");
+  const bad = await said(short);
+  assert.deepEqual(bad.tajweed!.remarks.map((x) => [x.refIndex, x.rule]), [[DALLIN, "madd_lazim"]]);
+  assert.ok(Math.abs(bad.tajweed!.remarks[0].counts! - 2) < 0.5, `held ${bad.tajweed!.remarks[0].counts} counts`);
+  assert.equal(bad.verdict.score, good.verdict.score);
+  assert.deepEqual(bad.verdict.mistakes, good.verdict.mistakes);
+});
+
+test("tajweed: said again and right the second time, the remark is gone", async () => {
+  const { right, short } = await verse7();
+  const r = await reciter({ heard: [SIRAT, SIRAT], vowels: silentVowels, tajweed: [short, right] });
+  await r.say(6);
+  await r.say(6);
+  assert.deepEqual((await r.stop()).tajweed!.remarks, []);
+});
+
+test("tajweed: a word heard as another word is not judged for its rules", async () => {
+  const { short } = await verse7();
+  const r = await reciter({ heard: [SIRAT.replace("الضَّالِّينَ", "كِتَاب")], vowels: silentVowels, tajweed: [short] });
+  await r.say(6);
+  assert.deepEqual((await r.stop()).tajweed?.remarks ?? [], []);
+});
+
+test("tajweed: an ear that fails or never answers costs its remarks, not the verdict", async () => {
+  for (const reply of ["failed", "silent"] as const) {
+    const r = await reciter({ heard: [SIRAT], vowels: silentVowels, tajweed: [reply] });
+    await r.say(6);
+    const end = await r.stop(31_000);
+    assert.equal(end.tajweed, null, reply);
+    assert.equal(end.tajweedWanted, true);
+    assert.equal(end.verdict.score, 100, reply);
+    tajweedEar.unload();
+  }
+});
+
+test("tajweed: switched off, no model is loaded", async () => {
+  const r = await reciter({ heard: [SIRAT], vowels: silentVowels });
+  await r.say(6);
+  const end = await r.stop();
+  assert.deepEqual([end.tajweed, end.tajweedWanted, tajweedEar.status], [null, false, "idle"]);
+  assert.ok(!log.includes("tajweed"));
 });

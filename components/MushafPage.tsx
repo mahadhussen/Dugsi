@@ -22,7 +22,8 @@ export interface MushafPageProps {
    *  word is outside the verses being practised. */
   refIndex: (ayah: number, word: number) => number | undefined;
   statuses?: Record<number, ViewStatus>;
-  maddVerdicts?: Record<number, "good" | "rushed" | "unknown">;
+  /** Words with a tajweed remark after reciting. */
+  remarks?: ReadonlySet<number>;
   showTajweed: boolean;
   activeIndex?: number;
   maskLevel: number;
@@ -131,7 +132,7 @@ function MushafPageInner(p: MushafPageProps) {
                     colorClass={!hasFeedback && p.showTajweed ? primaryRuleColor(word.rules ?? []) : null}
                     status={status}
                     active={p.activeIndex === idx}
-                    madd={p.maddVerdicts?.[idx]}
+                    remark={p.remarks?.has(idx)}
                     space={false}
                   />,
                 );
@@ -163,7 +164,7 @@ function pageEqual(prev: MushafPageProps, next: MushafPageProps): boolean {
     prev.maskLevel !== next.maskLevel ||
     prev.onReveal !== next.onReveal ||
     !!prev.statuses !== !!next.statuses ||
-    !!prev.maddVerdicts !== !!next.maddVerdicts
+    !!prev.remarks !== !!next.remarks
   )
     return false;
   // Indexes of this page's own words.
@@ -184,7 +185,7 @@ function pageEqual(prev: MushafPageProps, next: MushafPageProps): boolean {
   if ((inRange(prev.activeIndex) || inRange(next.activeIndex)) && prev.activeIndex !== next.activeIndex) return false;
   for (let i = lo; i <= hi; i++) {
     if (prev.statuses?.[i] !== next.statuses?.[i]) return false;
-    if (prev.maddVerdicts?.[i] !== next.maddVerdicts?.[i]) return false;
+    if (prev.remarks?.has(i) !== next.remarks?.has(i)) return false;
     if (next.maskLevel > 0 && (prev.revealed?.has(i) ?? false) !== (next.revealed?.has(i) ?? false)) return false;
   }
   return true;

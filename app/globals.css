@@ -278,6 +278,12 @@ body {
   color: var(--muted);
   opacity: 0.55;
 }
+/* a tajweed remark: a dotted line under the word, whatever colour it has */
+.word-remark {
+  text-decoration: underline dotted 0.09em;
+  text-decoration-color: rgb(var(--c-gold-soft));
+  text-underline-offset: 0.42em;
+}
 /* the next word to recite while following live: a soft green line under it */
 .word-active {
   text-decoration: underline;

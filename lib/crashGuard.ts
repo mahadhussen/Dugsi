@@ -21,10 +21,15 @@ const COUNT_KEY = "dugsi:asr2:crashCount";
 const DISABLED_KEY = "dugsi:asr2:disabled";
 const LAST_KEY = "dugsi:asr2:lastIncident";
 const DISABLE_AFTER = 2;
-/** The vowel model, switched on for this phone to try it (?vowels=on). */
-export const VOWELS_ON_PHONE_KEY = "dugsi:vowels:onPhone";
+/** Models being tried on this phone, heaviest first, switched on by hand:
+ *  ?vowels=on (241 MB), ?tajweed=on (26 MB). */
+export type Trial = "vowels" | "tajweed";
+const TRIALS: Trial[] = ["vowels", "tajweed"];
+const onKey = (t: Trial) => `dugsi:${t}:onPhone`;
 /** Set when the page was killed while it was on: it was switched off again. */
-export const VOWELS_CRASHED_KEY = "dugsi:vowels:crashed";
+const crashedKey = (t: Trial) => `dugsi:${t}:crashed`;
+export const VOWELS_ON_PHONE_KEY = onKey("vowels");
+export const VOWELS_CRASHED_KEY = crashedKey("vowels");
 const DECAY_MS = 7 * 24 * 60 * 60 * 1000; // a week without incident forgives
 
 /** A phone or tablet: where a tab is killed for memory, without warning. On a
@@ -61,11 +66,12 @@ export function checkForPriorCrash(now: number = Date.now()): void {
     if (ls.getItem(STAGE_KEY)) {
       // The previous analysis never signalled completion → it killed the page.
       ls.removeItem(STAGE_KEY);
-      // The 241 MB vowel model, being tried on this phone, is the likelier
-      // cause: switch it off, and do not hold it against the listening model.
-      if (ls.getItem(VOWELS_ON_PHONE_KEY) === "1") {
-        ls.removeItem(VOWELS_ON_PHONE_KEY);
-        ls.setItem(VOWELS_CRASHED_KEY, String(now));
+      // A model being tried on this phone is the likelier cause: switch the
+      // heaviest off, and do not hold it against the listening model.
+      const tried = TRIALS.find((t) => ls.getItem(onKey(t)) === "1");
+      if (tried) {
+        ls.removeItem(onKey(tried));
+        ls.setItem(crashedKey(tried), String(now));
         return;
       }
       const base = stale ? 0 : Number(ls.getItem(COUNT_KEY)) || 0;
@@ -128,39 +134,46 @@ export function reEnableWhisper(): void {
 }
 
 /**
- * Whether the vowel model is switched on for this phone. ?vowels=on switches
- * it on, ?vowels=off off (and forgets a crash). The address is used once and
+ * Whether a model is being tried on this phone. ?vowels=on switches it on,
+ * ?vowels=off off (and forgets a crash). The address is used once and
  * then taken out of the bar: a page killed for memory is loaded again from the
  * same address, which would switch the model straight back on. For the same
  * reason "on" does nothing after a crash until the crash is forgotten.
  */
-export function vowelsOnPhone(): boolean {
+export function triedOnPhone(t: Trial): boolean {
   const ls = storage();
   if (!ls) return false;
   try {
     const url = new URL(window.location.href);
-    const asked = url.searchParams.get("vowels");
+    const asked = url.searchParams.get(t);
     if (asked !== null) {
-      url.searchParams.delete("vowels");
+      url.searchParams.delete(t);
       window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
     }
-    if (asked === "on" && !ls.getItem(VOWELS_CRASHED_KEY)) ls.setItem(VOWELS_ON_PHONE_KEY, "1");
+    if (asked === "on" && !ls.getItem(crashedKey(t))) ls.setItem(onKey(t), "1");
     if (asked === "off") {
-      ls.removeItem(VOWELS_ON_PHONE_KEY);
-      ls.removeItem(VOWELS_CRASHED_KEY);
+      ls.removeItem(onKey(t));
+      ls.removeItem(crashedKey(t));
     }
-    return ls.getItem(VOWELS_ON_PHONE_KEY) === "1";
+    return ls.getItem(onKey(t)) === "1";
   } catch {
     return false;
   }
 }
+export const vowelsOnPhone = () => triedOnPhone("vowels");
 
-/** The reciter wants to try the vowel model on this phone again after a crash. */
-export function retryVowelsOnPhone(): void {
+/** The page was killed while this model was being tried here. */
+export function crashedOnPhone(t: Trial): boolean {
+  return !!storage()?.getItem(crashedKey(t));
+}
+
+/** The reciter wants to try a model on this phone again after a crash. */
+export function retryOnPhone(t: Trial): void {
   try {
-    storage()?.removeItem(VOWELS_CRASHED_KEY);
-    storage()?.setItem(VOWELS_ON_PHONE_KEY, "1");
+    storage()?.removeItem(crashedKey(t));
+    storage()?.setItem(onKey(t), "1");
   } catch {
     /* ignore */
   }
 }
+export const retryVowelsOnPhone = () => retryOnPhone("vowels");

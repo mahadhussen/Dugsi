@@ -19,7 +19,6 @@
 // Tajweed: with opts.tajweed a third, small model hears every placed piece last
 // (tajweed-pass.ts). Its remarks stand beside the verdict and never change it.
 
-import type { Word } from "@/lib/quran/types";
 import type { TajweedReport } from "@/lib/tajweed/piece";
 import type { SoundWord } from "@/lib/tajweed/sound-text";
 import { Recognizer, isSpeechSupported } from "@/lib/speech/recognizer";
@@ -88,6 +87,8 @@ export interface EngineResult {
   vowelDevice: typeof vowels.device;
   /** What the tajweed ear found; null when it judged nothing of this attempt. */
   tajweed: TajweedReport | null;
+  /** The tajweed ear was asked for. */
+  tajweedWanted: boolean;
 }
 
 export interface EngineOptions {
@@ -95,7 +96,6 @@ export interface EngineOptions {
   range?: { start: number; end: number };
   /** Word to start following from (reciting from a verse mid-surah). */
   from?: number;
-  words: Word[];
   /** Use the Quran model (the user can switch it off). */
   useModel: boolean;
   /** The vowel model's spelling of each reference word (lib/quran/ctc-text):
@@ -659,7 +659,6 @@ export class ReciteEngine {
     }
     this.writeVowelBook(true);
     const verdict = verdictOf(this.follow, {
-      words: this.opts.words,
       engine: this.mode === "model" ? "Tarteel's Quran model, on your device" : "your browser's speech service",
     });
     const tajweed = this.tajweed?.report(this.follow) ?? null;
@@ -678,6 +677,7 @@ export class ReciteEngine {
       modelPending: this.modelPending,
       vowelDevice: this.vowelBook.size ? vowels.device : null,
       tajweed,
+      tajweedWanted: !!this.tajweed,
     };
   }
 

@@ -1,6 +1,6 @@
 import type { Surah, Ayah, Word } from "./types";
 import { fatiha } from "./fatiha";
-import { rulesFor, wordMadd, type RuleTable } from "@/lib/tajweed/table";
+import { rulesFor, type RuleTable } from "@/lib/tajweed/table";
 import META from "./surahs-meta.json";
 
 export type { Surah, Ayah, Word, RuleId } from "./types";
@@ -42,11 +42,7 @@ function buildSurah(raw: RawSurah, table: RuleTable): Surah {
       words: v.text
         .split(/\s+/)
         .filter(Boolean)
-        .map((t, i): Word => {
-          const rules = rulesFor(listed.get(i + 1) ?? [], t);
-          const madd = wordMadd(rules);
-          return madd ? { uthmani: t, rules, madd } : { uthmani: t, rules };
-        }),
+        .map((t, i): Word => ({ uthmani: t, rules: rulesFor(listed.get(i + 1) ?? [], t) })),
       translit: v.translit,
       translation: v.translation,
     };

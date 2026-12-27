@@ -3,7 +3,7 @@
 // noon, ۾ for a hidden meem, ڇ for the bounce of qalqalah.
 //
 // Every word of the Quran is stored ready-made in up to four forms, because a
-// word sounds different where the reciter begins or stops (lib/quran/phonetic,
+// word sounds different where the reciter begins or stops (public/sounds,
 // built with quran-transcript, MIT). Put together breath by breath they give
 // exactly what that program writes for the whole breath: 37,416 random
 // breaths compared, no difference.

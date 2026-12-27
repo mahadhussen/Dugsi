@@ -2,7 +2,7 @@
 // lib/quran/rules/<surah>.json, built from cpfair/quran-tajweed (CC BY 4.0,
 // changed) on Dugsi's own word positions. See THIRD_PARTY.md.
 
-import type { RuleId, Word } from "@/lib/quran/types";
+import type { RuleId } from "@/lib/quran/types";
 
 /** One entry per verse; each names a word (counted from 1) and its rules. */
 export type RuleTable = [number, string[]][][];
@@ -23,9 +23,4 @@ export function rulesFor(listed: readonly string[], uthmani: string, { natural =
   // A shadda is one visible mark, so it is read off the text (fallback colour).
   if (uthmani.includes(SHADDA)) rules.push("shaddah");
   return rules;
-}
-
-/** Elongation class for the madd-timing check: only the six-count madd. */
-export function wordMadd(rules: RuleId[]): Word["madd"] {
-  return rules.includes("madd_lazim") ? "lazim" : undefined;
 }

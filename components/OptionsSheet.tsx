@@ -1,5 +1,6 @@
 "use client";
 
+import { TAJWEED_MODEL } from "@/lib/listen/tajweed-model";
 import { useState } from "react";
 import Sheet from "./Sheet";
 import { useSettings, updateSettings } from "@/lib/settings";
@@ -88,6 +89,35 @@ export default function OptionsSheet({
           <Switch label="Mark mistakes as I go" hint="Skipped words turn grey and wrong words yellow while you recite" on={settings.liveMistakes} onChange={(v) => set({ liveMistakes: v })} />
           <Switch label="Stop by itself" hint="After 6 seconds of silence" on={settings.autoStop} onChange={(v) => set({ autoStop: v })} />
           <Switch label="Quran listening model" hint="Tarteel's Quran model listens on this device (about 67 MB, downloaded once). Off: your browser's speech service listens instead" on={settings.quranModel} onChange={(v) => set({ quranModel: v })} />
+          <Switch
+            label="Check tajweed"
+            hint={`After you recite, a second small model (about ${TAJWEED_MODEL.approxMb} MB, on this device) listens for madd, qalqalah, ikhfa and more. On a computer for now. Never changes your score`}
+            on={settings.checkTajweed}
+            onChange={(v) => set({ checkTajweed: v })}
+          />
+          {settings.checkTajweed && (
+            <Row>
+              <fieldset>
+                <legend className="text-base font-bold text-ink">Madd munfaṣil</legend>
+                <p className="text-sm font-semibold text-ink/60">
+                  A long vowel before a hamza in the next word, as in <span className="font-arabic" dir="rtl">يَـٰٓأَيُّهَا</span>. Both lengths are known readings: choose the one you were taught.
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {([2, 4] as const).map((n) => (
+                    <label
+                      key={n}
+                      className={`flex min-h-[3rem] cursor-pointer items-center rounded-xl border-2 px-4 text-base font-bold focus-within:ring-2 focus-within:ring-gold ${
+                        settings.munfasil === n ? "border-gold bg-gold/15 text-ink" : "border-ink/15 text-ink/70"
+                      }`}
+                    >
+                      <input type="radio" name="munfasil" className="sr-only" checked={settings.munfasil === n} onChange={() => set({ munfasil: n })} />
+                      {n === 2 ? "2 counts" : "4 to 5 counts"}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </Row>
+          )}
         </Group>
 
         <Group title="Screen">

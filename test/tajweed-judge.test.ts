@@ -11,7 +11,7 @@ const json = (path: string | URL) => JSON.parse(readFileSync(path, "utf8"));
 
 /** The stored words of a verse, from word `from` on. */
 function verse(surah: number, ayah: number, from = 0): SoundWord[] {
-  const forms = json(new URL(`../lib/quran/phonetic/${surah}.json`, import.meta.url))[ayah - 1] as PhoneticForms[];
+  const forms = json(new URL(`../public/sounds/${surah}.json`, import.meta.url))[ayah - 1] as PhoneticForms[];
   const file = new URL(`../lib/quran/data/${surah}.json`, import.meta.url);
   const text: string[] = surah === 1 ? forms.map(() => "") : json(file).verses[ayah - 1].text.split(/\s+/).filter(Boolean);
   return soundWords(text, forms)!.slice(from);

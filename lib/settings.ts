@@ -19,6 +19,11 @@ export interface Settings {
   liveMistakes: boolean;
   /** Prefer Tarteel's Quran-tuned Whisper for the precise check (falls back automatically). */
   quranModel: boolean;
+  /** Listen for tajweed after each recitation (a second, small model). */
+  checkTajweed: boolean;
+  /** How long this reader holds madd munfasil: 2 counts, or 4 to 5. Both are
+   *  known ways of reading Hafs; at 2 the ear never remarks on it. */
+  munfasil: 2 | 4;
   /** Stop the recording by itself after a long silence at the end. */
   autoStop: boolean;
   /** Show the translation / transliteration under each verse of the mushaf. */
@@ -43,6 +48,8 @@ export const DEFAULT_SETTINGS: Settings = {
   monthlyMemorise: 10,
   liveMistakes: true,
   quranModel: true,
+  checkTajweed: true,
+  munfasil: 2,
   autoStop: false,
   showTranslation: false,
   showTranslit: false,
@@ -79,6 +86,8 @@ function sanitize(x: Partial<Settings> | null | undefined): Settings {
     monthlyMemorise: num(s.monthlyMemorise, 10, 1, 1000),
     liveMistakes: s.liveMistakes !== false,
     quranModel: s.quranModel !== false,
+    checkTajweed: s.checkTajweed !== false,
+    munfasil: s.munfasil === 4 ? 4 : 2,
     autoStop: !!s.autoStop,
     showTranslation: !!s.showTranslation,
     showTranslit: !!s.showTranslit,

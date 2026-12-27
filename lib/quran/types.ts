@@ -1,4 +1,4 @@
-// Shared Quran data types. Tajweed metadata (rules/madd) and translations are
+// Shared Quran data types. Tajweed rules and translations are
 // optional so a surah can be added with verified text first and enriched later.
 
 export type RuleId =
@@ -28,8 +28,6 @@ export interface Word {
   translit?: string;
   /** Prominent tajweed rules for this word (optional). */
   rules?: RuleId[];
-  /** Elongation class for the madd-timing engine (optional). */
-  madd?: "natural" | "lazim";
 }
 
 export interface Ayah {

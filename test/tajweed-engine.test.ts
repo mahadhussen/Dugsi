@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { rulesFor, wordMadd, UNCOLOURED, type RuleTable } from "../lib/tajweed/table";
+import { rulesFor, UNCOLOURED, type RuleTable } from "../lib/tajweed/table";
 import { RULES, PRIORITY, primaryRuleColor } from "../lib/tajweed/rules";
 import { loadSurah } from "../lib/quran";
 import type { Surah, Word } from "../lib/quran/types";
@@ -48,14 +48,12 @@ test("2:21:1 يَٰٓأَيُّهَا is madd munfaṣil, not the six-count lāz
   const w = await at("2:21:1");
   assert.ok(w.rules!.includes("madd_munfasil"));
   assert.ok(!w.rules!.includes("madd_lazim"));
-  assert.equal(w.madd, undefined);
 });
 
 test("madd lāzim: the opening letters of 2:1 and aḍ-ḍāllīn in 1:7", async () => {
   for (const ref of ["2:1:1", "1:7:9"]) {
     const w = await at(ref);
     assert.ok(w.rules!.includes("madd_lazim"), ref);
-    assert.equal(w.madd, "lazim", ref);
   }
 });
 
@@ -69,7 +67,6 @@ test("shaddah is read off the text, and leen is gone", async () => {
 test("what is not a rule to recite is never coloured", () => {
   assert.deepEqual(rulesFor(["hamzat_wasl", "silent", "madd_natural"], "ا"), []);
   assert.deepEqual(rulesFor(["madd_natural"], "ا", { natural: true }), ["madd_natural"]);
-  assert.equal(wordMadd(["madd_muttasil"]), undefined);
 });
 
 test("madd natural is coloured in Al-Fatiha only", async () => {

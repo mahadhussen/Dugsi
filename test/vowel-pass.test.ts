@@ -4,7 +4,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadSurah } from "../lib/quran";
-import { flattenAyat } from "../lib/quran/types";
 import { loadCtcText } from "../lib/quran/ctc-text";
 import { buildRef } from "../lib/follow/text";
 import { applyPiece, bestMarks, createFollower, type CtcVowel, type FollowState, type PieceInput, type VowelBook } from "../lib/follow/follower";
@@ -60,7 +59,6 @@ test("an Uthmani word the model writes as two is one text word", async () => {
 
 test("a piece the vowel model judged: only it decides its vowels", async () => {
   const { ayat } = await surah(1);
-  const words = flattenAyat(ayat).map((f) => f.word);
   // The listening model wrote al-ḥamda (a wrong ending, not at a pause).
   let s = createFollower(buildRef(ayat));
   s = applyPiece(s, modelPiece(1, ["الْحَمْدَ", "لِلَّهِ", "رَبِّ", "الْعَالَمِينَ"]));
@@ -82,7 +80,7 @@ test("a piece the vowel model judged: only it decides its vowels", async () => {
   assert.equal(m.get(4)!.status, "correct");
   assert.equal(m.get(5)!.status, "wrong");
   assert.equal(m.get(5)!.heard, "لُلَّهِ");
-  const v = verdictOf(wrong, { words, engine: "test" });
+  const v = verdictOf(wrong, { engine: "test" });
   const mistake = v.mistakes.find((x) => x.refIndex === 5)!;
   assert.equal(mistake.kind, "wrong");
   assert.deepEqual(mistake.vowel, { at: 0, want: "i", heard: "u" });

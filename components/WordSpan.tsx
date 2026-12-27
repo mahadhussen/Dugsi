@@ -25,7 +25,8 @@ export interface WordSpanProps {
   colorClass?: string | null;
   status?: ViewStatus;
   active?: boolean;
-  madd?: "good" | "rushed" | "unknown";
+  /** A tajweed remark: a mark under the word, whatever its colour. */
+  remark?: boolean;
   /** Follow the word with a space (flowing text); off inside a mushaf line. */
   space?: boolean;
   /** "surah:verse", so a text selection can be turned into verses to play. */
@@ -33,7 +34,7 @@ export interface WordSpanProps {
 }
 
 /** One Quran word as it appears on the page, with its recitation marks. */
-export function WordSpan({ text, translit, masked, onReveal, colorClass, status, active, madd, space = true, sv }: WordSpanProps) {
+export function WordSpan({ text, translit, masked, onReveal, colorClass, status, active, remark, space = true, sv }: WordSpanProps) {
   const sp = space ? " " : "";
   if (masked) {
     return (
@@ -44,13 +45,8 @@ export function WordSpan({ text, translit, masked, onReveal, colorClass, status,
     );
   }
   return (
-    <span className={`word ${colorClass ?? ""} ${status ? classOf(status) : ""} ${active ? "word-active" : ""}`} title={translit} data-sv={sv}>
+    <span className={`word ${colorClass ?? ""} ${status ? classOf(status) : ""} ${active ? "word-active" : ""} ${remark ? "word-remark" : ""}`} title={translit} data-sv={sv}>
       {text}
-      {madd === "rushed" && (
-        <sup className="ml-0.5 text-xs" style={{ color: "var(--bad)" }} title="Elongation may be rushed">
-          ⏱
-        </sup>
-      )}
       {sp}
     </span>
   );
