@@ -95,6 +95,7 @@ export function vocalise(s) {
   const C = "[\u0621\u0623-\u0626\u0628-\u063a\u0641-\u064a]";
   const shadda = (m) => (m.includes("\u0651") ? "\u0651" : "");
   return s
+    .replace(/رضي الله عنه(?![\u0621-\u0652])/gu, "رَضِيَ اللَّهُ عَنْهُ")
     // The tanwin belongs to the letter, not to the alif after it: رَبَّاً → رَبًّا
     .replace(new RegExp(`(${C})([\u064e\u0651]*)([\u0627\u0649]?)\u064b(\u0651?)`, "gu"), (_, c, m, alif, x) => `${c}\u064b${shadda(m + x)}${alif}`)
     // The same for lam-alif: لاَ → لَا, إِلاَّ → إِلَّا
@@ -102,6 +103,10 @@ export function vocalise(s) {
     .replace(/[\u0621-\u0652\u0670]+/gu, (w) => {
       if (!new RegExp(`[${M}]`, "u").test(w)) return w; // an unvowelled word needs a person
       return w
+        // "to Allah" is li + llah: للَّهِ → لِلَّهِ
+        .replace(/^((?:[\u0648\u0641]\u064e)?\u0644)(?=\u0644\u064e\u0651\u0647)/u, "$1\u0650")
+        // ay and aw close with a sukun: عَلَيهِ → عَلَيْهِ
+        .replace(/(\u064e\u0651?[\u0648\u064a])(?=[\u0621-\u0626\u0628-\u063a\u0641-\u064a])/gu, "$1\u0652")
         .replace(new RegExp(`(?<!^[\u0648\u0641\u0628\u0643]?[\u064e\u0650]?\u0627)(?!\u0648\u0627$)(${C})(?=\u0627(?![${M}]))`, "gu"), "$1\u064e")
         .replace(new RegExp(`(?<!^[\u0648\u0641\u0628\u0643]?[\u064e\u0650]?\u0627)([\u0621\u0623-\u0626\u0628-\u063a\u0641-\u0647])(?=\u0648(?![${M}]))`, "gu"), "$1\u064f")
         .replace(new RegExp(`(?<!^[\u0648\u0641\u0628\u0643]?[\u064e\u0650]?\u0627)([\u0621\u0623-\u0626\u0628-\u063a\u0641-\u0647])(?=\u064a(?![${M}]))`, "gu"), "$1\u0650")

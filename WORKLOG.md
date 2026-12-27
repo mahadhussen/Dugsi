@@ -49,16 +49,41 @@
    villkor finns inte. Alternativ: (a) som nu, med källan namngiven och ljudet
    strömmat därifrån, (b) skriva till sajten och fråga, (c) byta till en källa
    med MIT-licens, som har färre duor och inget ljud. Mahads beslut.
-9. **Vem bekräftar arabiskan i duorna?** 79 vokalrättningar är belagda mot
+9. **Vem bekräftar arabiskan i duorna?** 87 vokalrättningar är belagda mot
    hadithsamlingar och Koranen, men ingen kunnig människa har läst dem. Listan
    ligger i `docs/dua-corrections.md`. Två läsningar är val mellan kända
    varianter: 85 (`وَشِرْكِهِ` eller `وَشَرَكِهِ`) och 144 (`قَدَرُ اللَّهِ` eller
-   `قَدَّرَ اللَّهُ`). Mahads beslut.
+   `قَدَّرَ اللَّهُ`). I 171 har källan `وَأَحْيِي`, Abu Dawud 1176 och Malik 450
+   `وَأَحْيِ`; en bokstav ändras inte utan en människa. Två granskningar har
+   hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
+   sprids brett. Mahads beslut.
+
+## 2026-12-27 Dua: Naadirs villkor (runda 2)
+
+Domen var NOT CLEAN, sju fel. Mitt påstående i runda 1 att varje vokal var
+prövad stämde inte: jämförelsen hoppade över de 38 vägledningarna och bortsåg
+från sukun.
+- **Kontrollerna lagade före texten.** `check-vowels.mjs` tar med vägledningar
+  och sukun (4 011 av 4 474 ord återfinns). Nya tester: lösa tecken även i poster
+  som pekar på koranen, sukun före artikeln, `للَّهِ` utan i, öppna ay och aw,
+  ord helt utan vokaler, och bokstäver i translitterationen som arabiskan saknar
+  (även l, n, h, t, som det gamla testet lät passera).
+- **Texten:** 130, 214, 238, 208, 110, 1, 2, 162, 206, 63, 133, 115, 239 och
+  tolv öppna ay/aw. Nu 87 vokalrättningar och 13 i translitterationen.
+- **Himlen:** solen och månen har ett eget fält, under texten på telefon och
+  bredvid på bred skärm, med landet framför. Mätt varje halvtimme tre dagar om
+  året, 320 till 2560 px, på start och bön: 1 152 lägen, noll träffar på text.
+- **Sökningen:** fyllnadsord räknas bort även på arabiska, sammansättningar
+  ("morgonadhkar"), böjningar ("nyser") och hela meningar ("kan inte sova") går,
+  och kapitlen har arabiska sökord. Test med drygt hundra vardagsfrågor på tre
+  språk.
+- **Kvar, äldre än denna gren:** svag kontrast i diagrammen på /progress, och
+  React-fel 418/423 vid omladdning av startsidan (finns i dagens produktion).
 
 ## 2026-12-27 Dua: Heisenbergs villkor (runda 1)
 
 Domen var NOT CLEAN: källan (hisnmuslim.com) har vokalfel som jag inte sett.
-- **Varje vokal prövad på tre sätt:** mot källans egen translitteration, mot
+- **Vokalerna prövade på tre sätt** (inte alla, se runda 2): mot källans egen translitteration, mot
   samma ord i Koranen, och mot samma ord mellan samma grannord i sju
   hadithsamlingar (3 584 av 3 960 ord återfanns). 79 vokalrättningar och 12 i
   translitterationen ligger i `scripts/dua/corrections.mjs`, var och en med

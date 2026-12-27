@@ -42,7 +42,8 @@ test("brackets close and no vowel sign stands alone", () => {
     for (const s of [d.ar, d.tr, d.en, d.note ?? "", d.evening?.ar ?? "", d.evening?.tr ?? "", d.evening?.en ?? ""]) {
       for (const [a, b] of ["()", "[]", "“”", "﴿﴾"]) assert.equal(s.split(a).length, s.split(b).length, `${d.id}: ${s}`);
     }
-    if (d.quran) continue;
+    assert.doesNotMatch(d.ar, /[\s\p{P}][\u064b-\u0652]/u, `${d.id}: a sign on its own`);
+    if (d.quran && d.kind === "say") continue; // the locked corpus writes otherwise
     assert.doesNotMatch(d.ar, /(?<![\u0621-\u065f\u0670])[\u064b-\u0652]|[\u064b-\u0650\u0652]\u0651?[\u064b-\u0650\u0652]/u, `${d.id}`);
   }
 });
@@ -62,6 +63,9 @@ function vowelSlips(word: string): string[] {
     const consonant = /[\u0621\u0623-\u0626\u0628-\u063a\u0641-\u0647]/.test(c);
     if (vowel.length > 1) slips.push(`two vowels on ${c}`);
     if (m.includes("\u0651") && !vowel) slips.push(`shadda without a vowel on ${c}`);
+    // ay and aw are closed: after a, a bare waw or ya with a letter after it is unfinished.
+    if (/[وي]/.test(c) && !m && next && next !== "ا" && !/[\u064f\u0650]/.test(before[1])) slips.push(`${c} has no sign`);
+    if (c === "ل" && !m && !/[اأ]/.test(before[0]) && next === "ل" && letters[i + 2]?.[0] === "ه" && nextMark.includes("\u0651")) slips.push("lillah without its i");
     // The lam of the article falls silent before a doubled letter; all else is marked.
     if (next && !m && consonant && !(c === "ل" && nextMark.includes("\u0651"))) slips.push(`${c} has no sign`);
     if (c === "ا" && i > 0 && m) slips.push(`a sign on the silent alif: ${m}`);
@@ -72,14 +76,16 @@ function vowelSlips(word: string): string[] {
 }
 
 test("the vowel check catches the slips that were in the source", () => {
-  for (const w of ["لاِ", "سُبُّوُحٌ", "يَكنْ", "ثمَّ", "القَيّوُمُ", "وَمحَمَّدٌ", "الظّالِمِينَ", "أَحْسنُ", "إِنّا"]) assert.ok(vowelSlips(w).length > 0, w);
-  for (const w of ["لَا", "سُبُّوحٌ", "يَكُنْ", "إِلَّا", "الرَّحِيمِ", "اللَّهُمَّ", "رَبًّا", "كَانُوا", "مُسَمًّى", "وَالصَّلَوَاتُ"]) assert.deepEqual(vowelSlips(w), [], w);
+  for (const w of ["للَّهِ", "عَلَيهِ", "يولَدْ", "شك", "لاِ", "سُبُّوُحٌ", "يَكنْ", "ثمَّ", "القَيّوُمُ", "وَمحَمَّدٌ", "الظّالِمِينَ", "أَحْسنُ", "إِنّا"]) assert.ok(vowelSlips(w).length > 0, w);
+  for (const w of ["لِلَّهِ", "عَلَيْهِ", "يُولَدْ", "الَّذِي", "لَا", "سُبُّوحٌ", "يَكُنْ", "إِلَّا", "الرَّحِيمِ", "اللَّهُمَّ", "رَبًّا", "كَانُوا", "مُسَمًّى", "وَالصَّلَوَاتُ"]) assert.deepEqual(vowelSlips(w), [], w);
 });
 
 test("every Arabic word outside the Quran is soundly vowelled", () => {
   for (const d of DUAS) {
-    if (d.quran) continue;
+    if (d.quran && d.kind === "say") continue;
     for (const t of [d.ar, d.evening?.ar ?? ""]) {
+      // "min" and "an" cannot stop on a sukun before the article: مِنَ الْجِنِّ
+      assert.doesNotMatch(t, /\u0652 ا/u, `${d.id}: a sukun before the article`);
       for (const w of t.split(/[^\u0621-\u0652\u0670]+/)) {
         // Guidance is prose; some of it stands without vowel signs altogether.
         if (!w || (d.kind === "guide" && !/[\u064b-\u0652]/.test(w))) continue;
@@ -104,7 +110,9 @@ const AR: Record<string, string> = { ب: "b", ت: "t", ث: "T", ج: "j", ح: "h"
 const LABELS = /\b(reply|or|for milk|if you forgot|you say|the one who hears it|you reply|when pleased|when displeased|then|facing the kaʿbah|on the way back add):/g;
 const single = (s: string) => s.replace(/(.)\1+/g, "$1");
 const bonesAr = (s: string) => single([...s].map((c) => AR[c] ?? "").join(""));
-const bonesLatin = (s: string) =>
+const bonesLatin = (s: string) => single(latinLetters(s).replace(/[aeiouwy]/g, ""));
+/** Doubled letters written once, sounds of two letters as one sign. */
+const latinLetters = (s: string) =>
   single(
     s
       .toLowerCase()
@@ -114,7 +122,7 @@ const bonesLatin = (s: string) =>
       .replace(/sh/g, "S")
       .replace(/kh/g, "K")
       .replace(/gh/g, "G")
-      .replace(/[^a-zTSKG]|[aeiouwy]/g, ""),
+      .replace(/[^a-zTSKG]/g, ""),
   );
 
 /** Consonants in one and not in the other, leaving out l, n, h and t, which
@@ -131,6 +139,35 @@ function strays(a: string, b: string): number {
   }
   return n;
 }
+
+/** Letters the transliteration has and the Arabic lacks: speech drops an l, n, h
+ *  or t that is written, but never adds one ("ahlilha" for أَهْلِهَا). */
+function added(ar: string, latin: string): string {
+  const a = [...ar.replace(/ل(?=ل)/g, "")].map((c) => (c === "ة" ? "ة" : (AR[c] ?? (/[\u064b-\u064d]/.test(c) ? "n" : "")))).join("");
+  // ta marbuta is said t in the flow and h at a stop.
+  const same = (x: string, y: string) => x === y || (x === "ة" && /[th]/.test(y));
+  const b = latinLetters(latin).replace(/[aeiouwy]/g, "");
+  const d = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = same(a[i - 1], b[j - 1]) ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]);
+  let out = "";
+  for (let i = a.length, j = b.length; j > 0; ) {
+    if (i > 0 && same(a[i - 1], b[j - 1]) && d[i][j] === d[i - 1][j - 1] + 1) i--, j--;
+    else if (i > 0 && d[i - 1][j] >= d[i][j - 1]) i--;
+    else out = (/[lnht]/.test(b[--j]) ? b[j] : "") + out;
+  }
+  return out;
+}
+
+test("no transliteration adds a letter its Arabic lacks", () => {
+  assert.equal(added("وَخَيْرَ أَهْلِهَا", "wakhayra ahlilha"), "l");
+  assert.equal(added("وَخَيْرَ أَهْلِهَا", "wakhayra ahliha"), "");
+  // 236: the takbir its Arabic only mentions, and the label before it.
+  const known: Record<number, string> = { 236: "lhhlhl" };
+  for (const d of DUAS) {
+    if (d.kind === "guide" || d.quran) continue;
+    for (const t of [d, d.evening]) if (t) assert.equal(added(t.ar, t.tr), known[d.id] ?? "", `${d.id}: ${t.tr}`);
+  }
+});
 
 test("each transliteration says the same words as its Arabic", () => {
   // Known and right: "so-and-so" in the Arabic is a gap to fill in the Latin

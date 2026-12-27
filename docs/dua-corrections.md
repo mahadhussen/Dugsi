@@ -5,14 +5,13 @@ knowledgeable person or against a printed copy. Numbers are the dua's own number
 Besides these, the build writes out short vowels that a long vowel already implies, the sukun of
 the article, and moves signs off a silent alif; it never changes one vowel into another.
 
-## Arabic vowel signs (79)
+## Arabic vowel signs (87)
 
 | No. | Dua | In the source | Corrected | Rests on |
 |---|---|---|---|---|
 | 2 | When you wake in the night | اغْفرْ | اغْفِرْ | abu 874 |
 | 2 | When you wake in the night | أَكبَرُ | أَكْبَرُ | grammar |
 | 3 | Thanks for health and soul | لي بِذِكْرِهِ | لِي بِذِكْرِهِ | tir 3401 |
-| 5 | Getting dressed | الْحَمْدُ للَّهِ | الْحَمْدُ لِلَّهِ | grammar |
 | 5 | Getting dressed | وَلاَ قُوَّة | وَلاَ قُوَّةٍ | abu 4023 |
 | 10 | Entering the bathroom | وَالْخَبائِث | وَالْخَبَائِثِ | abu 6 |
 | 21 | Leaving the mosque | وَالصّلَاةُ | وَالصَّلَاةُ | grammar |
@@ -32,6 +31,7 @@ the article, and moves signs off a silent alif; it never changes one vowel into 
 | 62 | By Your knowledge of the unseen | الْخَلقِ | الْخَلْقِ | grammar |
 | 63 | The One, the Eternal | يَكنْ | يَكُنْ | abu 985 |
 | 63 | The One, the Eternal | الرَّحِّيمُ | الرَّحِيمُ | buk 834 |
+| 63 | The One, the Eternal | يولَدْ | يُولَدْ | Quran 112:3 |
 | 65 | None is like You | بِأَنَّي | بِأَنِّي | tir 3475 |
 | 68 | We worship none but Him | الْحَمدُ | الْحَمْدُ | grammar |
 | 74 | Istikharah | ثمَّ | ثُمَّ | buk 1166 |
@@ -45,13 +45,18 @@ the article, and moves signs off a silent alif; it never changes one vowel into 
 | 98 | Prayers on the Prophet ﷺ | نَبَيِّنَا | نَبِيِّنَا | grammar |
 | 102 | In Your name I lie down | فارْحَمْهَا | فَارْحَمْهَا | abu 5050 |
 | 102 | In Your name I lie down | فَإِن  | فَإِنْ  | grammar |
+| 110 | As-Sajdah and Al-Mulk | السَّجْدَة ِ | السَّجْدَةِ | grammar |
 | 112 | Turning over at night | الْقَهّارُ | الْقَهَّارُ | Quran 39:4 |
+| 115 | Get up and pray | ويَقُومُ | وَيَقُومُ | grammar |
 | 118 | You alone we worship | نعْبُدُ | نَعْبُدُ | Quran 1:5 |
 | 118 | You alone we worship | يَكْفرُكَ | يَكْفُرُكَ | Latin |
 | 124 | The dua of Yunus | الظّالِمِينَ | الظَّالِمِينَ | Quran 21:87 |
 | 126 | We place You before them | نُحُورِهِم | نُحُورِهِمْ | abu 1537 |
 | 129 | Be my protector | ربَّ | رَبَّ | abu 5051 |
+| 130 | Mightier than all creation | مِنْ الْجِنِّ | مِنَ الْجِنِّ | Latin |
 | 131 | Against an enemy | اهزِمْهُمْ | اهْزِمْهُمْ | buk 2933 |
+| 133 | Seek refuge and stop | و يَنْتَهِي | وَيَنْتَهِي | grammar |
+| 133 | Seek refuge and stop | شك | شَكَّ | grammar |
 | 136 | Make the lawful enough for me | بِفَضْلِكِ | بِفَضْلِكَ | tir 3563 |
 | 140 | After a sin | يُذنِبُ | يُذْنِبُ | grammar |
 | 144 | When things go wrong | قَدَرُ اللَّهُ | قَدَرُ اللَّهِ | mus 6774 |
@@ -68,6 +73,7 @@ the article, and moves signs off a silent alif; it never changes one vowel into 
 | 207 | Travelling | إِنّا | إِنَّا | grammar |
 | 209 | Entering a market | لاِ يَمُوتُ | لاَ يَمُوتُ | grammar |
 | 213 | May Allah give you taqwa | ما كُنْتَ | مَا كُنْتَ | grammar |
+| 214 | Uphill and downhill | صَعَدْنَا | صَعِدْنَا | buk 2993 |
 | 220 | Your prayers reach me | صَلاَتَكُم  | صَلاَتَكُمْ  | grammar |
 | 224 | Spread the salam | أَدُلُّكُم  | أَدُلُّكُمْ  | grammar |
 | 224 | Spread the salam | تَحَابَبْتُم | تَحَابَبْتُمْ | grammar |
@@ -77,7 +83,9 @@ the article, and moves signs off a silent alif; it never changes one vowel into 
 | 231 | How to praise someone | أَحَدُكُم  | أَحَدُكُمْ  | grammar |
 | 232 | When you are praised | يَظُّنُّونَ | يَظُنُّونَ | Quran 2:46 |
 | 238 | At Muzdalifah | الشَّمسُ | الشَّمْسُ | grammar |
+| 238 | At Muzdalifah | وَهَللَّهُ | وَهَلَّلَهُ | mus 2951 |
 | 239 | Stoning the pillars | الْقِبلَةِ | الْقِبْلَةِ | grammar |
+| 239 | Stoning the pillars | ويَقِفُ | وَيَقِفُ | grammar |
 | 242 | Prostrate in gratitude | النَّبيُّ | النَّبِيُّ | grammar |
 | 244 | Ask Allah to bless it | أَحَدُكُم  | أَحَدُكُمْ  | grammar |
 | 247 | Against the plots of shaytan | بكَلِمَاتِ | بِكَلِمَاتِ | abu 3893 |
@@ -89,7 +97,7 @@ the article, and moves signs off a silent alif; it never changes one vowel into 
 | 266 | How he ﷺ counted | وفي زيادةٍ | وَفِي زِيَادَةٍ | grammar |
 | 266 | How he ﷺ counted | النَّبيَّ | النَّبِيَّ | grammar |
 
-## Transliteration (12)
+## Transliteration (13)
 
 | No. | In the source | Corrected |
 |---|---|---|
@@ -104,4 +112,5 @@ the article, and moves signs off a silent alif; it never changes one vowel into 
 | 154 | wakhluf | wa-akhlif |
 | 169 | mureeʿan | mareeʿan |
 | 181 | rabbuna | rabbana |
+| 208 | ahlilha | ahliha |
 | 215 | Samiʿa | Sammaʿa |

@@ -82,3 +82,16 @@ test("search knows the times of day and the names people use", () => {
   for (const q of ["resa", "xyzzy", "dua", ""]) assert.equal(searchMoments(q).length, 0, q);
   for (const [q, id] of [["ayat ul kursi", 71], ["آية الكرسي", 71], ["auzubillah", 138], ["audhubillah", 138], ["tahajjud", 32], ["onda ögat", 146], ["föräldrar", 145], ["astaghfirullah wa atubu ilaih", 96], ["سيد الاستغفار", 79]] as const) assert.ok(ids(q).includes(id), q);
 });
+
+test("everyday questions find something, whatever the language", () => {
+  const asked = `morgonadhkar kvällsadhkar resedua kvällsdua|bryta fastan|före maten|efter maten|innan maten|nyser|när jag nyser|nysning|jag är ledsen|jag är orolig|jag är arg|rädd|mardröm|kan inte sova|gå på toaletten|gå in i moskén|lämna hemmet|komma hem|ny bil|åka bil|flyga|resa till mecka|regnar|åska|det blåser|sjuk vän|besöka sjuk|huvudvärk|magont|onda ögat|barn|nyfödd|gifta sig|bröllop|föräldrar|förlåtelse|ånger|skuld|låna pengar|prov|tenta|arbetsintervju|begravning|gravplats|någon har dött|sorg|tack|vakna|sova|godnatt|kläder|nya kläder|spegel?|tvagning|wudu|böneutrop|adhan|efter bönen|sujud|ruku|witr|qunut|istikhara|hajj|umrah|arafat|safa marwa|slakt|hund|tupp|marknad|affären|gäst|dricka|frukt|dajjal|jinn|shaytan|waswas|svartsjuka?|morning adhkar|evening adhkar|before sleeping|waking up|anxiety|depression|stress|exam|sick|headache|travel dua|entering the house|leaving the house|entering mosque|bathroom|eating|after eating|breaking fast|rain|thunder|wind|anger|fear|nightmare|debt|forgiveness|parents|newborn|wedding|funeral|graves|sneezing|new moon|good news|protection|evil eye|دعاء السفر|السفر|المطر|دعاء المطر|دعاء النوم|أذكار النوم|دعاء الاستيقاظ|دعاء دخول المسجد|دعاء الخروج من المنزل|دعاء دخول الحمام|دعاء الطعام|قبل الأكل|بعد الأكل|دعاء الاستخارة|دعاء القنوت|دعاء الهم والحزن|دعاء الكرب|دعاء المريض|دعاء الميت|دعاء للميت|الاستغفار|التوبة|أذكار المساء|أذكار بعد الصلاة|دعاء الريح|الرعد|دعاء الغضب|العطاس|الزواج|العين|دعاء الافطار|الأذان|الوضوء|سبحان الله|الحمد لله|أعوذ بالله`
+    .replace(/morgonadhkar kvällsadhkar resedua kvällsdua/, "morgonadhkar|kvällsadhkar|resedua|kvällsdua")
+    .split("|")
+    .filter((q) => !q.endsWith("?")); // no dua in the book speaks of these
+  const none = asked.filter((q) => ids(q).length === 0);
+  assert.deepEqual(none, []);
+  // A search must also choose: only the vaguest words may give half the book.
+  for (const q of asked) assert.ok(ids(q).length < 130, `${q}: ${ids(q).length}`);
+  for (const [q, id] of [["دعاء السفر", 207], ["bryta fastan", 176], ["före maten", 178], ["nyser", 188], ["المطر", 172], ["morgonadhkar", 77], ["resedua", 207], ["دعاء الخروج من المنزل", 16], ["sick", 147]] as const) assert.ok(ids(q).slice(0, 12).includes(id), `${q}: ${ids(q)}`);
+  for (const q of ["xyzzy", "kvantfysik", "برمجة"]) assert.equal(ids(q).length, 0, q);
+});

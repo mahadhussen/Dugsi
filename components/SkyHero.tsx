@@ -3,17 +3,18 @@
 import { skyAt, type Sky } from "@/lib/sky";
 import { GOTHENBURG, formatCountdown, formatDate, formatTime, nextPrayer } from "@/lib/prayer-times";
 
-// Where the horizon lies in the picture, and how far up the sun can go.
-const HORIZON = 78;
-const REACH = 66;
+// Where the horizon lies in the sky's own field, and how far up the sun can go.
+const HORIZON = 74;
+const REACH = 58;
 
 /** Fixed stars, so the night sky is the same each time you look. */
-const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 61.8 + 7) % 100, y: (i * 37.7 + 5) % 70, r: 1 + ((i * 7) % 3) * 0.6 }));
+const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 75.4878 + 7) % 100, y: (i * 56.984 + 5) % 72, r: 1 + ((i * 7) % 3) * 0.6 }));
 
 /**
  * The front page's picture: the sky over Gothenburg as it is right now, with
  * the sun or moon where it stands, the next prayer, and the day's times on the
- * ground below.
+ * ground below. The sun and moon have a field of their own, under the words on
+ * a phone and beside them on a wider screen, so they never pass behind text; the land stands in front of them.
  */
 export default function SkyHero({ now, children }: { now: Date | null; children?: React.ReactNode }) {
   const sky = now ? skyAt(now) : null;
@@ -23,9 +24,9 @@ export default function SkyHero({ now, children }: { now: Date | null; children?
       aria-label="Next prayer"
       className="relative isolate flex min-h-[27rem] flex-col overflow-hidden rounded-3xl bg-emerald-dark text-white shadow-soft"
     >
-      <div className="relative flex flex-1 flex-col" style={{ background: sky ? `linear-gradient(${sky.top}, ${sky.top} 25%, ${sky.bottom})` : undefined }}>
-        {sky && <Scene sky={sky} />}
-        <div className="relative px-5 pb-40 pt-5 sm:px-8 sm:pt-7" style={{ textShadow: "0 1px 12px rgb(0 0 0 / 0.35)" }}>
+      <div className="relative flex flex-1 flex-col md:flex-row" style={{ background: sky ? `linear-gradient(${sky.top}, ${sky.top} 25%, ${sky.bottom})` : undefined }}>
+        {sky && <Stars sky={sky} />}
+        <div className="relative z-10 px-5 pt-5 sm:px-8 sm:pt-7 md:max-w-[60%] md:shrink-0 md:pb-40" style={{ textShadow: "0 1px 12px rgb(0 0 0 / 0.35)" }}>
           <p className="text-sm font-bold text-white/90">
             {GOTHENBURG.name}
             {now ? `, ${formatDate(now)}` : ""}
@@ -42,6 +43,8 @@ export default function SkyHero({ now, children }: { now: Date | null; children?
             <div className="h-[8.5rem]" />
           )}
         </div>
+        <div className="relative min-h-[13rem] flex-1">{sky && <Heavens sky={sky} />}</div>
+        {sky && <Skyline />}
       </div>
       <div className="relative bg-emerald-dark px-3 pb-4 sm:px-6">
         <ol className="grid grid-cols-3 min-[360px]:grid-cols-6">
@@ -62,34 +65,38 @@ export default function SkyHero({ now, children }: { now: Date | null; children?
   );
 }
 
-function Scene({ sky }: { sky: Sky }) {
+function Stars({ sky }: { sky: Sky }) {
+  if (sky.starry === 0) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0" style={{ opacity: sky.starry }} aria-hidden>
+      {STARS.map((s, i) => (
+        <span key={i} className="absolute rounded-full bg-white" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.r, height: s.r, opacity: 0.35 + (i % 4) * 0.15 }} />
+      ))}
+    </div>
+  );
+}
+
+/** The sun's path today, and the sun or the moon where it stands. */
+function Heavens({ sky }: { sky: Sky }) {
   const y = (h: number) => HORIZON - h * REACH;
   const line = sky.path.map(([x, h], i) => `${i ? "L" : "M"}${(x * 100).toFixed(2)} ${y(h).toFixed(2)}`).join("");
   // At night the moon crosses from sunset to sunrise in the sun's stead.
   const moon = Math.min(0.72, Math.abs(sky.height) * 0.75 + 0.22);
   return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden>
-      {sky.starry > 0 && (
-        <div style={{ opacity: sky.starry }}>
-          {STARS.map((s, i) => (
-            <span key={i} className="absolute rounded-full bg-white" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.r, height: s.r, opacity: 0.35 + (i % 4) * 0.15 }} />
-          ))}
-        </div>
-      )}
+    <div className="pointer-events-none absolute inset-0" data-heavens aria-hidden>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         <path d={line} fill="none" stroke="#f3dfae" strokeOpacity={sky.day ? 0.6 : 0.28} strokeWidth="1.5" strokeDasharray="2 6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
       <span
-        className="absolute h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left,top] duration-1000 motion-reduce:transition-none"
+        className="absolute h-11 w-11 rounded-full transition-[left,top] duration-1000 motion-reduce:transition-none"
         style={{
-          left: `clamp(1.75rem, ${sky.x * 100}%, calc(100% - 1.75rem))`,
-          top: `${y(sky.day ? sky.height : moon)}%`,
+          left: `clamp(2.25rem, ${sky.x * 100}%, calc(100% - 2.25rem))`,
+          top: `max(2.25rem, ${y(sky.day ? sky.height : moon)}%)`,
           ...(sky.day
-            ? { background: "#ffe6a3", boxShadow: "0 0 0 10px rgb(255 230 163 / 0.18), 0 0 60px 18px rgb(255 214 130 / 0.45)" }
+            ? { background: "#ffe6a3", boxShadow: "0 0 0 10px rgb(255 230 163 / 0.18), 0 0 60px 18px rgb(255 214 130 / 0.45)", transform: "translate(-50%, -50%)" }
             : { boxShadow: "inset -11px -5px 0 0 #f4ead0", transform: "translate(-50%, -50%) rotate(-12deg)" }),
         }}
       />
-      <Skyline />
     </div>
   );
 }
@@ -98,7 +105,7 @@ function Scene({ sky }: { sky: Sky }) {
  *  hills stretch with the screen, the mosque keeps its shape. */
 function Skyline() {
   return (
-    <>
+    <div className="pointer-events-none absolute inset-0" aria-hidden>
       <svg viewBox="0 0 1200 70" preserveAspectRatio="none" className="absolute -inset-x-px -bottom-px h-[5rem] w-[calc(100%+2px)]">
         <path d="M0 28C140 0 260 6 390 20s230 22 360 4 250-34 450-12v58H0z" fill="#1d5546" />
         <path d="M0 48c170-22 330-10 500-6s360-10 700-18v46H0z" fill="#0f3a2f" />
@@ -112,6 +119,6 @@ function Skyline() {
         </g>
         <path d="M105 116v-12a11 11 0 0 1 22 0v12zM64 116v-9a6 6 0 0 1 12 0v9zM156 116v-9a6 6 0 0 1 12 0v9z" fill="#f3d58a" opacity="0.9" />
       </svg>
-    </>
+    </div>
   );
 }

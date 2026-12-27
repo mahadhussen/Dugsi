@@ -37,8 +37,10 @@ const isArabic = (s: string) => /[\u0600-\u06ff]/.test(s);
 const words = (s: string) => s.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 /** Words people add that say nothing about which dua they mean. */
-const FILLER = new Set(words(foldLatin("dua duas duaa duaas dhikr zikr adhkar the a an for to of in on when before after what say i you my do and för när jag vid efter innan om att en ett på min al ul el")));
-const FILLER_AR = new Set(["دعاء", "ادعيه", "اذكار", "ذكر", "بعد", "قبل", "عند", "صلاه", "في", "من"]);
+const FILLER = new Set(words(foldLatin("dua duas duaa duaas dhikr zikr adhkar the a an for to of in on when before after what say i you my do and för när jag vid efter innan om att en ett på min al ul el före medan under med mot till av från i den det de som är vad ska man säga säger be ber läsa supplication supplications for from with against at by is it me")));
+/** Compounds: "morgonadhkar", "resedua", "kvällsbön". */
+const TAILS = /^(.{3,}?)s?(?:adkar|dikr|dikir|duan|duur|dua|bunin|bun)$/;
+const FILLER_AR = new Set(["دعاء", "ادعيه", "اذكار", "ذكر", "بعد", "قبل", "عند", "صلاه", "في", "من", "الدعاء", "ادعيه", "الاذكار", "الي", "علي", "ما", "يقول", "يقال"]);
 
 /** Names people know a dua by that stand nowhere in its text. */
 const KNOWN_AS: Record<number, string> = {
@@ -67,15 +69,31 @@ for (const id of [70, 76, 99]) KNOWN_AR[id] = "المعوذات الاخلاص �
 /** What people call the times of day, in Swedish, English and Arabic. */
 const TIME_WORDS: Record<MomentId, [string, string]> = {
   waking: ["vakna vaknar uppvaknande wake waking", "الاستيقاظ"],
-  "after-fajr": ["fajr subh sobh gryning dawn efter morgonbön", "الفجر الصبح"],
+  "after-fajr": ["fajr subh sobh gryning dawn", "الفجر الصبح"],
   morning: ["morgon morgonen morning sabah adkar", "الصباح"],
   "after-dhuhr": ["duhr duhur zuhr zuhur dhohr zohr middag middagsbön noon", "الظهر"],
   "after-asr": ["asr eftermiddag eftermiddagen afternoon", "العصر"],
   evening: ["kväll kvällen evening masa masaa adkar", "المساء"],
   "after-maghrib": ["maghrib magrib solnedgång sunset", "المغرب"],
-  "after-isha": ["isha ishaa kvällsbön nattbön", "العشاء"],
+  "after-isha": ["isha ishaa", "العشاء"],
   sleep: ["sova sömn läggdags natt sleep bed night", "النوم"],
 };
+
+/** The words that say what is meant: fillers and the tails of compounds gone. */
+function meaning(query: string): string[] {
+  return words(foldLatin(query))
+    .filter((w) => !FILLER.has(w))
+    .map((w) => w.match(TAILS)?.[1] ?? w)
+    .filter((w) => !FILLER.has(w));
+}
+/** "resan", "nyser", "maten": the same word with another ending. */
+function sameStem(asked: string, tag: string): boolean {
+  const stem = tag.length > 3 ? tag.replace(/[aiu]$/, "") : tag;
+  return stem.length >= 3 && asked.startsWith(stem) && asked.length - stem.length <= 3;
+}
+/** Arabic words with or without the article, "and" and "for" in front. */
+const bareAr = (w: string) => w.replace(/^(?:و(?=ال))?(?:لل|ال)/, "");
+const askedAr = (query: string) => words(foldArabic(query)).filter((w) => !FILLER_AR.has(w));
 
 interface Entry {
   dua: Dua;
@@ -111,7 +129,7 @@ function entries(): Entry[] {
       run,
       bones: boneless(run),
       arRun: ar.replace(/[^\u0621-\u064a]/g, ""),
-      arTags: words(foldArabic(`${KNOWN_AR[dua.id] ?? ""} ${at.map((m) => TIME_WORDS[m.id][1]).join(" ")}`)),
+      arTags: words(foldArabic(`${KNOWN_AR[dua.id] ?? ""} ${c.words} ${at.map((m) => TIME_WORDS[m.id][1]).join(" ")}`)).filter(isArabic).map(bareAr),
     };
   });
   return index;
@@ -122,8 +140,7 @@ function score(e: Entry, q: string[], latinRun: string): number {
   let sum = 0;
   for (const w of q) {
     const hit = (list: string[]) => (list.includes(w) ? 2 : list.some((x) => x.startsWith(w)) ? 1 : 0);
-    // "maten", "resan": a tag with an ending on it still counts.
-    const ended = e.tags.some((x) => x.length >= 3 && w.startsWith(x) && w.length - x.length <= 3) ? 5 : 0;
+    const ended = e.tags.some((x) => sameStem(w, x)) ? 5 : 0;
     const best = Math.max(hit(e.title) * 10, hit(e.tags) * 8, hit(e.body) * 2, ended);
     if (best === 0) {
       sum = 0;
@@ -145,31 +162,39 @@ export function searchDuas(query: string, among: Dua[] = DUAS): Dua[] {
   const allowed = new Set(among.map((d) => d.id));
   const pool = entries().filter((e) => allowed.has(e.dua.id));
   if (isArabic(q)) {
+    const asked = askedAr(q);
     const run = foldArabic(q).replace(/[^\u0621-\u064a]/g, "");
-    if (!run) return among;
-    const asked = words(foldArabic(q)).filter((w) => !FILLER_AR.has(w));
-    const named = (e: Entry) => asked.length > 0 && asked.every((w) => e.arTags.some((t) => t === w || t === `ال${w}`));
+    if (!run || asked.length === 0) return among;
+    // Words that name the occasion, or the words of the dua itself.
+    const named = (e: Entry) => asked.every((w) => e.arTags.includes(bareAr(w)));
     return pool.filter((e) => named(e) || e.arRun.includes(run)).map((e) => e.dua);
   }
-  const latin = foldLatin(q);
-  const all = words(latin);
-  const meant = all.filter((w) => !FILLER.has(w));
+  const meant = meaning(q);
   if (meant.length === 0) return among;
   const latinRun = foldLatin(q.replace(/[^\p{L}]/gu, ""));
-  return pool
-    .map((e) => ({ e, s: score(e, meant, latinRun) }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s || a.e.dua.id - b.e.dua.id)
-    .map((x) => x.e.dua);
+  const rank = (points: (e: Entry) => number) =>
+    pool
+      .map((e) => ({ e, s: points(e) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s || a.e.dua.id - b.e.dua.id)
+      .map((x) => x.e.dua);
+  // Asked for a time of day: what is said then comes first.
+  const then = new Set(searchMoments(q).flatMap((m) => m.ids));
+  const all = rank((e) => {
+    const s = score(e, meant, latinRun);
+    return s > 0 && then.has(e.dua.id) ? s + 20 : s;
+  });
+  if (all.length > 0 || meant.length < 2) return all;
+  // A whole sentence ("kan inte sova"): the duas whose occasion it names.
+  return rank((e) => meant.reduce((sum, w) => sum + (w.length >= 3 && [...e.title, ...e.tags].some((t) => t === w || sameStem(w, t)) ? 1 : 0), 0));
 }
-
 
 /** The times of day a search asks for: "dua efter duhur", "أذكار الصباح". */
 export function searchMoments(query: string): DuaMoment[] {
   if (isArabic(query)) {
-    const asked = words(foldArabic(query)).filter((w) => !FILLER_AR.has(w));
-    return MOMENTS.filter((m) => asked.length > 0 && asked.every((w) => words(foldArabic(TIME_WORDS[m.id][1])).some((t) => t === w || t === `ال${w}`)));
+    const asked = askedAr(query).map(bareAr);
+    return MOMENTS.filter((m) => asked.length > 0 && asked.every((w) => words(foldArabic(TIME_WORDS[m.id][1])).some((t) => bareAr(t) === w)));
   }
-  const asked = words(foldLatin(query)).filter((w) => !FILLER.has(w) && w.length >= 3);
-  return MOMENTS.filter((m) => asked.length > 0 && asked.every((w) => words(foldLatin(`${m.title} ${TIME_WORDS[m.id][0]}`)).some((t) => t.startsWith(w))));
+  const asked = meaning(query).filter((w) => w.length >= 3);
+  return MOMENTS.filter((m) => asked.length > 0 && asked.every((w) => words(foldLatin(`${m.title} ${TIME_WORDS[m.id][0]}`)).some((t) => t.startsWith(w) || sameStem(w, t))));
 }

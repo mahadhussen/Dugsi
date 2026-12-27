@@ -22,7 +22,7 @@ export default function DuaPlayerBar({ onShow }: { onShow: (id: number) => void 
             {p.status === "error" ? "Could not load the sound. Press play to try again." : p.playing && p.status === "loading" ? "Loading the sound" : many ? `${p.at + 1} of ${p.of}` : p.loop ? "Repeating" : "Hisn al-Muslim"}
           </span>
         </button>
-        <button onClick={() => setDuaRate(rate)} aria-label={`Speed ${p.rate}. Change to ${rate}`} className={`h-11 w-12 shrink-0 rounded-full text-sm font-extrabold ${p.rate !== 1 ? "bg-gold/20 text-gold-soft" : "text-ink/70 hover:bg-ink/10"}`}>
+        <button onClick={() => setDuaRate(rate)} aria-label={`Speed ${p.rate}. Change to ${rate}`} className={`h-11 w-12 shrink-0 max-[359px]:hidden rounded-full text-sm font-extrabold ${p.rate !== 1 ? "bg-gold/20 text-gold-soft" : "text-ink/70 hover:bg-ink/10"}`}>
           {p.rate}×
         </button>
         <button onClick={() => setDuaLoop(!p.loop)} aria-pressed={p.loop} aria-label="Repeat this dua" className={`icon-btn h-11 w-11 ${p.loop ? "bg-gold/20 text-gold-soft" : "text-ink/70"}`}>
