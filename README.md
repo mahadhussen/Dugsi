@@ -211,10 +211,13 @@ updated.
   ikhfāʾ belongs and 4 of 11 short natural madds, with 1 remark on something
   that was right. On 7 reciters it is not known to have been trained on (271
   minutes) it remarked on 14 of 5 804 places, and on 7 of 152 munfaṣil madds,
-  all by one of them, who holds these for two counts. Muttaṣil, lāzim, shaddah
-  and idghām have not been measured on real slips. It would rather stay silent
-  than be wrong. It never says a madd was too long, does not judge the madd at
-  a stop (2, 4 and 6 are all right), nor heavy and light letters, nor
+  all in one reciter's voice. On 55 recordings by ordinary reciters on their
+  own devices, in clips a listener had found no mistake in, it remarked on 4
+  of 586 places. Muttaṣil, lāzim, shaddah and idghām have not been measured on
+  real slips. It would rather stay silent than be wrong. The first and last
+  word of a verse are mostly judged only when you pause for about a second
+  between verses. It never says a madd was too long, does not judge the madd
+  at a stop (2, 4 and 6 are all right), nor heavy and light letters, nor
   makharij. Ghunnah, iqlāb and ikhfāʾ shafawī are judged but not shown until a
   teacher has listened to the places it flags. Madd munfaṣil is only judged
   for who chose 4 to 5 counts in Options.

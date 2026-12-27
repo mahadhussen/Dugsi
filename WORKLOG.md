@@ -112,10 +112,11 @@ Node i stället för webbläsaren.
 |---|---|---|
 | 7 osedda läsare, 22 korta suror (här hittades och rättades felen) | 2 310 | 6 (0,26 %) |
 | 7 osedda läsare, sura 67, 69, 78, 79, 80 (orörda före mätningen) | 3 494 | 8 (0,23 %) |
-| 55 inspelningar av appanvändare, klipp som en lyssnare godkänt | 586 | 4 (0,7 %) |
+| 55 inspelningar av vanliga läsare på egna enheter, klipp som en lyssnare godkänt | 586 | 4 (0,7 %) |
 
-Munfasil för sig: 7 av 152, alla hos Khalid Jalil som läser den på två. 16 av
-181 suraläsningar fick minst en anmärkning. I användarnas korta klipp (oftast
+Munfasil för sig: 7 av 152, alla hos Khalid Jalil. Örat mätte dem till 1,6 till 2,4
+räkningar och andra av hans munfasil till 5 till 13. Ingen har lyssnat på vilket
+som stämmer, så de räknas som möjliga falska. 16 av 181 suraläsningar fick minst en anmärkning. I användarnas korta klipp (oftast
 under tio sekunder) blev det ingen tajweeddom alls i 285 av 451.
 
 159 elever, 5:109, experten i QDAT. **Alla fel experten hörde räknas**, också de
@@ -143,6 +144,16 @@ något för goda.
 - Texten sade emot sig själv ("hold it for about 2. You held it for about 2."),
   munfasil räknades som kontrollerad fast den inte kunde ge en anmärkning, skälen
   till utebliven kontroll var fel och reglaget stod på utan att göra något.
+
+**Andra granskningen** (`95e05c2`): en blockerande mening, att alla munfasil-
+anmärkningar föll på en läsare "som läser den på två". Det var en förklaring som
+ingen mätt. Rättad, med tre småfel: väntan i 30 s på ljud som redan kastats,
+oläslig "You" i mörkt läge, och användarnas nivå som bara stod här.
+
+**Priset för kantregeln: tyst vid versslut.** Hos mästarna dömdes 71 av 482
+versslut med qalqalah (15 %), mot 84 % inne i versen. Med en sekunds paus mellan
+verserna dömdes 14 av 14, med en halv sekund 3 av 14. Det står nu på `/about`.
+Lägre `SHORT_GAP_S` ger dem tillbaka, men då måste de falska mätas om.
 
 **Beslut längs vägen.**
 - Ghunnah hålls tillbaka: hos riktiga användare flaggades 22 av 79 ställen som en

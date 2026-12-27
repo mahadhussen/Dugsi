@@ -53,10 +53,12 @@ test("Tanzil's notice goes with its text, and /about names it and links to it", 
 });
 
 test("README and /about quote the measured tajweed numbers, and say what was not measured", async () => {
-  const { TAJWEED_MEASURED, STUDENTS, UNSEEN_RECITERS } = await import("../lib/tajweed/measured");
+  const { TAJWEED_MEASURED, TAJWEED_EDGES, STUDENTS, UNSEEN_RECITERS } = await import("../lib/tajweed/measured");
   const { LIMITS, HELD_BACK } = await import("../lib/tajweed/limits");
   assert.ok(flat("README.md").includes(TAJWEED_MEASURED), `README must say: ${TAJWEED_MEASURED}`);
+  assert.ok(flat("README.md").includes(TAJWEED_EDGES));
   assert.ok(read("app/about/page.tsx").includes("{TAJWEED_MEASURED}"));
+  assert.ok(read("app/about/page.tsx").includes("{TAJWEED_EDGES}"));
   assert.match(TAJWEED_MEASURED, /misses most slips[\s\S]*have not been measured on real slips/);
   assert.ok(UNSEEN_RECITERS.flagged / UNSEEN_RECITERS.places < 0.005);
   for (const [rule, r] of Object.entries(STUDENTS.rules)) {

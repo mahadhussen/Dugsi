@@ -350,7 +350,7 @@ function AudioChip({
   onClick: () => void;
 }) {
   const base = tone === "emerald" ? "text-emerald-bright ring-emerald-bright/40" : "text-ink/75 ring-ink/20";
-  const on = tone === "emerald" ? "bg-emerald text-white ring-emerald" : "bg-ink text-white ring-ink";
+  const on = tone === "emerald" ? "bg-emerald text-white ring-emerald" : "bg-ink text-surface ring-ink";
   return (
     <button
       onClick={onClick}

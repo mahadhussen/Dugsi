@@ -17,6 +17,8 @@ export class TajweedPass {
   private jobs: { id: number; audio: Float32Array | null }[] = [];
   /** Sound of pieces the follower has not placed yet. */
   private early = new Map<number, Float32Array>();
+  /** Pieces whose sound was let go before they were placed: nothing to wait for. */
+  private dropped = new Set<number>();
   private book = new Map<number, PieceTajweed>();
   running = false;
   private late = false;
@@ -34,7 +36,7 @@ export class TajweedPass {
 
   /** A piece was placed: judge it when there is time and its sound is in. */
   add(id: number): void {
-    if (this.off) return;
+    if (this.off || this.dropped.delete(id)) return;
     this.jobs.push({ id, audio: this.early.get(id) ?? null });
     this.early.delete(id);
     this.bound();
@@ -61,7 +63,9 @@ export class TajweedPass {
     }
     for (const id of [...this.early.keys()].reverse()) {
       total += this.early.get(id)!.length / SR;
-      if (total > BACKLOG_SECONDS) this.early.delete(id);
+      if (total <= BACKLOG_SECONDS) continue;
+      this.early.delete(id);
+      this.dropped.add(id);
     }
   }
 

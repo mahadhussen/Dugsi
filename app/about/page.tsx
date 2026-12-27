@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BUILD_VERSION } from "@/lib/version";
 import PageHeader from "@/components/PageHeader";
 import { VOWELS_MEASURED } from "@/lib/listen/vowel-measured";
-import { TAJWEED_MEASURED } from "@/lib/tajweed/measured";
+import { TAJWEED_EDGES, TAJWEED_MEASURED } from "@/lib/tajweed/measured";
 
 export const metadata = {
   title: "Dugsi — About, sources & licences",
@@ -155,7 +155,7 @@ export default function AboutPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink/75">
           <li>Speech recognition can misread classical Arabic. A word marked wrong may be the recogniser, not you.</li>
           <li>When the Quran model is ready on your device, it does all the listening and your voice stays on the device. Until it has downloaded the first time — or where it cannot run, or if you switch it off — your browser&apos;s speech service listens instead, and in Chrome that service sends the audio to Google to turn it into text.</li>
-          <li>Tajweed remarks are hints from a small model, on a computer for now. {TAJWEED_MEASURED} No remark does not mean no slip. It does not judge heavy and light letters or where a letter is made in the mouth.</li>
+          <li>Tajweed remarks are hints from a small model, on a computer for now. {TAJWEED_MEASURED} No remark does not mean no slip. {TAJWEED_EDGES} It does not judge heavy and light letters or where a letter is made in the mouth.</li>
           <li>Always learn tajweed with a qualified teacher. Dugsi is a practice aid.</li>
         </ul>
       </section>

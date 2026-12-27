@@ -82,7 +82,7 @@ export default function RecordingsPanel() {
             <button
               key={v}
               onClick={() => changeRate(v)}
-              className={`rounded-full px-2 py-0.5 font-medium ring-1 ${rate === v ? "bg-ink text-white ring-ink" : "ring-ink/15 hover:bg-ink/5"}`}
+              className={`rounded-full px-2 py-0.5 font-medium ring-1 ${rate === v ? "bg-ink text-surface ring-ink" : "ring-ink/15 hover:bg-ink/5"}`}
             >
               {v}×
             </button>
@@ -106,7 +106,7 @@ export default function RecordingsPanel() {
                 <button
                   onClick={() => play(r)}
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition ${
-                    playing === r.surah ? "bg-ink text-white ring-ink" : "text-ink/80 ring-ink/20 hover:bg-ink/5"
+                    playing === r.surah ? "bg-ink text-surface ring-ink" : "text-ink/80 ring-ink/20 hover:bg-ink/5"
                   }`}
                 >
                   {playing === r.surah ? "■ Stop" : "▶ Play"}
