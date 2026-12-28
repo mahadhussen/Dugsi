@@ -1,10 +1,11 @@
+import { titleOf } from "@/lib/titles";
 import { Suspense } from "react";
 import DuaView from "@/components/dua/DuaView";
 
 export const metadata = {
-  title: "Dua and adhkar, with sound | Dugsi",
+  title: titleOf("/dua"),
   description:
-    "Every supplication in Hisn al-Muslim in Arabic, with transliteration, English and a recording. The right ones for the time of day come first.",
+    "Alla duor i Hisn al-Muslim på arabiska, med uttal, betydelse på engelska och inspelning. Duorna för stunden visas först.",
 };
 
 export default function DuaPage() {

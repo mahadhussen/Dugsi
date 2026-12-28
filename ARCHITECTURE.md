@@ -195,10 +195,9 @@ för aya från everyayah i stället.
 
 - Tryck på en aya-markör: i Lyssna läser shejken därifrån, i Recitera just
   den ayan (med sin egen röst även för helsura-shejker).
-- "Repeat a passage" under spelaren: ayat från–till, 1/3/5/7 gånger eller
-  tills stopp, sedan vidare.
-- Markera text med fingret eller musen: "Hear verses a–b" (eller ×3) spelar
-  de ayat som markeringen täcker.
+- Tryck på ett ord: versens blad med betydelse, lyssna, öva, spara och dela.
+- "Upprepa några verser" i bladet: från, till, 1/3/5/7 gånger eller tills stopp.
+- Markera text med fingret eller musen: då går just de verserna att lyssna på.
 - Varje fel i historiken har Lyssna och Öva, som öppnar just det stället.
 
 ## Dua
@@ -226,9 +225,22 @@ Alla 267 duor ur Hisn al-Muslim, med rätt duor för stunden först.
 
 ## Form
 
-- Sidorna fyller skärmen (`.page`, `--gutter`). Undantag: mushafsidan är papper.
-- Navigeringen är flikar längst ned på telefon och en list till vänster från 1024 px.
-- `lib/sky.ts` räknar himlen på startsidan ur dagens bönetider.
+Mahads val 2026-12-28 bland tre versioner: **Boken** när man läser Koranen,
+**Himlen** på startsidan och bönetiderna. Klassiskt och rent, så enkelt att ett
+barn klarar det, inte barnsligt. Inga levande varelser, inga poäng, ingen reklam.
+
+- **Himlen** (`Himmel.tsx`, `lib/sky.ts`): färgerna räknas ur dagens bönetider.
+- **Boken** (`BookView.tsx`). Läsarens plats är alltid EN vers; vilka sidor som
+  ligger uppe följer av den (`lib/quran/book.ts`, ren och testad). Bokstäverna
+  mäts (`fit`) så att sidans femton rader fyller ramen. Två sidor när skärmen är
+  minst 1200 gånger 880, annars en. Sidan 1 ligger till höger; framåt är åt vänster.
+- Fyra knappar under sidan och inget mer: bläddra, lyssna, läs själv, bläddra.
+  Allt annat bor i ett blad (`OptionsSheet.tsx`) och på `/settings`, byggt av
+  samma delar (`SettingsParts.tsx`).
+- **Språk.** `useT()("svenska", "English")` där orden används. Svenska är förval.
+- Sidorna fyller skärmen (`--gutter`). Fyra platser: flikar längst ned på
+  telefon, i raden överst från 1024 px. I Boken viker flikarna för sidans knappar.
+- Rörelse: 120 ms på tryck, 240 till 280 ms på byten, ingen när man bett om det.
 
 ## Sparande
 
@@ -242,6 +254,9 @@ Alla 267 duor ur Hisn al-Muslim, med rätt duor för stunden först.
 
 ## Testning
 
+- `scripts/browser/book.py` läser den byggda appen i Chrome: alla 604 sidor mot
+  datan, ord för ord, rad för rad, i rätt ordning och innanför ramen, och hur
+  boken bläddras, lyssnas och läses. Kör den efter varje ändring av Boken.
 - Modellens riktiga utdata på 145 inspelningar (mästare, rätta läsningar, en
   vers överhoppad, ett ord utbytt) räknas i `test/corpus.verdict.test.ts`: falska
   anklagelser mot ett tak som bara får sänkas.

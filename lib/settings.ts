@@ -8,6 +8,8 @@ import { isLang, type Lang } from "./quran/translations";
 import { getSupabase } from "./supabase/client";
 
 export interface Settings {
+  /** The language of the app itself (lib/i18n.ts). */
+  lang: "sv" | "en";
   /** Minutes of recitation per day. */
   dailyMinutes: number;
   /** Recitations (sessions) per day. */
@@ -37,7 +39,9 @@ export interface Settings {
   duaTranslation: boolean;
   /** Duas kept as favourites, by their number in Hisn al-Muslim. */
   duaSaved: number[];
-  /** Light (printed mushaf) or dark. */
+  /** The Quran as printed, page by page, or in larger type that flows. */
+  largeText: boolean;
+  /** Light or dark. */
   theme: "light" | "dark";
   /** Colour tajweed rules on the page (off = plain black text, like the printed mushaf). */
   showTajweed: boolean;
@@ -50,6 +54,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  lang: "sv",
   dailyMinutes: 10,
   dailySessions: 1,
   weeklyVerses: 20,
@@ -59,12 +64,13 @@ export const DEFAULT_SETTINGS: Settings = {
   checkTajweed: true,
   munfasil: 2,
   autoStop: false,
-  showTranslation: false,
+  showTranslation: true,
   showTranslit: false,
-  translationLang: "en",
+  translationLang: "sv",
   duaTranslit: true,
   duaTranslation: true,
   duaSaved: [],
+  largeText: false,
   theme: "light",
   showTajweed: false,
   reminderEnabled: false,
@@ -89,9 +95,16 @@ function storage(): Storage | null {
 
 function sanitize(x: Partial<Settings> | null | undefined): Settings {
   const s = { ...DEFAULT_SETTINGS, ...(x ?? {}) };
+  // Kept from before the app spoke Swedish and showed the meaning beside the
+  // page: these two were then the defaults of the time, not somebody's choice.
+  if (x && x.lang === undefined) {
+    s.showTranslation = true;
+    if (s.translationLang === "en") s.translationLang = "sv";
+  }
   const num = (v: unknown, d: number, lo: number, hi: number) =>
     typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
   return {
+    lang: s.lang === "en" ? "en" : "sv",
     dailyMinutes: num(s.dailyMinutes, 10, 1, 240),
     dailySessions: num(s.dailySessions, 1, 1, 20),
     weeklyVerses: num(s.weeklyVerses, 20, 1, 2000),
@@ -103,10 +116,11 @@ function sanitize(x: Partial<Settings> | null | undefined): Settings {
     autoStop: !!s.autoStop,
     showTranslation: !!s.showTranslation,
     showTranslit: !!s.showTranslit,
-    translationLang: isLang(s.translationLang) ? s.translationLang : "en",
+    translationLang: isLang(s.translationLang) ? s.translationLang : "sv",
     duaTranslit: s.duaTranslit !== false,
     duaTranslation: s.duaTranslation !== false,
     duaSaved: Array.isArray(s.duaSaved) ? [...new Set(s.duaSaved.filter((d) => Number.isInteger(d) && d >= 1 && d <= 267))] : [],
+    largeText: !!s.largeText,
     theme: s.theme === "dark" ? "dark" : "light",
     showTajweed: !!s.showTajweed,
     reminderEnabled: !!s.reminderEnabled,

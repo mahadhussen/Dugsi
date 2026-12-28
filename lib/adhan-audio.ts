@@ -7,19 +7,18 @@
 export interface Adhan {
   id: string;
   name: string;
-  note?: string;
   url: string;
 }
 
 const HOST = "https://www.islamcan.com/audio/adhan";
 
 export const ADHANS: Adhan[] = [
-  { id: "adhan1", name: "Adhan 1", note: "Classic call to prayer", url: `${HOST}/azan1.mp3` },
-  { id: "adhan2", name: "Adhan 2", note: "Lugn och tydlig", url: `${HOST}/azan2.mp3` },
-  { id: "adhan3", name: "Adhan 3", note: "Klar röst", url: `${HOST}/azan3.mp3` },
-  { id: "adhan4", name: "Adhan 4", note: "Fyllig och varm", url: `${HOST}/azan4.mp3` },
-  { id: "adhan5", name: "Adhan 5", note: "Mjuk melodi", url: `${HOST}/azan5.mp3` },
-  { id: "adhan6", name: "Adhan 6", note: "Kraftfull", url: `${HOST}/azan6.mp3` },
+  { id: "adhan1", name: "Adhan 1", url: `${HOST}/azan1.mp3` },
+  { id: "adhan2", name: "Adhan 2", url: `${HOST}/azan2.mp3` },
+  { id: "adhan3", name: "Adhan 3", url: `${HOST}/azan3.mp3` },
+  { id: "adhan4", name: "Adhan 4", url: `${HOST}/azan4.mp3` },
+  { id: "adhan5", name: "Adhan 5", url: `${HOST}/azan5.mp3` },
+  { id: "adhan6", name: "Adhan 6", url: `${HOST}/azan6.mp3` },
 ];
 
 export const DEFAULT_ADHAN_ID = "adhan1";

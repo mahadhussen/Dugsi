@@ -8,6 +8,7 @@ import { syncHistory } from "@/lib/history";
 import { syncSettings, useSettings } from "@/lib/settings";
 import { syncBookmarks } from "@/lib/bookmarks";
 import { armReminder, ensureServiceWorker } from "@/lib/reminders";
+import { tabTitle } from "@/lib/titles";
 
 /**
  * Invisible app-wide plumbing: syncs history, settings and bookmarks with the
@@ -23,6 +24,10 @@ export default function AppServices() {
   useEffect(() => {
     stopVerse();
   }, [pathname]);
+
+  useEffect(() => {
+    document.title = tabTitle(pathname, settings.lang);
+  }, [pathname, settings.lang]);
 
   useEffect(() => {
     if (!user) return;

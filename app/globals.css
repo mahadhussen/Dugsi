@@ -2,26 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Arial at Nunito's size, shown while Nunito loads so that nothing jumps. By
-   hand: next/font would measure the thinnest weight in the file, which is 3 %
-   narrower than what the app writes with. */
-@font-face {
-  font-family: "Nunito stand-in";
-  src: local("Arial");
-  ascent-override: 99.71%;
-  descent-override: 34.82%;
-  line-gap-override: 0%;
-  size-adjust: 101.39%;
-}
-
-/* ---- One design for the whole app: a warm, old-fashioned book.
-   Cream paper, brown ink, one deep green, a little gold. Big type, big
-   buttons, few controls. Tokens are RGB triplets so Tailwind can apply
-   opacity. ---- */
+/* ---- One design for the whole app: white paper, near black ink, one deep
+   green. The front page and the prayer times lie under the sky of the hour,
+   the Quran in a thin gold frame. Headings in a book face, the rest in the
+   device's own. Tokens are RGB triplets so Tailwind can apply opacity. ---- */
 :root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   /* A typeface comes in one part per script (app/layout.tsx). The part with the
-     widest range, and the stand-in shown while it loads, goes last. */
-  --font-ui: var(--font-nunito-ext), var(--font-nunito), "Nunito stand-in", ui-rounded, "Segoe UI", system-ui, sans-serif;
+     widest range goes last. */
+  --font-serif: var(--font-amiri-latin), var(--font-amiri-ext), "Iowan Old Style", Georgia, serif;
   /* Named apart from the variable next/font sets on <html>: the same name here
      would hide it, and the phone's own font would draw the Arabic instead. */
   --font-arabic: var(--font-amiri-latin), var(--font-amiri-ext), var(--font-amiri), "Amiri", "Scheherazade New", serif;
@@ -29,20 +18,23 @@
 
   /* The page fills the screen: a narrow margin, never a frame in the middle. */
   --gutter: clamp(16px, 3vw, 48px);
-  --rail: 6.25rem;
-  /* Where floating controls rest: above the tabs, or near the edge without them. */
-  --dock: 5.6rem;
+  /* Where floating controls rest: above the places, or at the edge without them. */
+  --dock: calc(74px + env(safe-area-inset-bottom));
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  /* the frame round a page of the Quran */
+  --gold-line: #d3b064;
 
-  --c-ink: 46 38 30;
-  --c-shell: 245 239 226;
-  --c-surface: 255 252 246;
-  --c-surface-2: 246 240 228;
-  --c-paper: 255 253 248;
-  --c-paper-deep: 240 232 216;
-  --c-paper-ink: 33 27 22;
+  --c-ink: 21 33 28;
+  --c-shell: 255 255 255;
+  --c-surface: 255 255 255;
+  --c-surface-2: 244 247 245;
+  --c-paper: 255 255 255;
+  --c-paper-deep: 232 241 236;
+  --c-paper-ink: 21 33 28;
   --c-gold-soft: 128 94 26;
-  --c-emerald-bright: 14 106 79;
-  --c-shadow: 70 50 20;
+  --c-emerald: 14 90 68; /* behind white text */
+  --c-emerald-bright: 14 90 68; /* text, lines and icons */
+  --c-shadow: 10 30 24;
 
   /* tajweed colours: at least 4.5:1 on paper and card (scripts/tajweed-contrast.ts) */
   --tj-madd-lazim: 142 14 14;
@@ -69,25 +61,26 @@
   --bad: #b92d22;
   --wrong: #9e5b00; /* a word said wrong; --warn is for rings and charts */
   --warn: #d59a00;
-  --muted: #736c62;
-  --track: #e7dfcd;
-  --chart-text: #5a4f43;
-  --chart-0: #ece4d2;
+  --muted: #64706a;
+  --track: #e0e6e2;
+  --chart-text: #54615b;
+  --chart-0: #e6ece8;
   --chart-1: #c6e3d3;
   --chart-2: #86c9a6;
   --chart-3: #3aa578;
   --chart-4: #0f6a4f;
 }
 :root[data-theme="dark"] {
-  --c-ink: 236 229 214;
-  --c-shell: 24 22 19;
-  --c-surface: 34 31 27;
-  --c-surface-2: 44 40 34;
-  --c-paper: 30 28 25;
-  --c-paper-deep: 44 40 34;
-  --c-paper-ink: 238 232 220;
+  --c-ink: 233 239 235;
+  --c-shell: 16 24 21;
+  --c-surface: 16 24 21;
+  --c-surface-2: 24 34 30;
+  --c-paper: 16 24 21;
+  --c-paper-deep: 28 58 47;
+  --c-paper-ink: 233 239 235;
   --c-gold-soft: 226 196 120;
-  --c-emerald-bright: 92 210 160;
+  --c-emerald: 24 112 86;
+  --c-emerald-bright: 124 199 168;
   --c-shadow: 0 0 0;
 
   /* tajweed colours: at least 4.5:1 on paper and card (scripts/tajweed-contrast.ts) */
@@ -114,42 +107,40 @@
   --bad: #ff7b6e;
   --wrong: #f5c451;
   --warn: #f5c451;
-  --muted: #948d82;
-  --track: #3a352e;
-  --chart-text: #d5cdbf;
-  --chart-0: #2e2a25;
+  --muted: #8b9891;
+  --track: #2a3631;
+  --chart-text: #a9b6af;
+  --chart-0: #22302a;
   --chart-1: #1f5a46;
   --chart-2: #1f8a66;
   --chart-3: #2ab388;
   --chart-4: #5ad39f;
+  --gold-line: #8f7a48;
 }
 
 @media (min-width: 1024px) {
   :root {
-    --dock: 1.25rem;
+    --dock: 0px;
   }
+}
+/* The book fills the screen: no places at the foot of it. */
+:root:has(.book) {
+  --dock: 0px;
 }
 
 /* A phone on its side: the header scrolls away and the tabs lie flat, so the
    text keeps most of the screen. */
 @media (max-height: 480px) and (max-width: 1023px) {
   :root {
-    --dock: 2.9rem;
+    --dock: 52px;
   }
   .page-header {
     position: static;
   }
   .main-tabs a {
     flex-direction: row;
-    justify-content: center;
-    padding-block: 0.25rem;
-  }
-  .main-tabs a > span {
-    width: 2.25rem;
-  }
-  .dua-player .card {
-    flex-wrap: nowrap;
-    padding-block: 0.25rem;
+    height: 52px;
+    gap: 0.5rem;
   }
 }
 
@@ -190,60 +181,91 @@ body {
   outline-offset: 2px;
 }
 
-/* ---- Big, friendly controls ---- */
+/* ---- Controls: one shape, easy to hit, that give a little when pressed ---- */
+.press,
+.btn,
+.icon-btn {
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.press:active,
+.btn:active,
+.icon-btn:active {
+  transform: scale(0.975);
+  transition-duration: 0.12s;
+}
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 font-bold transition active:scale-[0.98] disabled:opacity-50;
-  min-height: 3.5rem;
-  font-size: 1.1rem;
+  @apply inline-flex items-center justify-center gap-2.5 rounded-2xl px-5 text-center font-semibold leading-tight disabled:opacity-40;
+  min-height: 58px;
+  font-size: 18px;
 }
 .btn-primary {
-  @apply btn bg-emerald text-white shadow-soft;
+  @apply btn bg-emerald text-white;
 }
 .btn-outline {
-  @apply btn border-2 border-emerald text-emerald-bright bg-surface;
+  @apply btn border border-emerald-bright text-emerald-bright;
 }
 .btn-quiet {
-  @apply btn border-2 border-ink/15 text-ink bg-surface;
+  @apply btn border border-ink/20 text-ink;
 }
 .card {
-  @apply rounded-3xl border-2 border-ink/10 bg-surface shadow-soft;
+  @apply rounded-2xl border border-ink/10 bg-surface;
 }
 .icon-btn {
-  @apply grid h-12 w-12 shrink-0 place-items-center rounded-full text-ink transition hover:bg-ink/10;
+  @apply grid h-12 w-12 shrink-0 place-items-center rounded-xl text-ink disabled:opacity-40;
 }
-
-/* ---- The mushaf page ---- */
-.mushaf {
-  background-color: rgb(var(--c-paper));
-  color: rgb(var(--c-paper-ink));
-  border-radius: 1.25rem;
-  border: 2px solid rgb(var(--c-paper-ink) / 0.1);
-  box-shadow: 0 2px 6px rgb(var(--c-shadow) / 0.08);
-}
-.ayah-marker {
-  margin-inline: 0.125rem;
-}
-.mushaf .ayah {
-  font-family: var(--font-quran);
-  font-size: 1.95rem;
-  line-height: 2.4;
-  text-align: justify;
-  text-align-last: right;
-  color: rgb(var(--c-paper-ink));
-  word-spacing: 0.08em;
-}
-@media (min-width: 640px) {
-  .mushaf .ayah {
-    font-size: 2.25rem;
+@media (hover: hover) {
+  .icon-btn:hover {
+    @apply bg-ink/5;
   }
 }
-.basmala {
-  font-family: var(--font-amiri-quran-latin), var(--font-amiri-quran), var(--font-quran);
-  font-size: min(2.3rem, 5.8vw);
-  line-height: 1.8;
-  color: rgb(var(--c-paper-ink));
-  white-space: nowrap;
-  overflow: hidden;
+/* one of a few choices */
+.choice {
+  @apply press flex min-h-[50px] items-center justify-center rounded-xl border border-ink/20 px-2 text-center text-sm leading-tight text-ink;
+}
+.choice[aria-pressed="true"],
+.choice[aria-checked="true"] {
+  @apply border-emerald-bright bg-paper-deep font-semibold text-emerald-bright;
+}
+/* a long list: hairlines between rows, as many columns as there is room for */
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  column-gap: clamp(24px, 3vw, 56px);
+}
+/* a sheet rises from the foot of a phone */
+.sheet-in {
+  animation: sheet-in 0.28s var(--ease);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(28px);
+  }
+}
+/* a page comes in: once, briefly */
+.enter {
+  animation: enter 0.28s var(--ease);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color !important;
+  }
 }
 
 .word {
@@ -251,8 +273,7 @@ body {
     color 0.45s ease,
     opacity 0.45s ease,
     text-shadow 0.6s ease;
-  border-radius: 0.3rem;
-}
+  }
 
 /* ---- Tajweed: one colour per rule (lib/tajweed/rules.ts). Plain CSS, so no
    class is purged, and listed before the recitation marks, which win. ---- */
@@ -375,149 +396,353 @@ body {
   }
 }
 /* while listening, the word the Sheikh is reciting turns green */
-.karaoke .word-active {
+.book:not(.reciting) .word-active {
   color: var(--good);
   text-decoration: none;
 }
 
-/* ---- The printed page: 15 lines, each word where the Complex set it ---- */
-.mpage {
-  --mbase: clamp(1rem, 4.7vw, 1.9rem);
-  font-family: var(--font-quran);
-  font-size: calc(var(--mbase) * var(--mscale, 1));
-  direction: rtl;
-  color: rgb(var(--c-paper-ink));
-  padding: 0.5rem 0 0.75rem;
-  overflow: hidden;
+/* ---- The open book (components/BookView.tsx) ---- */
+.book {
+  display: grid;
+  min-height: calc(100dvh - 64px);
+  grid-template: auto 1fr auto auto / minmax(0, 1fr);
 }
-.mpage + .mpage,
-div + div > .mpage {
-  border-top: 1px solid rgb(var(--c-paper-ink) / 0.12);
-  margin-top: 0.75rem;
-  padding-top: 1rem;
+.book-beside {
+  padding-inline: var(--gutter);
+}
+.book-pages {
+  display: flex;
+  direction: rtl;
+  min-width: 0;
+  padding: 4px 6px 10px;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+/* one printed page in its thin double gold frame */
+.mpage {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: max(calc(100dvh - 64px - 92px), 138vw);
+  padding: 12px 11px 5px;
+  border: 1px solid var(--gold-line);
+  outline: 1px solid var(--gold-line);
+  outline-offset: -5px;
+  background: rgb(var(--c-paper));
+  color: rgb(var(--c-paper-ink));
+}
+.mtext {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 0;
+  font-family: var(--font-quran);
+  font-size: 5.1vw;
+}
+.mpage-short .mtext {
+  justify-content: center;
+  gap: 0.4em;
+}
+/* a verse that is brought into sight stops under the bar, a line below it */
+.word {
+  scroll-margin-top: calc(64px + 2.4em);
 }
 .mline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 2.05em;
-  line-height: 2.05;
+  line-height: 1.7;
   white-space: nowrap;
 }
-.mline-c,
-.mline-h {
-  justify-content: center;
+.mline-t {
+  display: flex;
+  justify-content: space-between;
+}
+/* a word fills its share of the line, so there is no gap to miss it in */
+.mline-t:not(.mline-c) > [data-sv] > * {
+  flex: 1 0 auto;
+  text-align: center;
+}
+.mline-t:not(.mline-c) > [data-sv]:first-child > :first-child {
+  text-align: right;
+}
+.mline-t:not(.mline-c) > [data-sv]:last-child > :last-child {
+  text-align: left;
 }
 .mline-c {
-  gap: 0.3em;
+  justify-content: center;
 }
-.mline .word {
-  flex: 0 0 auto;
+.mline-c .word {
+  padding-inline: 0.12em;
 }
-.mline .ayah-marker {
-  flex: 0 0 auto;
-  width: 1.45em !important;
-  height: 1.45em !important;
-  margin-inline: 0.1em; /* in em, so it shrinks with the line */
+.measuring .mline-t > [data-sv] > * {
+  flex: none !important;
+  padding: 0 !important;
 }
-.mline .ayah-marker svg {
-  width: 100%;
-  height: 100%;
+/* sized by the letters, so that a line shrinks as one */
+.ayah-marker {
+  display: inline-grid;
+  place-items: center;
+  width: 1.62em;
+  height: 1.7em;
+  vertical-align: middle;
+  position: relative;
 }
-.mline-h > div {
-  margin: 0;
-  max-width: 100%;
+/* The ring is as small as the letters ask; what the finger can hit is taller.
+   Not wider: the words beside it, hidden ones too, keep their own ground. */
+.ayah-marker::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - 44px) / 2) 0;
 }
-.mline-h svg {
-  height: 1.9em;
+.mline:last-child .ayah-marker::after {
+  inset-block: min(0px, 100% - 44px) 0;
+}
+.ayah-marker svg {
+  width: 1.56em;
+  height: 1.56em;
 }
 .mline-b {
-  display: block;
   text-align: center;
-  padding: 0.1em 0;
+  font-size: 0.94em;
 }
-.mline-b .basmala {
-  margin: 0;
-  font-size: 1.35em;
-  line-height: 1.5;
-  overflow: visible;
+.mline-h {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  border-block: 1px solid var(--gold-line);
+  font-family: var(--font-arabic);
+  line-height: 1.55;
+}
+.mline-h svg {
+  color: var(--gold-line);
 }
 .mpage-num {
-  direction: ltr;
-  margin-top: 0.6rem;
   text-align: center;
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
+  font: 400 18px/1.4 var(--font-serif);
+  font-variant-numeric: lining-nums;
   color: rgb(var(--c-paper-ink) / 0.7);
 }
-/* The open book on a wide screen: the first page on the right. */
-.spread {
+/* larger type: the lines run on, and the page is as long as it needs to be */
+.mpage-large {
+  min-height: 0;
+}
+.mpage-large .mtext {
+  display: block;
   direction: rtl;
+  text-align: center;
+  font-size: clamp(36px, 9.6vw, 45px);
+}
+.mpage-large .mline-t,
+.mpage-large .mline-t > [data-sv] {
+  display: inline;
+  white-space: normal;
+}
+.mpage-large .mline {
+  line-height: 2.05;
+}
+.mpage-large .mline-h {
+  font-size: 0.7em;
+}
+.mpage-large .ayah-marker {
+  vertical-align: middle;
+  min-width: 48px;
+  min-height: 48px;
+}
+/* the bar under the page: turn, listen, recite */
+.book-bar {
+  position: sticky;
+  z-index: 20;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  background: rgb(var(--c-shell));
+}
+.book-bar .btn,
+.book-bar .btn-primary,
+.book-bar .btn-outline,
+.book-bar .btn-quiet {
+  padding-inline: 8px;
+  gap: 7px;
+  white-space: nowrap;
+}
+.book-note {
+  order: -1;
+  flex: 1 0 100%;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.page-btn {
+  @apply press grid w-[54px] shrink-0 place-items-center rounded-2xl border border-ink/40 text-ink disabled:opacity-40;
+  min-height: 58px;
+}
+.book-meaning {
+  order: 4;
+  padding: 18px 4px 0;
+}
+.book-meaning-title {
+  padding: 0 12px 8px;
+  font: 400 28px/1.2 var(--font-serif);
+}
+.book-meaning li {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 12px;
+  border-bottom: 1px solid rgb(var(--c-ink) / 0.1);
 }
-.spread > .mpage {
-  --mbase: clamp(1.4rem, 2.45vw, 3rem);
-  margin: 0;
-  border: 0;
-  padding: 1.25rem clamp(1rem, 2.2vw, 3.5rem) 1rem;
+.book-meaning li > span {
+  min-width: 26px;
 }
-.spread > .mpage + .mpage {
-  border-inline-start: 1px solid rgb(var(--c-paper-ink) / 0.16);
+.book-bar {
+  order: 5;
 }
-div + div > .spread {
-  border-top: 1px solid rgb(var(--c-paper-ink) / 0.12);
-}
-/* The player keeps to one line on a wide screen or a phone on its side, so
-   the page is seen. */
-@media (min-width: 1200px), (min-width: 640px) and (max-height: 480px) {
-  .listen-card {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 1.75rem;
-    padding: 0.5rem 1.25rem 0.7rem;
+/* a phone on its side */
+@media (max-height: 480px) and (max-width: 1023px) {
+  .book-bar {
+    padding-block: 4px;
   }
-  .listen-card > * {
-    margin-top: 0;
-  }
-  .listen-card > p {
-    flex: 1 1 12rem;
-    text-align: start;
-  }
-  .listen-card > .listen-bar {
-    order: 1;
-    flex: 1 0 100%;
-    margin-top: 0.4rem;
+  .book-bar > * {
+    min-height: 48px;
   }
 }
-/* With a translation: the meaning beside the verse, not under it. */
-@media (min-width: 1200px) {
-  .verse-row {
-    direction: rtl;
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    column-gap: 3rem;
-    align-items: start;
+@media (max-width: 430px) {
+  .book-bar .btn,
+  .book-bar .btn-primary,
+  .book-bar .btn-outline {
+    font-size: 17px;
+    gap: 5px;
+    padding-inline: 7px;
+    flex-basis: auto; /* each as wide as its words need */
   }
-  .verse-row > div {
-    padding-top: 1rem;
+}
+/* the narrowest phones: everything stays on one line, also while reciting */
+@media (max-width: 350px) {
+  .book-bar {
+    gap: 5px;
   }
-  .verse-row > div p {
-    font-size: 1.05rem;
+  .book-bar .btn,
+  .book-bar .btn-primary,
+  .book-bar .btn-outline,
+  .book-bar .btn-quiet {
+    font-size: 16px;
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  .book-bar .btn,
+  .book-bar .btn-quiet {
+    flex-basis: 0;
+  }
+}
+@media (max-width: 389px) {
+  .book-bar svg {
+    display: none;
+  }
+  .book-bar .page-btn {
+    width: clamp(44px, 13vw, 48px);
+  }
+  .book-bar .page-btn svg {
+    display: block;
+  }
+}
+/* a tablet held upright shows the whole page */
+@media (min-width: 700px) and (min-height: 900px) {
+  .mpage {
+    min-height: calc(100dvh - 64px - 92px);
+  }
+}
+/* A wide screen: the meaning on the left, the pages on the right, the whole
+   book in view and nothing to scroll but what is longer than it. */
+@media (min-width: 1024px) {
+  .book {
+    --room: calc(100dvh - 77px);
+    height: var(--room);
+    min-height: 0;
+    grid-template: minmax(0, 1fr) auto / minmax(320px, 1fr) auto;
+  }
+  .book-beside,
+  .book-meaning {
+    grid-area: 1 / 1 / 3 / 2;
+    position: relative;
+    overflow-y: auto;
+    padding: 22px 24px 24px var(--gutter);
+  }
+  .book-meaning {
+    padding-left: calc(var(--gutter) - 12px);
+  }
+  .book-meaning-title {
+    font-size: 32px;
+  }
+  .book-pages {
+    grid-area: 1 / 2;
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-height: 0;
+    padding: 18px var(--gutter) 0 0;
+  }
+  .book-bar {
+    grid-area: 2 / 2;
+    position: relative;
+    gap: 14px;
+    padding: 14px var(--gutter) 16px 0;
+  }
+  .page-btn {
+    width: 84px;
+  }
+  .mpage {
+    min-height: 0;
+    padding: 18px 24px 6px;
+  }
+  .mpage + .mpage {
+    border-right-width: 0;
+  }
+  .book-solo {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+  .book-solo .book-pages,
+  .book-solo .book-bar {
+    padding-left: var(--gutter);
+  }
+  .word {
+    scroll-margin-top: 2.4em;
+  }
+  .book-solo .mpage,
+  .mpage-large {
+    height: max-content;
+    min-height: 100%;
+  }
+  .mpage-large .mtext {
+    font-size: clamp(42px, 2.9vw, 70px);
+  }
+  .book:has(.mpage-large):not(.book-solo) {
+    grid-template-columns: minmax(320px, 1fr) minmax(0, 1.9fr);
+  }
+}
+/* room for two whole pages */
+@media (min-width: 1200px) and (min-height: 880px) {
+  .book:not(.book-solo) .mpage:not(.mpage-large) {
+    flex: none;
+    width: calc((var(--room) - 110px) * 0.68);
+    max-width: calc((100vw - 320px - 2 * var(--gutter)) / 2);
+  }
+}
+/* not that high: one page, as wide as it reads well, to scroll in */
+@media (min-width: 1024px) and (max-width: 1199px), (min-width: 1024px) and (max-height: 879px) {
+  .book:not(.book-solo) {
+    grid-template-columns: minmax(320px, 1fr) minmax(0, 1.25fr);
+  }
+  .book:not(.book-solo) .mpage {
+    height: max-content;
+    min-height: 100%;
   }
 }
 /* words of another surah, or outside the practised range */
 .word-far {
   color: rgb(var(--c-paper-ink) / 0.4);
-}
-.mskel {
-  display: block;
-  width: 100%;
-  height: 0.8em;
-  border-radius: 999px;
-  background: rgb(var(--c-paper-ink) / 0.06);
 }
 
 /* ---- Hifz (memorisation): hidden words leave an empty ruled line ---- */
@@ -531,31 +756,90 @@ div + div > .spread {
   -webkit-user-select: none;
 }
 
-/* ---- recording pulse ring ---- */
-.rec-dot {
-  animation: pulse-rec 1s infinite;
+/* ---- The sky (components/Himmel.tsx) ---- */
+.himmel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  padding: max(14px, env(safe-area-inset-top)) var(--gutter) 22px;
 }
-@keyframes pulse-rec {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
+.himmel .icon-btn {
+  color: inherit;
+}
+.himmel :focus-visible {
+  outline-color: #fff;
+}
+.orb {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: #ffe7ae;
+}
+.orb::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -60px;
+  border-radius: 50%;
+  background: radial-gradient(rgb(255 226 160 / 0.55), rgb(255 226 160 / 0) 68%);
+}
+.orb-moon {
+  background: #eef2ee;
+}
+.orb-moon::before {
+  background: radial-gradient(rgb(220 232 240 / 0.22), rgb(220 232 240 / 0) 68%);
+}
+.next-prayer {
+  font-family: var(--font-serif);
+  font-size: clamp(46px, 7.4vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+@media (min-width: 1024px) {
+  .himmel {
+    padding-block: 34px;
   }
 }
-
-/* subtle entrance for result/feedback cards */
-.animate-in {
-  animation: floatin 0.4s ease-out both;
-}
-@keyframes floatin {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
+@media (max-width: 374px) {
+  .next-prayer {
+    font-size: 42px;
   }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
+}
+/* the front page fills the screen: the sky, and what to do under it */
+.front {
+  min-height: calc(100dvh - var(--dock));
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+@media (min-width: 1024px) {
+  .front {
+    min-height: calc(100dvh - 77px);
+  }
+}
+@media (max-height: 480px) and (max-width: 1023px) {
+  .front {
+    grid-template: 1fr / 1.2fr 1fr;
+  }
+}
+/* the day's times: a list on a phone, six columns on a wide screen */
+.times {
+  font-size: 20px;
+}
+.times time {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@media (min-width: 1024px) {
+  .times time {
+    font-size: clamp(34px, 3vw, 56px);
   }
 }

@@ -1,8 +1,9 @@
+import { titleOf } from "@/lib/titles";
 import QuranReader from "@/components/QuranReader";
 
 export const metadata = {
-  title: "Dugsi — Read the Quran",
-  description: "Listen to the Sheikh or recite yourself, on the pages of the printed mushaf, with every word checked.",
+  title: titleOf("/quran"),
+  description: "Koranen sida för sida som i den tryckta mushafen. Lyssna, eller läs själv och få varje ord kontrollerat.",
 };
 
 export default function QuranPage() {

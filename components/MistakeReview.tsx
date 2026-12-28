@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ayahAudioUrl } from "@/lib/audio-quran";
+import { useT } from "@/lib/i18n";
 import { useReciter } from "@/lib/reciter-store";
 import type { TimeRange } from "@/lib/review";
 import { loadTimings, type SurahTimings } from "@/lib/quran/timings";
+import { Icon } from "./Icon";
 
 export interface Mistake {
   refIndex: number;
@@ -80,6 +82,7 @@ async function seekTo(a: HTMLAudioElement, from: number): Promise<void> {
 /** Prominent, always-available playback of the reciter's own recording. Shown in
  *  the results header so it's findable even when there were no mistakes. */
 export function HearYourselfButton({ recordingUrl }: { recordingUrl?: string }) {
+  const t = useT();
   const [playing, setPlaying] = useState(false);
   useEffect(() => () => stopCurrent(), []);
   if (!recordingUrl) return null;
@@ -101,16 +104,9 @@ export function HearYourselfButton({ recordingUrl }: { recordingUrl?: string }) 
   };
 
   return (
-    <button
-      onClick={toggle}
-      className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${
-        playing ? "bg-ink text-surface ring-ink" : "bg-surface-2 text-ink/80 ring-ink/20 hover:bg-ink/5"
-      }`}
-    >
-      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
-        {playing ? <rect x="6" y="5" width="12" height="14" rx="1" /> : <path d="M8 5v14l11-7z" />}
-      </svg>
-      Hear yourself
+    <button type="button" onClick={toggle} aria-pressed={playing} className="choice gap-2 px-4">
+      <Icon name={playing ? "stop" : "play"} className="h-5 w-5" />
+      {t("Lyssna på dig själv", "Hear yourself")}
     </button>
   );
 }
@@ -124,6 +120,7 @@ export default function MistakeReview({
   surahNumber: number;
   recordingUrl?: string;
 }) {
+  const t = useT();
   const { reciterId } = useReciter();
   const [timings, setTimings] = useState<SurahTimings | null>(null);
   useEffect(() => () => stopCurrent(), []);
@@ -131,7 +128,7 @@ export default function MistakeReview({
   // so "Correct" can play just the word instead of the whole verse.
   useEffect(() => {
     let cancelled = false;
-    void loadTimings(reciterId, surahNumber).then((t) => !cancelled && setTimings(t));
+    void loadTimings(reciterId, surahNumber).then((x) => !cancelled && setTimings(x));
     return () => {
       cancelled = true;
     };
@@ -142,31 +139,26 @@ export default function MistakeReview({
   const hasWordClips = !!timings;
 
   return (
-    <div className="mt-5 rounded-xl border border-ink/10 bg-surface p-4">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink/70">
-        Review your mistakes ({mistakes.length})
-      </p>
-      <ul className="space-y-2.5">
+    <div className="mt-5 border-t border-ink/10 pt-4">
+      <h3 className="text-[19px] text-ink">
+        {t("Ord att öva på", "Words to review")} ({mistakes.length})
+      </h3>
+      <ul className="rows">
         {mistakes.map((m) => (
           <MistakeRow key={m.refIndex} m={m} surahNumber={surahNumber} recordingUrl={recordingUrl} />
         ))}
       </ul>
-      <p className="mt-3 text-xs text-ink/70">
-        Tap <strong>Correct</strong> to hear the qari say {hasWordClips ? "just that word" : "that whole verse"}
-        {hasWordClips ? (
-          <>
-            , <strong>Verse</strong> for the whole verse
-          </>
-        ) : null}
-        {hasYou ? (
-          <>
-            {" "}and <strong>You</strong> to hear yourself say just that word
-          </>
-        ) : (
-          " (recite this surah again and you'll be able to hear yourself here too)"
-        )}{" "}
-        — compare and recite it again. Skipped words were never spoken, so there is nothing of you
-        to replay for them.
+      <p className="mt-3 text-sm text-ink/70">
+        {hasWordClips
+          ? t("Tryck på Rätt för att höra rösten säga just det ordet, och på Versen för hela versen.", "Tap Correct to hear the reciter say just that word, and Verse for the whole verse.")
+          : t("Tryck på Rätt för att höra rösten läsa hela versen.", "Tap Correct to hear the reciter read the whole verse.")}{" "}
+        {hasYou
+          ? t("Tryck på Du för att höra dig själv säga ordet.", "Tap You to hear yourself say the word.")
+          : t("Läs suran själv igen, så kan du höra dig själv här också.", "Recite this surah again and you can hear yourself here too.")}{" "}
+        {t(
+          "Jämför och läs igen. Ord du hoppade över sa du aldrig, så där finns inget av dig att spela upp.",
+          "Compare and recite it again. Skipped words were never spoken, so there is nothing of you to play for them.",
+        )}
       </p>
     </div>
   );
@@ -181,28 +173,32 @@ function MistakeRow({
   surahNumber: number;
   recordingUrl?: string;
 }) {
+  const t = useT();
+  const said = (
+    <span className="font-arabic text-ink" dir="rtl">
+      {m.heard}
+    </span>
+  );
   return (
-    <li className="flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2 ring-1 ring-ink/5">
+    <li className="flex min-h-16 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-ink/10 py-3">
       <div className="min-w-0">
-        <div className="ayah text-2xl leading-tight text-ink" dir="rtl">
+        <div className="ayah text-[1.75rem] leading-tight text-ink" dir="rtl">
           {m.uthmani}
         </div>
-        <div className="text-xs text-ink/70">
+        <div className="text-sm text-ink/70">
           {m.skipped ? (
-            <span className="text-ink/70">skipped</span>
+            t("överhoppat", "skipped")
           ) : m.vowel ? (
             <>
-              <span className="font-semibold text-gold-soft">wrong vowel</span>: you said{" "}
-              <span className="font-arabic text-ink/70" dir="rtl">{m.heard}</span> ({VOWEL_NAME[m.vowel.heard]}, the text has{" "}
-              {VOWEL_NAME[m.vowel.want]})
+              {t("fel vokal: du sa", "wrong vowel: you said")} {said} ({VOWEL_NAME[m.vowel.heard]}, {t("texten har", "the text has")} {VOWEL_NAME[m.vowel.want]})
             </>
           ) : (
             <>
-              you said <span className="font-arabic text-ink/70" dir="rtl">{m.heard}</span>
+              {t("du sa", "you said")} {said}
             </>
           )}
           {m.translit ? ` · ${m.translit}` : ""}
-          {` · verse ${m.verse}`}
+          {` · ${t("vers", "verse")} ${m.verse}`}
         </div>
       </div>
       <HearChips surah={surahNumber} verse={m.verse} indexInAyah={m.indexInAyah} recordingUrl={recordingUrl} time={m.time} />
@@ -232,6 +228,7 @@ export function HearChips({
   recording?: Blob;
   time?: TimeRange;
 }) {
+  const t = useT();
   const { reciterId } = useReciter();
   const [timings, setTimings] = useState<SurahTimings | null>(null);
   const [playing, setPlaying] = useState<"you" | "correct" | "verse" | null>(null);
@@ -239,7 +236,7 @@ export function HearChips({
   const ownUrl = useRef<string | null>(null);
   useEffect(() => {
     let cancelled = false;
-    void loadTimings(reciterId, surah).then((t) => !cancelled && setTimings(t));
+    void loadTimings(reciterId, surah).then((x) => !cancelled && setTimings(x));
     return () => {
       cancelled = true;
     };
@@ -323,44 +320,25 @@ export function HearChips({
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5">
-      <AudioChip label="Correct" active={playing === "correct" || (!wordTime && playing === "verse")} tone="emerald" onClick={playCorrect} />
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <AudioChip label={t("Rätt", "Correct")} active={playing === "correct" || (!wordTime && playing === "verse")} onClick={playCorrect} />
       {hasRecording &&
         (time ? (
-          <AudioChip label="You" active={playing === "you"} tone="ink" onClick={playYou} />
+          <AudioChip label={t("Du", "You")} active={playing === "you"} onClick={playYou} />
         ) : (
-          <span className="text-[10px] text-ink/70" title="This word isn't in the recording of that recitation">
-            no clip
+          <span className="text-sm text-ink/70" title={t("Ordet finns inte i inspelningen från den gången", "This word isn't in the recording of that recitation")}>
+            {t("inget ljud av dig", "no clip of you")}
           </span>
         ))}
-      {wordTime && <AudioChip label="Verse" active={playing === "verse"} tone="emerald" onClick={playVerse} />}
+      {wordTime && <AudioChip label={t("Versen", "Verse")} active={playing === "verse"} onClick={playVerse} />}
     </div>
   );
 }
 
-function AudioChip({
-  label,
-  active,
-  tone,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  tone: "ink" | "emerald";
-  onClick: () => void;
-}) {
-  const base = tone === "emerald" ? "text-emerald-bright ring-emerald-bright/40" : "text-ink/75 ring-ink/20";
-  const on = tone === "emerald" ? "bg-emerald text-white ring-emerald" : "bg-ink text-surface ring-ink";
+function AudioChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
-    <button
-      onClick={onClick}
-      className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition ${
-        active ? on : base
-      }`}
-    >
-      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor" aria-hidden>
-        {active ? <rect x="6" y="5" width="12" height="14" rx="1" /> : <path d="M8 5v14l11-7z" />}
-      </svg>
+    <button type="button" onClick={onClick} aria-pressed={active} className="choice min-h-12 min-w-[5rem] gap-1.5 px-3">
+      <Icon name={active ? "stop" : "play"} className="h-4 w-4" />
       {label}
     </button>
   );

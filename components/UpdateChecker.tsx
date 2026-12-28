@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BUILD_VERSION } from "@/lib/version";
+import { useT } from "@/lib/i18n";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -11,6 +12,7 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
  * shows a button the user can tap to refresh past the cache.
  */
 export default function UpdateChecker() {
+  const t = useT();
   const [pending, setPending] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,12 +44,10 @@ export default function UpdateChecker() {
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-[var(--dock)] z-50 flex justify-center p-3">
-      <button
-        onClick={update}
-        className="rounded-full bg-emerald px-5 py-2.5 text-sm font-semibold text-white shadow-soft animate-in"
-      >
-        A new version is available — tap to update
+    <div role="status" className="enter fixed inset-x-0 bottom-[var(--dock)] z-50 flex items-center justify-between gap-3 border-t border-ink/10 bg-shell px-[var(--gutter)] py-2">
+      <p className="text-ink">{t("En ny version finns", "A new version is available")}</p>
+      <button onClick={update} className="btn-primary">
+        {t("Uppdatera", "Update")}
       </button>
     </div>
   );

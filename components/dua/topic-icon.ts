@@ -1,4 +1,4 @@
-import type { IconName } from "../BottomNav";
+import type { IconName } from "../Icon";
 
 export const TOPIC_ICON: Record<string, IconName> = {
   daily: "sun",

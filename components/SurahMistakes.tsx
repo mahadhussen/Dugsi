@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { loadSurah, flattenAyat } from "@/lib/quran";
 import { loadRecording } from "@/lib/recordings";
 import { clipForMistake } from "@/lib/review";
@@ -18,6 +19,7 @@ export default function SurahMistakes({
   surahNumber: number;
   stored: StoredMistake[];
 }) {
+  const t = useT();
   const [mistakes, setMistakes] = useState<Mistake[] | null>(null);
   const [recordingUrl, setRecordingUrl] = useState<string | undefined>(undefined);
   const [hasRecording, setHasRecording] = useState(false);
@@ -62,25 +64,27 @@ export default function SurahMistakes({
   }, [surahNumber, stored]);
 
   if (!mistakes) {
-    return <p className="px-1 py-3 text-xs text-ink/70">Loading…</p>;
+    return <p className="py-3 text-sm text-ink/70">{t("Hämtar…", "Loading…")}</p>;
   }
   if (mistakes.length === 0) {
     return (
-      <p className="px-1 py-3 text-xs text-ink/70">
-        No saved mistakes here yet — recite this surah and any slips will be saved to review.
+      <p className="py-3 text-sm text-ink/70">
+        {t("Inga sparade fel här än. Läs suran själv, så sparas de ord du missar här.", "No saved mistakes here yet. Recite this surah and the words you miss are saved here.")}
       </p>
     );
   }
   return (
     <div>
       {hasRecording ? (
-        <div className="flex justify-end pt-3">
+        <div className="flex pt-2">
           <HearYourselfButton recordingUrl={recordingUrl} />
         </div>
       ) : (
-        <p className="px-1 pt-3 text-xs text-gold-soft">
-          No recording of this surah on <strong>this device</strong> yet — recite it once here and
-          you&apos;ll be able to hear yourself at each mistake below.
+        <p className="pt-2 text-sm text-ink/70">
+          {t(
+            "Den här enheten har ingen inspelning av suran än. Läs den själv här en gång, så kan du höra dig själv vid varje fel.",
+            "There is no recording of this surah on this device yet. Recite it here once and you can hear yourself at each mistake.",
+          )}
         </p>
       )}
       <MistakeReview mistakes={mistakes} surahNumber={surahNumber} recordingUrl={recordingUrl} />

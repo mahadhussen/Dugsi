@@ -1,22 +1,23 @@
 "use client";
 
-import { memo, useEffect, useLayoutEffect, useRef } from "react";
+import { memo } from "react";
 import type { Surah } from "@/lib/quran/types";
 import { isSegments, type Page } from "@/lib/quran/layout";
-import type { WordStatus } from "@/lib/align";
 import { primaryRuleColor } from "@/lib/tajweed/rules";
 import { isMaskedSlot } from "@/lib/hifz";
 import { AyahMarker, SurahBanner, Basmala } from "./MushafOrnaments";
 import { WordSpan, type ViewStatus } from "./WordSpan";
-
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export interface MushafPageProps {
   page: number;
   lines: Page;
   /** Text of every surah that appears on the page. */
   texts: Map<number, Surah>;
-  /** The surah being read or recited; other surahs on the page are dimmed. */
+  /** Larger letters: the lines run on instead of keeping to the print. */
+  large: boolean;
+  /** Reciting: words of another surah, or outside the passage, are paler. */
+  strict: boolean;
+  /** The surah being read or recited. */
   surahNumber: number;
   /** Global word index for a word of the current surah, or undefined when the
    *  word is outside the verses being practised. */
@@ -35,80 +36,27 @@ export interface MushafPageProps {
  * One page of the printed mushaf: 15 lines (8 on the first two pages), every
  * word on the line the Complex printed it on. Lines are spread to the page
  * edges like the printed text; a surah's last line and the framed first pages
- * are centred. Words are scaled so the widest line always fits the page.
+ * are centred. How large the letters can be is worked out by BookView.
  */
 function MushafPageInner(p: MushafPageProps) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Fit-to-width: the widest line decides the page's font scale.
-  useIsoLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const fit = () => {
-      raf = 0;
-      const cur = Number(el.style.getPropertyValue("--mscale") || 1) || 1;
-      let need = 1;
-      for (const line of el.querySelectorAll<HTMLElement>(".mline-t")) {
-        const avail = line.clientWidth;
-        if (!avail) continue;
-        let natural = 0;
-        for (const c of line.querySelectorAll<HTMLElement>(".word, .ayah-marker")) {
-          natural += c.getBoundingClientRect().width;
-          if (c.classList.contains("ayah-marker")) natural += 2 * parseFloat(getComputedStyle(c).marginLeft);
-        }
-        if (line.classList.contains("mline-c")) natural += 0.3 * parseFloat(getComputedStyle(line).fontSize) * Math.max(0, line.querySelectorAll(".word, .ayah-marker").length - 1);
-        const ratio = natural / cur / avail;
-        if (ratio > need) need = ratio;
-      }
-      const scale = Math.min(1, 0.985 / need);
-      if (Math.abs(scale - cur) > 0.005) el.style.setProperty("--mscale", scale.toFixed(3));
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(fit);
-    };
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
-    ro?.observe(el);
-    // A typeface that arrives late changes every width.
-    document.fonts?.ready.then(schedule).catch(() => {});
-    document.fonts?.addEventListener?.("loadingdone", schedule);
-    schedule();
-    return () => {
-      ro?.disconnect();
-      document.fonts?.removeEventListener?.("loadingdone", schedule);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [p.lines, p.maskLevel, p.showTajweed]);
-
   const hasFeedback = !!p.statuses;
-  const own = (ayah: number, word: number) => p.refIndex(ayah, word) !== undefined;
 
   return (
-    <div ref={ref} className="mpage" data-page={p.page}>
+    <div className={`mpage ${p.page <= 2 ? "mpage-short" : ""} ${p.large ? "mpage-large" : ""}`} data-page={p.page}>
+      <div className="mtext" lang="ar" dir="rtl">
       {p.lines.map((line, li) => {
         if (!isSegments(line)) {
           return line[0] === "h" ? (
-            <div key={li} className="mline mline-h">
-              <SurahBanner surahNumber={line[1]} />
-            </div>
+            <SurahBanner key={li} surahNumber={line[1]} />
           ) : (
-            <div key={li} className="mline mline-b">
-              <Basmala />
-            </div>
+            <Basmala key={li} text={p.texts.get(1)?.ayat[0]} />
           );
         }
         // Centre the framed first pages and a surah's closing line.
         const centred =
           p.page <= 2 || line.some(([s, a, , , m]) => m === 1 && a === (p.texts.get(s)?.ayat.length ?? -1));
-        let verse: number | undefined;
-        for (const [s, a, w0, w1] of line) {
-          if (s === p.surahNumber && own(a, w0 < w1 ? w0 : 0)) {
-            verse = a;
-            break;
-          }
-        }
         return (
-          <div key={li} className={`mline mline-t ${centred ? "mline-c" : ""}`} data-verse={verse} data-begins={verse === undefined ? undefined : line.filter(([s, a, w0]) => s === p.surahNumber && w0 === 0 && p.refIndex(a, 0) !== undefined).map(([, a]) => a).join(" ")}>
+          <div key={li} className={`mline mline-t ${centred ? "mline-c" : ""}`}>
             {line.map(([s, a, w0, w1, m]) => {
               const ayah = p.texts.get(s)?.ayat[a - 1];
               if (!ayah) return null;
@@ -119,9 +67,10 @@ function MushafPageInner(p: MushafPageProps) {
                 const idx = s === p.surahNumber ? p.refIndex(a, w) : undefined;
                 if (idx === undefined) {
                   nodes.push(
-                    <span key={w} className="word word-far">
+                    <span key={w} className={`word ${p.strict ? "word-far" : (p.showTajweed && primaryRuleColor(word.rules ?? [])) || ""}`}>
                       {word.uthmani}
                     </span>,
+                    " ",
                   );
                   continue;
                 }
@@ -141,9 +90,10 @@ function MushafPageInner(p: MushafPageProps) {
                     remark={p.remarks?.has(idx)}
                     space={false}
                   />,
+                  " ",
                 );
               }
-              if (m) nodes.push(<AyahMarker key="m" surah={s} verse={a} />);
+              if (m) nodes.push(<AyahMarker key="m" surah={s} verse={a} />, " ");
               return (
                 <span key={`${s}:${a}:${w0}`} className="contents" data-sv={`${s}:${a}`}>
                   {nodes}
@@ -153,7 +103,8 @@ function MushafPageInner(p: MushafPageProps) {
           </div>
         );
       })}
-      <div className="mpage-num">{p.page}</div>
+      </div>
+      <p className="mpage-num">{p.page}</p>
     </div>
   );
 }
@@ -164,6 +115,8 @@ function pageEqual(prev: MushafPageProps, next: MushafPageProps): boolean {
     prev.page !== next.page ||
     prev.lines !== next.lines ||
     prev.texts !== next.texts ||
+    prev.large !== next.large ||
+    prev.strict !== next.strict ||
     prev.surahNumber !== next.surahNumber ||
     prev.refIndex !== next.refIndex ||
     prev.showTajweed !== next.showTajweed ||

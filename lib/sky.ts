@@ -1,12 +1,12 @@
-// The sky over Gothenburg at a given moment, for the picture on the front page.
-// Heights come from the day's own prayer times: the curve crosses the horizon
-// at sunrise and sunset and peaks at Dhuhr, so a December sun stays low and a
-// June sun climbs, as they do outside.
+// The sky over Gothenburg at a given moment: its colours, and how far the sun
+// (or at night the moon) has come on its way. All of it follows the day's own
+// prayer times, so the light turns when it turns outside.
 
 import { formatTime, prayerSlots, type PrayerKey } from "./prayer-times";
 
 const DAY_MIN = 24 * 60;
 export type Rgb = [number, number, number];
+type Shade = [top: Rgb, middle: Rgb, foot: Rgb];
 
 /** Minutes since midnight in Gothenburg. */
 export function minutesOf(d: Date): number {
@@ -15,61 +15,47 @@ export function minutesOf(d: Date): number {
 }
 
 export interface Sky {
-  /** 0 to 1 across the day. */
-  x: number;
-  /** Above the horizon 0 to 1 (1 = the highest the sun gets in a year); below it negative. */
-  height: number;
+  /** Top, middle and foot of the sky, dark enough at the top for white text. */
+  shade: Shade;
+  /** The sun is up. */
   day: boolean;
-  points: { key: PrayerKey; label: string; time: string; x: number; isPrayer: boolean; passed: boolean }[];
-  /** The sun's whole path today, x and height in the same units. */
-  path: [number, number][];
-  top: string;
-  bottom: string;
-  starry: number;
+  /** 0 at rising to 1 at setting: of the sun by day, of the moon by night. */
+  way: number;
 }
 
-/** The highest value the curve reaches here, at midsummer. */
-const HIGHEST = 1.75;
-
-const NIGHT: [Rgb, Rgb] = [[7, 24, 33], [20, 62, 62]];
-const DUSK: [Rgb, Rgb] = [[27, 52, 74], [205, 140, 92]];
-const DAY: [Rgb, Rgb] = [[24, 88, 104], [126, 184, 164]];
-
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
-const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as Rgb;
-const css = (c: Rgb) => `rgb(${c.join(" ")})`;
+const NIGHT: Shade = [[9, 24, 38], [16, 42, 58], [28, 66, 78]];
+const DAWN: Shade = [[24, 48, 74], [74, 94, 116], [188, 152, 134]];
+const SUNRISE: Shade = [[30, 76, 102], [72, 110, 126], [232, 196, 154]];
+const DAY: Shade = [[20, 78, 110], [50, 108, 134], [142, 186, 194]];
+const LATE: Shade = [[26, 78, 106], [82, 118, 130], [206, 176, 136]];
+const SUNSET: Shade = [[30, 58, 88], [110, 98, 108], [212, 146, 104]];
+const DUSK: Shade = [[16, 36, 60], [48, 66, 92], [128, 104, 112]];
 
 export function skyAt(now: Date): Sky {
-  const slots = prayerSlots(now);
-  const at = (k: PrayerKey) => minutesOf(slots.find((s) => s.key === k)!.time);
-  const noon = at("dhuhr");
-  const wave = (min: number) => Math.cos((2 * Math.PI * (min - noon)) / DAY_MIN);
-  const horizon = (wave(at("sunrise")) + wave(at("maghrib"))) / 2;
-  // A square root lifts the low winter arc enough to be seen, and keeps the order.
-  const height = (min: number) => {
-    const h = (wave(min) - horizon) / HIGHEST;
-    return Math.sign(h) * Math.sqrt(Math.abs(h));
-  };
-  const t = minutesOf(now);
-  const h = height(t);
-  const dayness = clamp((h - 0.05) / 0.3);
-  const nightness = clamp((-h - 0.05) / 0.3);
-  const shade = (i: 0 | 1) => css(h >= 0 ? mix(DUSK[i], DAY[i], dayness) : mix(DUSK[i], NIGHT[i], nightness));
-  return {
-    x: t / DAY_MIN,
-    height: h,
-    day: h >= 0,
-    points: slots.map((s) => ({
-      key: s.key,
-      label: s.label,
-      time: formatTime(s.time),
-      x: minutesOf(s.time) / DAY_MIN,
-      isPrayer: s.isPrayer,
-      passed: s.time.getTime() <= now.getTime(),
-    })),
-    path: Array.from({ length: 97 }, (_, i) => [i / 96, height((i / 96) * DAY_MIN)] as [number, number]),
-    top: shade(0),
-    bottom: shade(1),
-    starry: nightness,
-  };
+  const at = Object.fromEntries(prayerSlots(now).map((s) => [s.key, minutesOf(s.time)])) as Record<PrayerKey, number>;
+  const m = minutesOf(now);
+  // In June Isha falls after midnight, which here is still the same evening.
+  const isha = at.isha < at.maghrib ? at.isha + DAY_MIN : at.isha;
+  const between = (a: number, b: number, t: number) => a + (b - a) * t;
+  const line: [number, Shade][] = [
+    [isha - DAY_MIN, NIGHT],
+    [at.fajr - 20, NIGHT],
+    [between(at.fajr, at.sunrise, 0.55), DAWN],
+    [at.sunrise + 5, SUNRISE],
+    [between(at.sunrise, at.dhuhr, 0.5), DAY],
+    [between(at.dhuhr, at.asr, 0.5), DAY],
+    [between(at.asr, at.maghrib, 0.4), LATE],
+    [at.maghrib - 5, SUNSET],
+    [between(at.maghrib, isha, 0.5), DUSK],
+    [isha, NIGHT],
+    [DAY_MIN * 2, NIGHT],
+  ];
+  let i = 0;
+  while (i < line.length - 2 && m >= line[i + 1][0]) i++;
+  const t = Math.max(0, Math.min(1, (m - line[i][0]) / Math.max(1, line[i + 1][0] - line[i][0])));
+  const shade = line[i][1].map((c, j) => c.map((v, k) => Math.round(between(v, line[i + 1][1][j][k], t)))) as Shade;
+
+  const day = m >= at.sunrise && m <= at.maghrib;
+  const way = day ? (m - at.sunrise) / (at.maghrib - at.sunrise) : ((m > at.maghrib ? m : m + DAY_MIN) - at.maghrib) / (DAY_MIN - at.maghrib + at.sunrise);
+  return { shade, day, way };
 }

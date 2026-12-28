@@ -146,18 +146,16 @@ app says so on screen.
     rosette verse markers (tap one to hear the verse), the surah banner and
     the basmala sit where the mushaf prints them; the page number follows in
     the header and `/quran?page=N` opens any page.
-21. **One simple design.** A warm, old-fashioned book look on every page:
-    cream paper, brown ink, one deep green, big type and big buttons, built
-    so children and elders can follow it. The home page is three steps (pick
-    a surah, pick a Sheikh, then Listen or Recite); the Quran page has one
-    Listen/Recite switch, a docked player or mic, and an Options sheet of
-    plain switches. Recitation colours the letters themselves: green said
-    right, a softer green nearly, gold wrong, grey skipped; while listening, the word
-    the Sheikh is reciting turns green. Hidden verses in
-    memorisation mode become empty ruled lines with only the markers left.
-    Translation, transliteration and tajweed colouring are plain switches in
-    the Options sheet. Light theme by default, dark under *Options → Dark
-    screen*.
+21. **The sky and the book.** The home page and the prayer times are the sky as
+    it is right now, worked out from today's prayer times: the way there leads to
+    the next prayer, on to reading, and to the duas of the moment. The Quran is a
+    book: one printed page (two on a wide screen), its meaning beside or under
+    it, and a bar with four buttons: turn, listen, recite, turn. Everything is in
+    Swedish, with English one tap away. Recitation colours the letters
+    themselves: green said right, a softer green nearly, gold wrong, grey
+    skipped. Words hidden for learning by heart become empty lines. Voice, speed,
+    repeat, text size, meaning and tajweed colours are in one sheet, and every
+    setting is on `/settings`.
 22. **Listening without pauses.** For 33 Sheikhs a surah plays as ONE
     recording (mp3quran.net, with the start of every verse from their documented
     API): nothing loads between verses, so there is no pause between them on any
@@ -172,12 +170,13 @@ app says so on screen.
 23. **Sources & licences page** (`/about`) crediting every text, audio, model
     and library source; `THIRD_PARTY.md` has the full review.
 
-The areas each live on their own page — **Recitera** (`/`), **Lyssna**
-(`/listen`), **Framsteg** (`/progress`) and **Bönetider** (`/prayer`) — reached
-from a slide-out side menu, so the flows never get in each other's way.
+Four places, always in sight: **Hem** (`/`), **Koranen** (`/surahs`, which opens
+`/quran`), **Dua** (`/dua`) and **Bön** (`/prayer`). Settings (`/settings`),
+progress (`/progress`) and sources (`/about`) are behind the gear on the home page.
 
-Deep links open the reader at a place: `/?surah=2&verse=255` scrolls to a
-verse, `/?surah=2&from=1&to=5` practises a range.
+Deep links open the reader at a place: `/quran/?surah=2&verse=255` opens the page
+of a verse and marks it, `/quran/?page=440` a page, and
+`/quran/?surah=2&from=1&to=5&mode=recite` practises a range.
 
 ### Quran text integrity
 
@@ -249,36 +248,35 @@ updated.
 
 ```
 app/
-  page.tsx                 Recite: recorder + surah + tajweed legend
-  listen/page.tsx          Listen: full-Quran player + read-along
-  progress/page.tsx        Analytics dashboard, mistakes, recordings, goals
+  page.tsx                 Home: the sky, the next prayer, reading, the duas of now
+  surahs/page.tsx          The contents of the book, and the search
+  quran/page.tsx           The book: read, listen, recite
+  dua/page.tsx             Hisn al-Muslim by moment and topic
   prayer/page.tsx          Prayer times (Göteborg) + adhan
+  progress/page.tsx        Mistakes, recordings, goals
+  settings/page.tsx        Every setting
 components/
-  AppNav.tsx               Slide-out side menu across all pages
-  AppServices.tsx          Sign-in sync, service worker, reminder timer
-  Reciter.tsx              On-device recognition + live marking + results UI
-  QuranTrainer.tsx         Surah picker, verse range, deep links
-  VerseRange.tsx           Practise a verse range of a long surah
-  SurahView.tsx            Ayah rendering with tajweed colours / result overlay
-  SurahPicker.tsx          Find in the Quran: surah, verse, page, juz, words, saved
+  Himmel.tsx               The sky of the moment, behind Home and the prayer times
+  Home.tsx, PrayerView.tsx What stands on it
+  BottomNav.tsx            The four places: tabs on a phone, in the bar on a computer
+  PageHeader.tsx, Sheet.tsx, Icon.tsx
+  QuranReader.tsx          Which surah, which verse, listening or reciting
+  BookView.tsx             The open book: pages, turning, meaning, the bar
+  MushafPage.tsx           One printed page, line for line (MushafOrnaments.tsx)
+  WordSpan.tsx             One word and its marks
+  ListenPlayer.tsx         Listening, and its options
+  Reciter.tsx              On-device recognition + live marking + the result
+  OptionsSheet.tsx         The sheet of the reader; SettingsParts.tsx is shared with /settings
+  SurahPicker.tsx          Find: surah, verse, page, juz, words, saved (SurahIndex.tsx is the page)
   VerseSheet.tsx           One verse: meaning, listen, repeat, practise, copy, share
-  BookmarkButton.tsx       Per-verse bookmark toggle
-  ProgressPanel.tsx        Compact "today" card on the home page
-  ProgressDashboard.tsx    The /progress page (tabs)
-  GoalsPanel.tsx           Goal bars + editing
-  ReminderSettings.tsx     Notification + calendar reminders
-  MistakesPanel.tsx        All-time most-missed words
-  RecordingsPanel.tsx      Your recordings: play / download / delete
-  SurahMasteryList.tsx     Per-surah mastery + mistake review
-  charts/                  Streak calendar, score trend, minutes per day
+  dua/                     The duas and their player
+  ProgressDashboard.tsx    The /progress page (GoalsPanel, MistakesPanel, RecordingsPanel, charts/ …)
   ReciterPicker.tsx        Choose which Sheikh (qari) to listen to
-  ListenPlayer.tsx         Hands-free full-Quran player (auto-advance + MediaSession)
-  ListenView.tsx           The /listen page: pickers + player + read-along
-  PrayerView.tsx           Prayer times, next-prayer countdown (client, live)
   AdhanPlayer.tsx          Choose and play a call-to-prayer recording
-  PlayButton.tsx           Per-verse listen button (uses the chosen Sheikh)
-  Legend.tsx               Tajweed colour key
 lib/
+  i18n.ts                  Swedish and English, side by side where the words are used
+  sky.ts                   The colours of the sky from the prayer times
+  quran/book.ts            Which pages lie open, and where a turn arrives
   listen/segmenter.ts      Cuts the recitation at the reciter's pauses (also hesitations, auto-stop)
   listen/recite-engine.ts  Mic → pieces → Tarteel's Quran model (worker) → follower
   listen/surah-timing.ts   Whole-surah recordings + verse timings (mp3quran ayat_timing)
@@ -325,8 +323,8 @@ npm install
 npm run dev      # http://localhost:3000  (no API key needed)
 ```
 
-Then open the app in **Chrome**, tap **Start reciting**, recite Surah
-Al-Fatiha, and tap stop. A microphone is the only requirement.
+Then open the app in **Chrome**, choose **Koranen**, Al-Fatihah, **Läs själv**
+and **Börja läsa**, recite, and tap **Klar**. A microphone is the only requirement.
 
 ### Tests
 
@@ -338,6 +336,14 @@ Covers Arabic normalisation, word alignment (perfect / skipped / wrong word),
 live mistake detection, history merging, stats aggregation, reminder scheduling
 and the .ics file, end-to-end scoring, and Quran text integrity (canonical
 match + checksum).
+
+```bash
+npm run build && python3 scripts/browser/book.py
+```
+
+opens the built app in Chrome and holds all 604 pages against the data, word by
+word: the right line, the right order, inside the frame. It also turns pages,
+listens, opens a verse and recites.
 
 ### Database (accounts)
 

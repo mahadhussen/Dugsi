@@ -65,3 +65,11 @@ och sparande.
 - [x] Versmenyn: betydelse, lyssna, öva, spara, kopiera, dela som bild
 - [x] Uppslag på dator, fortsätt där du slutade
 - [ ] Naadir CLEAN och Mahads ja till produktion
+
+## S10 — Himlen och Boken (Mahad 2026-12-28)
+- [x] Tre versioner att välja mellan; valet: Boken för läsningen, Himlen för start och bönetider
+- [x] Himlen på startsidan och bönetiderna
+- [x] Boken: sidan, bläddringen, betydelsen bredvid, fyra knappar
+- [x] Innehållslistan med sidnummer och sökning på egen sida
+- [x] Duor, framsteg, inställningar och Om i samma stil; svenska, går att byta
+- [ ] Naadir CLEAN och Mahads ja till produktion

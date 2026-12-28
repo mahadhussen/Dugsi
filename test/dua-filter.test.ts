@@ -44,16 +44,25 @@ test("right now follows the moment, and a filter only ever takes away", () => {
   assert.equal(new Set(all).size, 267, "every dua can be reached by topic");
 });
 
-test("the sky: day exactly between sunrise and sunset, highest at noon, higher in June", () => {
-  const top = (day: string) => {
+test("the sky: day exactly between sunrise and sunset, halfway at noon, lighter by day than by night", () => {
+  const check = (day: string) => {
     const slots = prayerSlots(new Date(`${day}T12:00:00Z`));
     const at = (k: string, min = 0) => skyAt(new Date(slots.find((s) => s.key === k)!.time.getTime() + min * 60_000));
     assert.ok(!at("sunrise", -20).day && at("sunrise", 20).day, day);
     assert.ok(at("maghrib", -20).day && !at("maghrib", 20).day, day);
-    assert.ok(at("dhuhr").height > at("asr").height && at("dhuhr").height <= 1, day);
-    return at("dhuhr").height;
+    // Halfway across at noon, whatever the length of the day, and always on its way forward.
+    assert.ok(Math.abs(at("dhuhr").way - 0.5) < 0.03, `${day} ${at("dhuhr").way}`);
+    assert.ok(at("sunrise", 20).way < at("dhuhr").way && at("dhuhr").way < at("asr").way && at("asr").way < at("maghrib", -20).way, day);
+    assert.ok(at("maghrib", 20).way < at("fajr").way && at("fajr").way < 1, day);
+    // White words lie on the top half of the sky at every hour: 4.5 to 1 there.
+    for (let m = 0; m < 1440; m += 10) {
+      const top = skyAt(new Date(slots[0].time.getTime() + m * 60_000)).shade[0];
+      const lin = top.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      const l = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+      assert.ok(1.05 / (l + 0.05) >= 4.5, `${day} +${m}`);
+    }
   };
-  assert.ok(top("2026-06-21") > top("2026-03-20") && top("2026-03-20") > top("2026-12-21"));
+  for (const day of ["2026-03-20", "2026-06-21", "2026-09-22", "2026-12-21"]) check(day);
 });
 
 test("only one voice at a time", () => {

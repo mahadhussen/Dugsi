@@ -7,6 +7,7 @@
 //      and desktop calendar can import — that one rings even when Dugsi is closed.
 
 import type { Settings } from "./settings";
+import { t } from "./i18n";
 
 /** Milliseconds until the next occurrence of HH:MM on an allowed weekday. */
 export function msUntilNext(time: string, days: number[], now: Date): number {
@@ -50,12 +51,12 @@ export function reminderIcs(settings: Pick<Settings, "reminderTime" | "reminderD
     `DTSTART:${stamp}`,
     "DURATION:PT15M",
     rule,
-    "SUMMARY:Dugsi — time to recite",
-    `DESCRIPTION:Keep your streak going: ${url}`,
+    `SUMMARY:${t("Dugsi: dags att läsa", "Dugsi: time to recite")}`,
+    `DESCRIPTION:${t("Läs några verser", "Read a few verses")}: ${url}`,
     `URL:${url}`,
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
-    "DESCRIPTION:Time to recite",
+    `DESCRIPTION:${t("Dags att läsa", "Time to recite")}`,
     "TRIGGER:PT0M",
     "END:VALARM",
     "END:VEVENT",
@@ -96,13 +97,14 @@ export async function ensureServiceWorker(): Promise<ServiceWorkerRegistration |
 export async function showReminderNotification(body: string): Promise<boolean> {
   if (notificationPermission() !== "granted") return false;
   const opts: NotificationOptions = { body, icon: `${BASE}/icons/icon-192.png`, tag: "dugsi-reminder" };
+  const title = t("Dugsi: dags att läsa", "Dugsi: time to recite");
   try {
     const reg = await ensureServiceWorker();
     if (reg) {
-      await reg.showNotification("Dugsi — time to recite", opts);
+      await reg.showNotification(title, opts);
       return true;
     }
-    new Notification("Dugsi — time to recite", opts);
+    new Notification(title, opts);
     return true;
   } catch {
     return false;
@@ -121,7 +123,7 @@ export function armReminder(settings: Settings, onFire?: () => void): void {
   const wait = Math.min(ms, 86_400_000);
   timer = setTimeout(() => {
     if (ms <= 86_400_000) {
-      void showReminderNotification("A few verses keep the streak alive. Open Dugsi and recite.");
+      void showReminderNotification(t("Läs några verser i dag. Öppna Dugsi.", "A few verses today. Open Dugsi and recite."));
       onFire?.();
     }
     armReminder(settings, onFire);

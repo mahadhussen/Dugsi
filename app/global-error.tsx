@@ -1,61 +1,43 @@
 "use client";
 
+import { useSettings } from "@/lib/settings";
+import { useT } from "@/lib/i18n";
+
+// The colours of the app's tokens (app/globals.css), which are not loaded here.
+const CSS = `
+html{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+body{margin:0;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:19px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:#15211c}
+h1{font:400 30px/1.2 Georgia,serif;margin:0}
+p{margin:0}
+div{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+button{min-height:58px;padding:0 20px;border-radius:14px;font-family:inherit;font-size:18px;font-weight:600;cursor:pointer;border:1px solid #0e5a44;background:#0e5a44;color:#fff}
+button+button{background:transparent;color:inherit;border-color:rgba(21,33,28,.2)}
+button:focus-visible{outline:3px solid #0e5a44;outline-offset:2px}
+html[data-theme="dark"] body{background:#101815;color:#e9efeb}
+html[data-theme="dark"] button{background:#187056;border-color:#187056}
+html[data-theme="dark"] button+button{background:transparent;border-color:rgba(233,239,235,.2)}
+html[data-theme="dark"] button:focus-visible{outline-color:#7cc7a8}
+`;
+
 // Root error boundary: catches errors thrown in the root layout itself. It
 // replaces the whole document, so it cannot rely on the layout or global CSS
-// and carries its own minimal inline styles.
+// and carries its own styles.
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const t = useT();
+  const { lang, theme } = useSettings();
   return (
-    <html lang="en">
-      <body
-        style={{
-          margin: 0,
-          minHeight: "100vh",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "1rem",
-          padding: "1.5rem",
-          textAlign: "center",
-          fontFamily: "system-ui, sans-serif",
-          background: "#f6f1e7",
-          color: "#2b2b2b",
-        }}
-      >
-        <h1 style={{ fontSize: "1.125rem", fontWeight: 700, margin: 0 }}>Something went wrong</h1>
-        <p style={{ fontSize: "0.875rem", color: "#6b6b6b", maxWidth: "26rem", margin: 0 }}>
-          The app hit an unexpected error. Your progress and recordings are safe. Please reload.
-        </p>
-        <div style={{ display: "flex", gap: "0.75rem" }}>
-          <button
-            onClick={reset}
-            style={{
-              borderRadius: "0.5rem",
-              border: "none",
-              background: "#0f766e",
-              color: "#fff",
-              padding: "0.5rem 1rem",
-              fontSize: "0.875rem",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            Try again
-          </button>
-          <button
-            onClick={() => location.reload()}
-            style={{
-              borderRadius: "0.5rem",
-              border: "1px solid rgba(0,0,0,0.15)",
-              background: "transparent",
-              color: "#2b2b2b",
-              padding: "0.5rem 1rem",
-              fontSize: "0.875rem",
-              cursor: "pointer",
-            }}
-          >
-            Reload
-          </button>
+    <html lang={lang} data-theme={theme}>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </head>
+      <body>
+        <style>{CSS}</style>
+        <h1>{t("Något gick fel", "Something went wrong")}</h1>
+        <p>{t("Det du har läst och dina inspelningar finns kvar. Försök igen eller ladda om sidan.", "Your progress and recordings are safe. Try again, or reload the page.")}</p>
+        <div>
+          <button onClick={reset}>{t("Försök igen", "Try again")}</button>
+          <button onClick={() => location.reload()}>{t("Ladda om", "Reload")}</button>
         </div>
       </body>
     </html>

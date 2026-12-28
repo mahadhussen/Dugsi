@@ -6,6 +6,7 @@ import { fatiha } from "./fatiha";
 import { surahMeta, type Ayah, type Surah } from "./index";
 import { translationOf, withTranslation, type Lang } from "./translations";
 import { nextRef, prevRef, type Ref } from "../listen-engine";
+import { t } from "../i18n";
 
 export interface VerseContent {
   surah: number;
@@ -56,13 +57,13 @@ export async function loadVerse(surah: number, verse: number, lang: Lang): Promi
 
 /** "Al-Mulk 67:2" */
 export function verseReference(surah: number, verse: number): string {
-  return `${surahMeta(surah)?.transliteration ?? "Surah"} ${surah}:${verse}`;
+  return `${surahMeta(surah)?.transliteration ?? t("Sura", "Surah")} ${surah}:${verse}`;
 }
 
 /** What "Copy" puts on the clipboard. The notes follow their translation, so
  *  the [1] marks in it never point at nothing. */
 export function copyText(c: VerseContent): string {
-  return [c.arabic, c.translation, c.notes, `${verseReference(c.surah, c.verse)}\nTranslation: ${c.by}`].filter(Boolean).join("\n\n");
+  return [c.arabic, c.translation, c.notes, `${verseReference(c.surah, c.verse)}\n${t("Översättning", "Translation")}: ${c.by}`].filter(Boolean).join("\n\n");
 }
 
 export function arabicNumber(n: number): string {

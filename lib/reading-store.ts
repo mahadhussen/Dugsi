@@ -34,7 +34,7 @@ function storage(): Storage | null {
 
 function read(): Reading {
   if (cache) return cache;
-  let r: Reading = { surah: 1, range: null, mode: "recite" };
+  let r: Reading = { surah: 1, range: null, mode: "listen" };
   try {
     const raw = storage()?.getItem(KEY);
     if (raw) {
@@ -93,7 +93,7 @@ function subscribe(cb: () => void): () => void {
   return () => listeners.delete(cb);
 }
 
-const SERVER: Reading = { surah: 1, range: null, mode: "recite" };
+const SERVER: Reading = { surah: 1, range: null, mode: "listen" };
 
 export function useReading(): Reading {
   return useSyncExternalStore(subscribe, read, () => SERVER);

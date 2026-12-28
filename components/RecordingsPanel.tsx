@@ -2,12 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { localeOf, useT } from "@/lib/i18n";
 import { listRecordings, deleteRecording, type StoredRecording } from "@/lib/recordings";
 import { surahMeta } from "@/lib/quran";
+import { useSettings } from "@/lib/settings";
+import { Icon } from "./Icon";
 
 /** Your own recordings, kept only on this device: play back, slow down,
  *  download, delete. */
 export default function RecordingsPanel() {
+  const t = useT();
+  const { lang } = useSettings();
   const [recs, setRecs] = useState<StoredRecording[] | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
   const [rate, setRate] = useState(1);
@@ -58,67 +63,74 @@ export default function RecordingsPanel() {
   };
 
   const remove = async (r: StoredRecording) => {
-    if (!window.confirm(`Delete your recording of ${surahMeta(r.surah)?.transliteration ?? "surah " + r.surah}?`)) return;
+    const name = surahMeta(r.surah)?.transliteration ?? "Sura " + r.surah;
+    if (!window.confirm(t(`Ta bort din inspelning av ${name}?`, `Delete your recording of ${name}?`))) return;
     if (playing === r.surah) stop();
     await deleteRecording(r.surah);
     refresh();
   };
 
-  if (!recs) return <p className="text-xs text-ink/70">Loading…</p>;
+  if (!recs) return <p className="text-sm text-ink/70">{t("Hämtar…", "Loading…")}</p>;
   if (recs.length === 0) {
-    return <p className="text-sm text-ink/70">No recordings on this device yet. Every recitation is recorded automatically so you can listen back — your audio never leaves your device.</p>;
+    return (
+      <p className="text-[18px] text-ink/70">
+        {t(
+          "Inga inspelningar på den här enheten än. Varje gång du läser själv spelas det in, så att du kan lyssna efteråt. Ljudet lämnar aldrig din enhet.",
+          "No recordings on this device yet. Every recitation is recorded so you can listen back. Your audio never leaves your device.",
+        )}
+      </p>
+    );
   }
   const total = recs.reduce((a, r) => a + r.blob.size, 0);
+  const mb = (bytes: number) => (bytes / 1024 / 1024).toLocaleString(localeOf(lang), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const button = "choice min-h-12 px-3";
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink/70">
-        <span>
-          {recs.length} recording{recs.length > 1 ? "s" : ""} · {(total / 1024 / 1024).toFixed(1)} MB on this device · latest per surah
-        </span>
-        <span className="flex items-center gap-1">
-          Speed
-          {[0.75, 1, 1.25].map((v) => (
-            <button
-              key={v}
-              onClick={() => changeRate(v)}
-              className={`rounded-full px-2 py-0.5 font-medium ring-1 ${rate === v ? "bg-ink text-surface ring-ink" : "ring-ink/15 hover:bg-ink/5"}`}
-            >
-              {v}×
-            </button>
-          ))}
-        </span>
+      <p className="text-sm text-ink/70">
+        {recs.length} {t(recs.length > 1 ? "inspelningar" : "inspelning", recs.length > 1 ? "recordings" : "recording")} · {mb(total)} MB{" "}
+        {t("på den här enheten. Den senaste för varje sura sparas.", "on this device. The latest for each surah is kept.")}
+      </p>
+      <div className="my-3 flex flex-wrap items-center gap-2" role="group" aria-label={t("Uppspelningens fart", "Playback speed")}>
+        <span className="text-sm text-ink/70">{t("Fart", "Speed")}</span>
+        {(
+          [
+            [0.75, t("Långsam", "Slow")],
+            [1, "Normal"],
+            [1.25, t("Snabb", "Fast")],
+          ] as const
+        ).map(([v, label]) => (
+          <button key={v} type="button" onClick={() => changeRate(v)} aria-pressed={rate === v} className={button}>
+            {label}
+          </button>
+        ))}
       </div>
-      <ul className="space-y-2">
+      <ul className="rows">
         {recs.map((r) => {
-          const meta = surahMeta(r.surah);
+          const name = surahMeta(r.surah)?.transliteration ?? `Sura ${r.surah}`;
           const words = Object.keys(r.times).length;
           return (
-            <li key={r.surah} className="flex items-center justify-between gap-3 rounded-lg bg-surface-2 px-3 py-2 ring-1 ring-ink/5">
+            <li key={r.surah} className="flex min-h-16 flex-col gap-2 border-b border-ink/10 py-3">
               <div className="min-w-0">
-                <div className="truncate text-sm font-medium text-ink">{meta?.transliteration ?? `Surah ${r.surah}`}</div>
-                <div className="text-xs text-ink/70">
-                  {new Date(r.createdAt).toLocaleString()} · {(r.blob.size / 1024 / 1024).toFixed(1)} MB
-                  {words > 0 ? ` · ${words} words timed` : ""}
+                <div className="truncate text-[19px] text-ink">{name}</div>
+                <div className="text-sm text-ink/70">
+                  {new Date(r.createdAt).toLocaleString(localeOf(lang), { dateStyle: "medium", timeStyle: "short" })} · {mb(r.blob.size)} MB
+                  {words > 0 ? ` · ${words} ${t("ord med tid", "words timed")}` : ""}
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  onClick={() => play(r)}
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition ${
-                    playing === r.surah ? "bg-ink text-surface ring-ink" : "text-ink/80 ring-ink/20 hover:bg-ink/5"
-                  }`}
-                >
-                  {playing === r.surah ? "■ Stop" : "▶ Play"}
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => play(r)} aria-pressed={playing === r.surah} aria-label={`${playing === r.surah ? t("Stoppa", "Stop") : t("Lyssna på", "Play")} ${name}`} className={`${button} gap-1.5`}>
+                  <Icon name={playing === r.surah ? "stop" : "play"} className="h-4 w-4" />
+                  {playing === r.surah ? t("Stoppa", "Stop") : t("Lyssna", "Play")}
                 </button>
-                <Link href={`/quran?surah=${r.surah}`} className="hidden rounded-full px-2.5 py-1 text-xs font-semibold text-emerald-bright ring-1 ring-emerald-bright/40 sm:inline">
-                  Recite
+                <Link href={`/quran?surah=${r.surah}`} className={button}>
+                  {t("Läs själv", "Recite")}
                 </Link>
-                <button onClick={() => download(r)} aria-label="Download" title="Download" className="rounded-full px-2 py-1 text-xs text-ink/70 ring-1 ring-ink/15 hover:bg-ink/5">
-                  ⤓
+                <button type="button" onClick={() => download(r)} aria-label={`${t("Spara ljudfilen", "Download")} ${name}`} className={button}>
+                  {t("Spara", "Download")}
                 </button>
-                <button onClick={() => void remove(r)} aria-label="Delete" title="Delete" className="rounded-full px-2 py-1 text-xs text-bad ring-1 ring-red-500/30 hover:bg-red-500/100/10">
-                  ✕
+                <button type="button" onClick={() => void remove(r)} aria-label={`${t("Ta bort inspelningen", "Delete recording")} ${name}`} className="press ml-auto flex min-h-12 items-center rounded-xl px-3 text-sm text-bad">
+                  {t("Ta bort", "Delete")}
                 </button>
               </div>
             </li>

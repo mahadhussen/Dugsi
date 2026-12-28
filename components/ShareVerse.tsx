@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { NavIcon } from "./BottomNav";
+import { Icon } from "./Icon";
 import { useSettings } from "@/lib/settings";
+import { useT } from "@/lib/i18n";
 import { renderVerseImage } from "@/lib/quran/verse-image";
 import { arabicNumber, verseReference, type VerseContent } from "@/lib/quran/verse-text";
 
@@ -16,6 +17,7 @@ interface Picture {
 /** The verse as a picture: see it, then share it or keep it. Shown inside the
  *  verse sheet. */
 export default function ShareVerse({ verse, onBack }: { verse: VerseContent; onBack: () => void }) {
+  const t = useT();
   const [dark, setDark] = useState(useSettings().theme === "dark");
   const [translated, setTranslated] = useState(true);
   const [picture, setPicture] = useState<Picture | null>(null);
@@ -62,26 +64,21 @@ export default function ShareVerse({ verse, onBack }: { verse: VerseContent; onB
   return (
     <>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-        <button onClick={onBack} autoFocus className="flex min-h-[2.75rem] items-center gap-2 text-base font-bold text-emerald-bright">
-          <NavIcon name="back" className="h-5 w-5" />
-          Back to the verse
+        <button onClick={onBack} autoFocus className="press flex min-h-12 items-center gap-2 text-[19px] text-emerald-bright">
+          <Icon name="back" className="h-6 w-6" />
+          {t("Tillbaka till versen", "Back to the verse")}
         </button>
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Colours of the picture">
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("Bildens färger", "Colours of the picture")}>
           {[false, true].map((d) => (
-            <button
-              key={String(d)}
-              onClick={() => setDark(d)}
-              aria-pressed={dark === d}
-              className={`flex min-h-[3rem] items-center justify-center gap-2 rounded-xl border-2 text-base font-bold ${dark === d ? "border-gold bg-gold/15 text-ink" : "border-ink/15 text-ink/70"}`}
-            >
-              <NavIcon name={d ? "moon" : "sun"} className="h-5 w-5" />
-              {d ? "Dark" : "Light"}
+            <button key={String(d)} onClick={() => setDark(d)} aria-pressed={dark === d} className="choice gap-2">
+              <Icon name={d ? "moon" : "sun"} className="h-5 w-5" />
+              {d ? t("Mörk", "Dark") : t("Ljus", "Light")}
             </button>
           ))}
         </div>
-        <label className="flex min-h-[3rem] cursor-pointer items-center gap-3 text-base font-bold text-ink">
-          <input type="checkbox" checked={translated} onChange={(e) => setTranslated(e.target.checked)} className="h-6 w-6 accent-[#12735a]" />
-          With translation
+        <label className="press flex min-h-12 cursor-pointer items-center gap-3 text-[19px] text-ink">
+          <input type="checkbox" checked={translated} onChange={(e) => setTranslated(e.target.checked)} className="h-7 w-7 accent-emerald" />
+          {t("Med betydelse", "With translation")}
         </label>
         <div aria-live="polite">
           {picture ? (
@@ -90,37 +87,41 @@ export default function ShareVerse({ verse, onBack }: { verse: VerseContent; onB
               src={picture.url}
               width={picture.width}
               height={picture.height}
-              alt={`Picture of ${verseReference(verse.surah, verse.verse)}${translated ? ", Arabic and translation" : ", Arabic"}`}
-              className="h-auto w-full rounded-xl border-2 border-ink/10"
+              alt={`${t("Bild av", "Picture of")} ${verseReference(verse.surah, verse.verse)}, ${translated ? t("arabiska och betydelse", "Arabic and translation") : t("arabiska", "Arabic")}`}
+              className="h-auto w-full rounded-xl border border-ink/10"
             />
           ) : failed ? (
             <div className="text-center">
-              <p className="text-base font-bold text-bad">The picture could not be made. Check the connection.</p>
+              <p className="text-base text-bad">{t("Bilden gick inte att göra. Kolla anslutningen.", "The picture could not be made. Check the connection.")}</p>
               <button onClick={() => setAttempt((a) => a + 1)} className="btn-quiet mt-2">
-                Try again
+                {t("Försök igen", "Try again")}
               </button>
             </div>
           ) : (
-            <p className="py-10 text-center text-base font-bold text-ink/70">Making the picture…</p>
+            <p className="py-10 text-center text-base text-ink/70">{t("Gör bilden…", "Making the picture…")}</p>
           )}
         </div>
       </div>
-      <div className="space-y-2 border-t-2 border-ink/10 p-3">
-        {picture && !canShare && <p className="text-center text-sm font-semibold text-ink/70">This browser cannot share pictures. Save it and send it from your photos or files.</p>}
+      <div className="space-y-2 border-t border-ink/10 p-3">
+        {picture && !canShare && (
+          <p className="text-center text-sm text-ink/70">
+            {t("Den här webbläsaren kan inte dela bilder. Spara den och skicka den från dina bilder eller filer.", "This browser cannot share pictures. Save it and send it from your photos or files.")}
+          </p>
+        )}
         <div className={`grid gap-2 ${canShare ? "grid-cols-2" : "grid-cols-1"}`}>
           {canShare && (
-            <button onClick={share} className="btn-primary whitespace-nowrap px-2">
-              <NavIcon name="share" className="h-5 w-5" />
-              Share image
+            <button onClick={share} className="btn-primary px-2">
+              <Icon name="share" className="h-5 w-5" />
+              {t("Dela bilden", "Share image")}
             </button>
           )}
           {picture ? (
             <a href={picture.url} download={picture.file.name} className={canShare ? "btn-quiet" : "btn-primary"}>
-              Save image
+              {t("Spara bilden", "Save image")}
             </a>
           ) : (
             <button disabled className="btn-quiet">
-              Save image
+              {t("Spara bilden", "Save image")}
             </button>
           )}
         </div>
