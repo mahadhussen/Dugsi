@@ -15,9 +15,10 @@ import Legend from "./Legend";
 import { NavIcon, type IconName } from "./BottomNav";
 import { surahMeta, loadSurah, type Surah } from "@/lib/quran";
 import { withTranslation } from "@/lib/quran/translations";
-import { useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
+import { getReading, useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
 import { useReciter } from "@/lib/reciter-store";
 import { placeIn, rememberPlace, useReaderPosition } from "@/lib/reader-store";
+import { switchMode } from "@/lib/switch-mode";
 import { useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/supabase/AuthProvider";
 
@@ -127,7 +128,9 @@ export default function QuranReader() {
 
   // Where the reader left off (from their account, or this device).
   useEffect(() => {
-    if (!trackProgress || !surah) {
+    // Settled once, when the surah opens: a line that came and went above the
+    // text would move the page under the reader's finger.
+    if (!trackProgress || !surah || getReading().verse) {
       setResumeVerse(0);
       return;
     }
@@ -172,7 +175,7 @@ export default function QuranReader() {
   const followSurah = useCallback((id: number) => {
     setReading({ surah: id, verse: undefined });
   }, []);
-  const setMode = (mode: Mode) => setReading({ mode });
+  const setMode = (mode: Mode) => switchMode(mode);
   const startOver = () => {
     if (trackProgress) resetFurthest(userId, reading.surah);
     setResumeVerse(0);
@@ -254,7 +257,7 @@ export default function QuranReader() {
             </button>
           </p>
         )}
-        {resumeVerse > 1 && !reading.verse && reading.mode === "recite" && (
+        {resumeVerse > 1 && reading.mode === "recite" && (
           <p className="mb-3 text-center text-sm font-semibold text-ink/70">
             Continuing from verse {resumeVerse}.{" "}
             <button onClick={startOver} className="underline underline-offset-2 hover:text-ink">

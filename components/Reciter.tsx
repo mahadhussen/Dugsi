@@ -51,7 +51,7 @@ import { tajweedLine, type TajweedMissed } from "@/lib/tajweed/remark";
 import type { SoundWord } from "@/lib/tajweed/sound-text";
 import { pause as pauseListening } from "@/lib/listen-engine";
 import { getReaderPosition } from "@/lib/reader-store";
-import { setReading } from "@/lib/reading-store";
+import { switchMode } from "@/lib/switch-mode";
 import { stopVerse } from "@/lib/verse-player";
 import { NavIcon, type IconName } from "./BottomNav";
 import MistakeReview, { HearYourselfButton, type Mistake } from "./MistakeReview";
@@ -795,8 +795,8 @@ export default function Reciter({
           </span>
           {!recording && phase !== "processing" && (
             <button
-              onClick={() => setReading({ mode: "listen" })}
-              className="grid h-9 w-9 place-items-center rounded-full text-ink/70 transition hover:bg-ink/5"
+              onClick={() => switchMode("listen", true)}
+              className="grid h-11 w-11 place-items-center rounded-full text-ink/70 transition hover:bg-ink/5"
               aria-label="Switch to listening"
               title="Switch to listening"
             >

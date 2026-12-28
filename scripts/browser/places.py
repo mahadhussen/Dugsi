@@ -4,7 +4,8 @@
     npm run build, serve out/ and then
     python3 scripts/browser/places.py http://localhost:3142 [part ...]
 
-Needs Playwright for Python and Chrome. Parts: recite listen place turn wide small mic,
+Needs Playwright for Python and Chrome. Parts: recite listen place turn wide small mic
+sweep range,
 and "again", which reads 5:109 aloud into the microphone from the file in DUGSI_WAV:
     ffmpeg -i https://everyayah.com/data/Husary_128kbps/005109.mp3 -af "adelay=1500,apad=pad_dur=2" -ac 1 -ar 48000 5-109.wav
 """
@@ -16,7 +17,7 @@ import sys
 from playwright.async_api import async_playwright
 
 BASE = sys.argv[1].rstrip("/")
-PARTS = sys.argv[2:] or ["recite", "listen", "place", "turn", "wide", "small", "mic"]
+PARTS = sys.argv[2:] or ["recite", "listen", "place", "turn", "wide", "small", "mic", "sweep", "range"]
 WAV = os.environ.get("DUGSI_WAV")
 SHOTS = os.environ.get("DUGSI_SHOTS")  # a folder, to look at the results too
 bad = []
@@ -32,6 +33,43 @@ WHERE = """(sv) => {
     text: document.querySelector('header').innerText,
     marked: [...document.querySelectorAll('style')].some((s) => s.textContent.includes(`"${sv}"`) && s.textContent.includes('gold-soft')),
     place: JSON.parse(localStorage.getItem('dugsi:place:v1')) };
+}"""
+
+
+# Scroll `n` steps of `px` and read the top bar at each: is its verse on the
+# upper part of the screen, and does it ever step the other way?
+SWEEP = """async ([n, px]) => {
+  const out = { away: [], back: [], stops: 0 };
+  let last = null;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const read = () => {
+    const [, sub] = document.querySelector('header').innerText.split('\\n');
+    const surah = JSON.parse(localStorage.getItem('dugsi:reading:v1')).surah;
+    const v = Number(sub.match(/^\\d+:(\\d+)/)?.[1] ?? sub.match(/Verse (\\d+)/)[1]);
+    const on = [...document.querySelectorAll(`.mushaf [data-sv="${surah}:${v}"]`)].flatMap((e) => (e.children.length ? [...e.children] : [e]))
+      .concat([...document.querySelectorAll(`.verse-row[data-verse="${v}"]`)]) // with its translation
+      .some((e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom > 64 && r.top < innerHeight * 0.6; });
+    return [v, on];
+  };
+  await wait(1200);
+  dispatchEvent(new Event('wheel')); // a hand on the page: it is no longer held at the verse
+  await wait(200);
+  for (let i = 0; i < n; i++) {
+    const y = scrollY;
+    scrollBy(0, px);
+    await wait(60);
+    if (scrollY === y) break;
+    out.stops++;
+    let [v, on] = read();
+    if (!on) { // the list may be measuring a page it just drew
+      await wait(200);
+      [v, on] = read();
+    }
+    if (!on && v > 1) out.away.push([v, Math.round(scrollY), [...document.querySelectorAll("[data-verse]")].map((e) => [e.dataset.verse, e.dataset.begins ?? "-", Math.round(e.getBoundingClientRect().top)]).filter((e) => e[2] > -150 && e[2] < innerHeight).join(" ")]);
+    if (last !== null && (px > 0 ? v < last : v > last)) out.back.push([last, v]);
+    last = v;
+  }
+  return out;
 }"""
 
 
@@ -235,7 +273,7 @@ async def main():
             r = await g.evaluate(WHERE, got)
             expect(seen(r) and named(r, got), f"{what}: and shows it", r)
             await g.reload()
-            await g.wait_for_selector(".mushaf .mline")
+            await g.wait_for_selector(".mushaf .mline, .mushaf .verse-row")
             await still(g)
 
         async def wheel(g, w, h, px):
@@ -282,6 +320,66 @@ async def main():
         if "mic" in PARTS:
             await asyncio.gather(mic(390, 844), mic(1440, 900))
 
+        # The verse in the top bar is on the screen, whichever way the page moves.
+        async def sweep(w, h, surah, verse, mode, **settings):
+            who = f"sweep {mode} {w}{' ' + settings['translationLang'] if settings else ''} {surah}:{verse}"
+            g = await page(w, h, **settings)
+            await open_(g, f"/quran/?surah={surah}&mode={mode}")
+            await find(g, f"{surah}:{verse}")
+            for way, px in (("up", -130), ("down", 130)):
+                r = await g.evaluate(SWEEP, [55, px])
+                expect(r["stops"] > 20 and not r["away"], f"{who}: {way}, in sight at {r['stops']} stops", r)
+                expect(not r["back"], f"{who}: {way}, never the other way", r["back"])
+                await still(g)
+                if way == "up" and mode == "recite":
+                    await begins(g, f"{who}: after going up")
+            await g.close()
+
+        if "sweep" in PARTS:
+            sv = dict(showTranslation=True, translationLang="sv")
+            for group in (
+                [sweep(390, 844, 26, 209, "recite"), sweep(1440, 900, 26, 209, "recite"), sweep(844, 390, 26, 209, "listen")],
+                [sweep(390, 844, 18, 100, "listen"), sweep(1440, 900, 2, 286, "recite"), sweep(844, 390, 2, 286, "recite")],
+                [sweep(390, 844, 2, 200, "recite", **sv), sweep(1440, 900, 2, 200, "listen", **sv), sweep(390, 844, 2, 283, "recite")],
+            ):
+                await asyncio.gather(*group)
+
+        # A passage to practise, and the way out of it.
+        async def passage(w, h):
+            who = f"range {w}"
+            g = await page(w, h)
+            await open_(g, "/quran/?surah=2&from=200&to=200&mode=recite")
+            await g.get_by_role("button", name="Switch to listening").click()
+            await still(g)
+            r = await g.evaluate(WHERE, "2:200")
+            expect(named(r, "2:200") and seen(r), f"{who}: listening opens at the passage", r)
+            for _ in range(3):
+                await g.mouse.move(w / 2, h / 2)
+                await g.mouse.wheel(0, 900)
+                await g.wait_for_timeout(150)
+            await still(g)
+            at = await header(g)
+            expect(int(at.split(":")[1]) > 200, f"{who}: read on", at)
+            await g.get_by_role("button", name="Recite from here").click()
+            await still(g)
+            expect(await g.get_by_text("Practising verses").count() == 0, f"{who}: the passage is let go")
+            await begins(g, f"{who}: recite from here", at)
+            await g.goto(BASE + "/quran/?surah=2&from=200&to=205&mode=recite")
+            await g.wait_for_selector(".mushaf .mline")
+            await still(g)
+            await g.get_by_role("button", name="Switch to listening").click()
+            await still(g)
+            await g.get_by_role("button", name="Recite from here").click()
+            await still(g)
+            expect(await g.get_by_text("Practising verses").count() == 1, f"{who}: still in the passage, it stays")
+            at = await header(g)
+            got = await start(g)
+            expect(got == at == "2:200", f"{who}: and starts at its start", (at, got))
+            await g.close()
+
+        if "range" in PARTS:
+            await asyncio.gather(passage(390, 844), passage(1440, 900))
+
         async def again(w, h):
             who = f"again {w}"
             g = await page(w, h)
@@ -309,6 +407,12 @@ async def main():
                     await still(g)
                     r = await g.evaluate(WHERE, "5:109")
                     expect(seen(r) and named(r, "5:109"), f"{who}: Try again shows 5:109", r)
+            # The results are still there, but the reader has gone on.
+            await find(g, "5:20")
+            await wheel(g, w, h, 600)
+            r = await g.evaluate(SWEEP, [6, 130])
+            expect(not r["away"], f"{who}: to another verse with the results open", r)
+            await begins(g, f"{who}: from there")
             await g.close()
 
         if "again" in PARTS:

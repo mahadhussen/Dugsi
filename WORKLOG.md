@@ -106,6 +106,23 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-28 — Naadirs tredje NOT CLEAN på PR 18: skroll uppåt
+
+På vägen upp fastnade rubriken, och därmed platsen och mikrofonen, på en vers som
+låg nedanför skärmen. Proven skrollade bara nedåt.
+- Vilken vers läsaren är vid räknas i `lib/quran/verse-at.ts`, en ren funktion med
+  egna tester. En rad som inte syns räknas aldrig.
+- Platsen kontrolleras en gång till när listan har mätt sina sidor, för det
+  flyttar raderna utan att någon skrollar.
+- Efter en dom släpper spärren när läsaren gått till en vers eller kommit förbi
+  den försöket började vid. Uppe vid resultatet gäller försökets vers igen.
+- `lib/switch-mode.ts` byter mellan Listen och Recite vid rubrikens vers. Är man
+  utanför övningsintervallet släpps det.
+- Raden "Continuing from verse" bestäms en gång när suran öppnas. Den kom och gick
+  ovanför texten och flyttade sidan 34 pixlar vid varje sökning.
+- `places.py` har delarna `sweep` (upp och ner, tre skärmar, med översättning) och
+  `range`.
+
 ## 2026-12-27 — Naadirs andra NOT CLEAN på PR 18: var recitationen börjar
 
 Sidan hittade rätt vers, men följaren började någon annanstans: upp till 18 verser

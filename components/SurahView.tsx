@@ -9,6 +9,7 @@ import { primaryRuleColor } from "@/lib/tajweed/rules";
 import type { WordStatus } from "@/lib/align";
 import { getReaderPosition, placeIn, rememberPlace, setReaderPosition } from "@/lib/reader-store";
 import { jumpLanded, jumpPending, movedOn, useReading } from "@/lib/reading-store";
+import { verseAt } from "@/lib/quran/verse-at";
 import { useWide } from "@/lib/use-wide";
 import { isMaskedSlot } from "@/lib/hifz";
 import { AyahMarker, SurahBanner, Basmala } from "./MushafOrnaments";
@@ -285,6 +286,12 @@ function PageSkeleton() {
   );
 }
 
+/** The results of an attempt fill the upper part of the screen. */
+function atResults(): boolean {
+  const box = document.querySelector("[data-results]")?.getBoundingClientRect();
+  return !!box && box.bottom > window.innerHeight * 0.45;
+}
+
 export default function SurahView({
   ayat,
   surahNumber,
@@ -411,6 +418,11 @@ export default function SurahView({
   // starts: the verse being recited, or as the page scrolls the first one that
   // begins in the upper part of the screen (else the one that fills it).
   const holdPlace = useRef(0);
+  // While the results of an attempt are shown: whether the reader has touched
+  // the page, whether they have left the results, and the place saved until then.
+  const handled = useRef(false);
+  const left = useRef(false);
+  const kept = useRef<number | undefined>(undefined);
   const stand = useCallback(
     (verse: number) => {
       const page = pageOf(surahNumber, verse);
@@ -429,42 +441,52 @@ export default function SurahView({
     if (typeof window === "undefined") return;
     let raf = 0;
     const update = () => {
-      raf = 0;
-      if (activeRef.current !== undefined || performance.now() < holdPlace.current) return; // the verse being read, or gone to, wins
-      const top = 64; // below the sticky header
       const here = getReaderPosition();
-      // Of two pages side by side, the one being read counts while it is there.
-      const reading = here.surah === surahNumber ? String(pageOf(surahNumber, here.verse)) : null;
-      const seen: Record<"same" | "any", { begun?: number; covering?: number }> = { same: {}, any: {} };
-      for (const el of document.querySelectorAll<HTMLElement>("[data-verse]")) {
+      const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-verse]"), (el) => {
         const r = el.getBoundingClientRect();
-        if (r.bottom < top) continue;
-        const at = reading !== null && el.closest<HTMLElement>(".mpage")?.dataset.page === reading ? seen.same : seen.any;
-        at.covering ??= Number(el.dataset.verse);
-        if (r.top < top - 8 || r.top > window.innerHeight * 0.45) continue;
-        // A printed line may open several verses or none; a block opens its own.
-        for (const v of (el.dataset.begins ?? el.dataset.verse!).split(" ")) {
-          if (!v) continue;
-          if (here.surah === surahNumber && here.verse === Number(v)) return here.verse;
-          at.begun ??= Number(v);
-        }
-      }
-      return seen.same.begun ?? seen.same.covering ?? seen.any.begun ?? seen.any.covering ?? null;
+        const begins = (el.dataset.begins ?? el.dataset.verse!).split(" ").filter(Boolean).map(Number);
+        return { page: el.closest<HTMLElement>(".mpage")?.dataset.page, verse: Number(el.dataset.verse), begins, top: r.top, bottom: r.bottom };
+      });
+      const at = here.surah === surahNumber ? { verse: here.verse, page: String(pageOf(surahNumber, here.verse)) } : undefined;
+      return verseAt(rows, { top: 64, height: window.innerHeight }, at);
     };
-    const onScroll = () => {
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    const look = () => {
       if (!raf)
         raf = requestAnimationFrame(() => {
+          raf = 0; // first of all: every way out of here must let the next look in
+          if (activeRef.current !== undefined || performance.now() < holdPlace.current) return; // the verse being read, or gone to, wins
+          if (atResults()) {
+            // Back up at the results: they speak of the verse the attempt began
+            // at, and the way there was not reading.
+            if (!left.current || resultFrom === undefined) return;
+            left.current = false;
+            setReaderPosition(surahNumber, resultFrom, pageOf(surahNumber, resultFrom));
+            if (kept.current) rememberPlace(surahNumber, kept.current, pageOf(surahNumber, kept.current));
+            return;
+          }
           const verse = update();
           if (!verse) return;
-          // The results stand above the page. Being taken up to them, and the
-          // way back down past earlier verses, is not reading.
-          if (resultFrom !== undefined && (!handled.current || verse < resultFrom)) return;
+          // Nor is the way down from them past earlier verses, until the reader
+          // is where they were or has gone to a verse.
+          if (resultFrom !== undefined && !left.current) {
+            if (!handled.current || verse < resultFrom) return;
+            left.current = true;
+          }
           fresh.current = false;
           stand(verse);
         });
     };
+    const onScroll = () => {
+      look();
+      // Once more when it is still: the list measures the pages it drew, which
+      // moves the lines without a scroll to tell of it.
+      clearTimeout(settle);
+      settle = setTimeout(look, 150);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      clearTimeout(settle);
       window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
@@ -515,6 +537,7 @@ export default function SurahView({
   const go = useCallback((verse: number, mark: boolean) => {
     goal.current = { verse, mark };
     fresh.current = false;
+    left.current = true;
     holdPlace.current = Infinity;
     setTrip((n) => n + 1);
   }, []);
@@ -532,8 +555,7 @@ export default function SurahView({
       const place = placeIn(surahNumber);
       const to = wanted ?? (inView(place) ? place : first);
       const lost = to === first && wanted === undefined && place === undefined;
-      if (mounted && to === first) return void (fresh.current = lost);
-      if (mounted) setAway(true);
+      if (mounted && to !== first) setAway(true);
       go(to, false);
       fresh.current = lost;
       return;
@@ -549,12 +571,13 @@ export default function SurahView({
   }, [initialTopVerse, ayahIndex, go]);
   // An attempt is judged: the reader is back where it began, ready to try it
   // again, and the page goes there when the results are put away.
-  const handled = useRef(false);
   const hadResult = useRef(false);
   useLayoutEffect(() => {
     if (resultFrom !== undefined) {
       hadResult.current = true;
       handled.current = false;
+      left.current = false;
+      kept.current = placeIn(surahNumber);
       if (ayahIndex.has(resultFrom)) setReaderPosition(surahNumber, resultFrom, pageOf(surahNumber, resultFrom));
       const on = () => void (handled.current = true);
       for (const e of HANDS) window.addEventListener(e, on, { passive: true });
@@ -574,6 +597,7 @@ export default function SurahView({
       if (window.innerWidth === width) return;
       width = window.innerWidth;
       const here = getReaderPosition();
+      if (atResults()) return;
       const atTop = window.scrollY < 8 && here.verse === ayat[0]?.number;
       if (!goal.current && !atTop && here.surah === surahNumber && ayahIndex.has(here.verse)) go(here.verse, false);
     };
@@ -588,7 +612,7 @@ export default function SurahView({
     if (i === undefined) return;
     const started = performance.now();
     const down = window.innerHeight <= 480 ? LANDING_LOW : LANDING;
-    const atStart = i === 0 && to.verse === 1;
+    const atStart = i === 0; // of the surah, or of the passage being practised
     let calm = 0;
     let lastY = -1;
     let there = false;
