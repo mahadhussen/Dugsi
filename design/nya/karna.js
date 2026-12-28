@@ -82,7 +82,7 @@ export function visaOvning(s, fran, pa) {
 }
 
 // ---- det användaren valt och sparat, bara på enheten ----
-const NYCKEL = "dugsi-prov-1"; let minne = {};
+const NYCKEL = "dugsi-prov-2"; let minne = {};
 try { minne = JSON.parse(localStorage.getItem(NYCKEL) || "{}"); } catch { /* privat läge */ }
-export const inst = { v: 1, sprak: "sv", bet: "sv", uttal: true, storlek: 1, tema: "auto", rost: "alafasy", plats: null, last: [], sparat: [], ...minne };
+export const inst = { v: 1, sprak: "sv", bet: "sv", uttal: true, storlek: 1, tema: "ljus", rost: "alafasy", plats: null, last: [], sparat: [], ...minne };
 export function spara(o) { Object.assign(inst, o); try { localStorage.setItem(NYCKEL, JSON.stringify(inst)); } catch { /* privat läge */ } }
