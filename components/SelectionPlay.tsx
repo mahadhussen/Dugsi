@@ -51,11 +51,11 @@ export default function SelectionPlay() {
   const label = picked.from === picked.to ? `verse ${picked.from}` : `verses ${picked.from}–${picked.to}`;
   return (
     <div className="fixed inset-x-0 top-[4.75rem] z-40 flex justify-center px-3" role="dialog" aria-label="Hear the marked verses">
-      <div className="flex items-center gap-2 rounded-full border-2 border-emerald/30 bg-surface px-2 py-1.5 shadow-soft">
-        <button onClick={() => play(1)} className="rounded-full bg-emerald px-3 py-1.5 text-sm font-extrabold text-white">
+      <div className="flex items-center gap-2 rounded-full border border-emerald/30 bg-surface px-2 py-1.5">
+        <button onClick={() => play(1)} className="rounded-full bg-emerald px-3 py-1.5 text-sm font-semibold text-white">
           ▶ Hear {label}
         </button>
-        <button onClick={() => play(3)} className="rounded-full px-3 py-1.5 text-sm font-extrabold text-emerald-bright ring-2 ring-emerald-bright/40">
+        <button onClick={() => play(3)} className="rounded-full px-3 py-1.5 text-sm font-semibold text-emerald-bright ring-2 ring-emerald-bright/40">
           ×3
         </button>
       </div>

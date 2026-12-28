@@ -25,7 +25,7 @@ export default function AccountButton({ inline = false }: { inline?: boolean }) 
         ) : (
           <button
             onClick={() => setOpen(true)}
-            className="rounded-full bg-emerald px-3.5 py-1.5 text-xs font-semibold text-white shadow-soft transition hover:brightness-105"
+            className="rounded-full bg-emerald px-3.5 py-1.5 text-xs font-normal text-white transition hover:brightness-105"
           >
             Sign in
           </button>
@@ -70,11 +70,11 @@ function AuthModal({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl border border-ink/10 bg-surface p-6 shadow-soft"
+        className="w-full max-w-sm rounded-2xl border border-ink/10 bg-surface p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-1 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-ink">{mode === "in" ? "Welcome back" : "Create your account"}</h2>
+          <h2 className="text-lg font-semibold text-ink">{mode === "in" ? "Welcome back" : "Create your account"}</h2>
           <button onClick={onClose} className="text-ink/70 transition hover:text-ink" aria-label="Close">
             ✕
           </button>
@@ -106,12 +106,12 @@ function AuthModal({ onClose }: { onClose: () => void }) {
           />
 
           {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-bad">{error}</p>}
-          {info && <p className="rounded-lg bg-emerald/10 px-3 py-2 text-sm text-emerald-bright">{info}</p>}
+          {info && <p className="rounded-lg bg-paper-deep px-3 py-2 text-sm text-emerald-bright">{info}</p>}
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-gradient-to-b from-emerald to-emerald-deep py-2.5 text-sm font-semibold text-white shadow-soft transition active:scale-[0.99] disabled:opacity-60"
+            className="w-full rounded-xl bg-gradient-to-b from-emerald to-emerald-deep py-2.5 text-sm font-normal text-white transition active:scale-[0.99] disabled:opacity-60"
           >
             {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}
           </button>
@@ -125,7 +125,7 @@ function AuthModal({ onClose }: { onClose: () => void }) {
               setError(null);
               setInfo(null);
             }}
-            className="font-semibold text-emerald-bright underline underline-offset-2"
+            className="font-normal text-emerald-bright underline underline-offset-2"
           >
             {mode === "in" ? "Create an account" : "Sign in"}
           </button>

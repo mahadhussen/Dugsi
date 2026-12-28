@@ -236,15 +236,15 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
             aria-pressed={repeatMode !== "off"}
             aria-label={repeatMode === "verse" ? "Repeating this verse. Tap to repeat the surah" : repeatMode === "surah" ? "Repeating this surah. Tap to stop repeating" : "Repeat this verse"}
             title={repeatMode === "verse" ? "Repeating this verse" : repeatMode === "surah" ? "Repeating this surah" : "Repeat"}
-            className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 transition ${
-              repeatMode !== "off" ? "border-gold bg-gold/15 text-gold-soft" : "border-ink/15 text-ink/70 hover:border-ink/30"
+            className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full border transition ${
+              repeatMode !== "off" ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/30"
             }`}
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden>
               <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" />
             </svg>
             {repeatMode !== "off" && (
-              <span className="absolute -bottom-1 -right-1 rounded-full bg-gold px-1 text-[10px] font-extrabold leading-4 text-white">
+              <span className="absolute -bottom-1 -right-1 rounded-full bg-gold px-1 text-[10px] font-semibold leading-4 text-white">
                 {repeatMode === "verse" ? "1" : "S"}
               </span>
             )}
@@ -259,7 +259,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
             <button
               onClick={() => (listen.playing ? enginePause() : enginePlay())}
               aria-label={listen.playing ? "Pause" : "Play"}
-              className="relative grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full bg-emerald text-white shadow-soft transition hover:brightness-105 active:scale-95"
+              className="relative grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full bg-emerald text-white transition hover:brightness-105 active:scale-95"
             >
               {/* Loading shows as a ring around the button — the button itself
                   always stays play/pause, so it never "disappears". */}
@@ -287,15 +287,15 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
           <button
             onClick={nextRate}
             aria-label={`Speed ${listen.rate}, tap to change`}
-            className={`h-12 w-14 shrink-0 rounded-full border-2 text-sm font-extrabold transition ${
-              listen.rate !== 1 ? "border-gold bg-gold/15 text-gold-soft" : "border-ink/15 text-ink/70 hover:border-ink/30"
+            className={`h-12 w-14 shrink-0 rounded-full border text-sm font-semibold transition ${
+              listen.rate !== 1 ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/30"
             }`}
           >
             {listen.rate}×
           </button>
         </div>
 
-        <p className="mt-2 text-center text-sm font-bold text-ink/70">
+        <p className="mt-2 text-center text-sm font-semibold text-ink/70">
           {listen.status === "error"
             ? "Couldn't load the audio. Tap play to try again, or pick another Sheikh."
             : listen.playing
@@ -311,7 +311,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
         {/* The switch at the top of the page is far away in a long surah, and
             going up there to press it would lose the place. */}
         <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <button onClick={() => switchMode("recite", true)} className="-my-2 py-2 text-sm font-bold text-ink/70 underline underline-offset-2 hover:text-ink">
+          <button onClick={() => switchMode("recite", true)} className="-my-2 py-2 text-sm font-semibold text-ink/70 underline underline-offset-2 hover:text-ink">
             Recite from here
           </button>
           {perAyah && <RepeatPassage surahId={surahId} ayahCount={ayahCount} current={verse} />}
@@ -378,8 +378,8 @@ function SaveSurah({ surahId, reciterId }: { surahId: number; reciterId: string 
     // One long file gives no honest percentage — only a spinner.
     const pct = progress.total > 1 ? `${Math.round((progress.done / progress.total) * 100)}%` : "";
     return (
-      <div className="mt-2 flex items-center justify-center gap-2 text-sm font-bold text-ink/70">
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold border-t-transparent" />
+      <div className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold text-ink/70">
+        <span className="h-4 w-4 animate-spin rounded-full border border-emerald-bright border-t-transparent" />
         Saving to this device… {pct}
         <button onClick={() => abort.current?.abort()} className="underline underline-offset-2 hover:text-ink">
           Stop
@@ -389,7 +389,7 @@ function SaveSurah({ surahId, reciterId }: { surahId: number; reciterId: string 
   }
 
   return (
-    <div className="mt-2 text-center text-sm font-bold text-ink/70">
+    <div className="mt-2 text-center text-sm font-semibold text-ink/70">
       {done ? (
         <>
           <span className="text-emerald-bright">✓ Saved on this device</span>{" "}
@@ -426,14 +426,14 @@ function RepeatPassage({ surahId, ayahCount, current }: { surahId: number; ayahC
   const verses = Array.from({ length: ayahCount }, (_, i) => i + 1);
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="-my-2 py-2 text-sm font-bold text-ink/70 underline underline-offset-2 hover:text-ink">
+      <button onClick={() => setOpen(true)} className="-my-2 py-2 text-sm font-semibold text-ink/70 underline underline-offset-2 hover:text-ink">
         Repeat a passage…
       </button>
     );
   }
-  const sel = "rounded-lg border-2 border-ink/15 bg-surface px-2 py-1 text-sm font-bold text-ink";
+  const sel = "rounded-lg border border-ink/15 bg-surface px-2 py-1 text-sm font-semibold text-ink";
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-ink/70">
+    <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-ink/70">
       <span>Verses</span>
       <select aria-label="From verse" className={sel} value={from} onChange={(e) => setFrom(Number(e.target.value))}>
         {verses.map((v) => (
@@ -462,7 +462,7 @@ function RepeatPassage({ surahId, ayahCount, current }: { surahId: number; ayahC
           repeatRange({ surah: surahId, verse: Math.min(from, to) }, { surah: surahId, verse: Math.max(from, to) }, times);
           setOpen(false);
         }}
-        className="rounded-full bg-emerald px-3 py-1 text-white shadow-soft"
+        className="rounded-full bg-emerald px-3 py-1 text-white"
       >
         Play
       </button>

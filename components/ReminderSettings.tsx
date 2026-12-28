@@ -57,7 +57,7 @@ export default function ReminderSettings() {
     <div className="space-y-3">
       <label className="flex items-center justify-between gap-3 rounded-xl border border-ink/10 bg-surface-2 p-3 text-sm">
         <span>
-          <span className="block font-semibold text-ink">Daily reminder</span>
+          <span className="block font-normal text-ink">Daily reminder</span>
           <span className="block text-xs text-ink/70">A nudge at your chosen time to keep the streak alive.</span>
         </span>
         <input type="checkbox" checked={settings.reminderEnabled} onChange={() => void toggleEnabled()} className="h-5 w-5 accent-emerald" />
@@ -97,7 +97,7 @@ export default function ReminderSettings() {
           <button onClick={() => void test()} className="rounded-lg border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink/80 hover:bg-ink/5">
             Send a test notification
           </button>
-          <button onClick={downloadIcs} className="rounded-lg bg-emerald px-3 py-1.5 text-xs font-semibold text-white shadow-soft">
+          <button onClick={downloadIcs} className="rounded-lg bg-emerald px-3 py-1.5 text-xs font-normal text-white">
             Add to my calendar (.ics)
           </button>
         </div>

@@ -103,7 +103,7 @@ export function HearYourselfButton({ recordingUrl }: { recordingUrl?: string }) 
   return (
     <button
       onClick={toggle}
-      className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${
+      className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-normal ring-1 transition ${
         playing ? "bg-ink text-surface ring-ink" : "bg-surface-2 text-ink/80 ring-ink/20 hover:bg-ink/5"
       }`}
     >
@@ -143,7 +143,7 @@ export default function MistakeReview({
 
   return (
     <div className="mt-5 rounded-xl border border-ink/10 bg-surface p-4">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink/70">
+      <p className="mb-3 text-xs font-normal text-ink/70">
         Review your mistakes ({mistakes.length})
       </p>
       <ul className="space-y-2.5">
@@ -192,7 +192,7 @@ function MistakeRow({
             <span className="text-ink/70">skipped</span>
           ) : m.vowel ? (
             <>
-              <span className="font-semibold text-gold-soft">wrong vowel</span>: you said{" "}
+              <span className="font-normal text-gold-soft">wrong vowel</span>: you said{" "}
               <span className="font-arabic text-ink/70" dir="rtl">{m.heard}</span> ({VOWEL_NAME[m.vowel.heard]}, the text has{" "}
               {VOWEL_NAME[m.vowel.want]})
             </>
@@ -354,7 +354,7 @@ function AudioChip({
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition ${
+      className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-normal ring-1 transition ${
         active ? on : base
       }`}
     >

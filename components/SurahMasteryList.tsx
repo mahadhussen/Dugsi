@@ -61,7 +61,7 @@ function SurahMastery({ stat, open, onToggle }: { stat: SurahStat; open: boolean
               <span className="rounded-full bg-amber-400/15 px-1.5 py-0.5 font-medium text-gold-soft">{stat.mistakes.length} to review</span>
             )}
             <span>{formatWhen(stat.lastPracticed)}</span>
-            <span className="font-semibold text-ink">
+            <span className="font-normal text-ink">
               {stat.bestScore}
             </span>
             {reviewable && <span className={`transition ${open ? "rotate-180" : ""}`}>▾</span>}
@@ -75,7 +75,7 @@ function SurahMastery({ stat, open, onToggle }: { stat: SurahStat; open: boolean
         <div>
           <SurahMistakes surahNumber={stat.surah} stored={stat.mistakes} />
           <div className="flex justify-end pt-2">
-            <Link href={`/quran?surah=${stat.surah}`} className="rounded-lg bg-emerald px-3 py-1.5 text-xs font-semibold text-white shadow-soft">
+            <Link href={`/quran?surah=${stat.surah}`} className="rounded-lg bg-emerald px-3 py-1.5 text-xs font-normal text-white">
               Practise {name}
             </Link>
           </div>

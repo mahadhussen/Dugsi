@@ -14,26 +14,6 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 // build time, so the ranges must be written out. How the parts are put together
 // again is in globals.css.
 
-// A round, friendly face that children and elders read easily.
-const nunito = localFont({
-  src: [{ path: "./fonts/nunito-latin.woff2", weight: "600 800" }],
-  variable: "--font-nunito",
-  display: "swap",
-  preload: true,
-  adjustFontFallback: false,
-  declarations: [{ prop: "unicode-range", value: "U+00??, U+0131, U+0152-0153, U+02bb-02bc, U+02c6, U+02da, U+02dc, U+0304, U+0308, U+0329, U+2000-206f, U+20ac, U+2122, U+2191, U+2193, U+2212, U+2215, U+feff, U+fffd" }],
-});
-
-// ā ī ū ḥ ṣ ṭ ḍ ʿ ʾ in the transliterations.
-const nunitoExt = localFont({
-  src: [{ path: "./fonts/nunito-latin-ext.woff2", weight: "600 800" }],
-  variable: "--font-nunito-ext",
-  display: "swap",
-  preload: false,
-  adjustFontFallback: false,
-  declarations: [{ prop: "unicode-range", value: "U+0100-02ba, U+02bd-02c5, U+02c7-02cc, U+02ce-02d7, U+02dd-02ff, U+1d00-1dbf, U+1e00-1e9f, U+1ef2-1eff, U+2020, U+20a0-20ab, U+20ad-20c4, U+2113, U+2c60-2c7f, U+a720-a7ff" }],
-});
-
 const amiri = localFont({
   src: [
     { path: "./fonts/amiri-400-arabic.woff2", weight: "400" },
@@ -51,9 +31,9 @@ const amiriLatin = localFont({
     { path: "./fonts/amiri-400-latin.woff2", weight: "400" },
     { path: "./fonts/amiri-700-latin.woff2", weight: "700" },
   ],
-  variable: "--font-amiri-latin",
+  variable: "--font-amiri-latin", // the headings too
   display: "swap",
-  preload: false,
+  preload: true,
   adjustFontFallback: false,
   declarations: [{ prop: "unicode-range", value: "U+00??, U+0131, U+0152-0153, U+02bb-02bc, U+02c6, U+02da, U+02dc, U+0304, U+0308, U+0329, U+2000-206f, U+20ac, U+2122, U+2191, U+2193, U+2212, U+2215, U+feff, U+fffd" }],
 });
@@ -100,31 +80,32 @@ const hafs = localFont({
   preload: true,
 });
 
-const FONTS = [nunito, nunitoExt, amiri, amiriLatin, amiriExt, amiriQuran, amiriQuranLatin, hafs].map((f) => f.variable).join(" ");
+const FONTS = [amiri, amiriLatin, amiriExt, amiriQuran, amiriQuranLatin, hafs].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
-  title: "Dugsi — Recite & Learn the Quran",
+  title: "Dugsi, läs och lär dig Koranen",
   description:
-    "Recite any surah and get instant, free, word-by-word feedback: live mistake detection, memorisation mode with peeking, mistake history, recordings, goals, reminders and progress that syncs across devices.",
+    "Läs och lyssna på Koranen, läs själv och se varje ord bli rätt, bönetider för Göteborg och duor för varje stund. Gratis, utan reklam.",
   applicationName: "Dugsi",
-  appleWebApp: { capable: true, title: "Dugsi", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Dugsi", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5efe2",
+  viewportFit: "cover",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={FONTS}>
+    <html lang="sv" suppressHydrationWarning className={FONTS}>
       <head>
-        {/* Apply the saved theme before first paint (no flash). */}
+        {/* The saved theme and language before first paint (no flash). */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{var s=JSON.parse(localStorage.getItem("dugsi:settings:v1")||"{}");if(s.theme==="dark")document.documentElement.dataset.theme="dark";}catch(e){}',
+              'try{var s=JSON.parse(localStorage.getItem("dugsi:settings:v1")||"{}");var d=document.documentElement;if(s.theme==="dark")d.dataset.theme="dark";if(s.lang==="en")d.lang="en";}catch(e){}',
           }}
         />
         <link rel="manifest" href={`${BASE}/manifest.webmanifest`} />
@@ -132,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <AuthProvider>
-          <div className="pb-24 lg:pb-8 lg:pl-[var(--rail)]">{children}</div>
+          <div className="pb-[var(--dock)]">{children}</div>
           <BottomNav />
           <UpdateChecker />
           <AppServices />

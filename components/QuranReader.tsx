@@ -12,7 +12,7 @@ import VerseSheet from "./VerseSheet";
 import PageHeader from "./PageHeader";
 import OptionsSheet from "./OptionsSheet";
 import Legend from "./Legend";
-import { NavIcon, type IconName } from "./BottomNav";
+import { Icon, type IconName } from "./Icon";
 import { surahMeta, loadSurah, type Surah } from "@/lib/quran";
 import { withTranslation } from "@/lib/quran/translations";
 import { getReading, useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
@@ -28,7 +28,7 @@ const Reciter = dynamic(() => import("./Reciter"), {
   ssr: false,
   loading: () => (
     <div className="flex justify-center py-16 text-ink/70">
-      <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
+      <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-emerald-bright border-t-transparent" />
     </div>
   ),
 });
@@ -202,8 +202,8 @@ export default function QuranReader() {
             aria-label={`${meta.transliteration}. Change surah or search the Quran`}
           >
             <span className="truncate">{meta.transliteration}</span>
-            <NavIcon name="search" className="h-5 w-5 shrink-0 text-ink/70 sm:hidden" />
-            <NavIcon name="chevron" className="hidden h-5 w-5 shrink-0 rotate-90 text-ink/70 sm:block" />
+            <Icon name="search" className="h-5 w-5 shrink-0 text-ink/70 sm:hidden" />
+            <Icon name="chevron" className="hidden h-5 w-5 shrink-0 rotate-90 text-ink/70 sm:block" />
           </button>
         }
         sub={
@@ -221,19 +221,19 @@ export default function QuranReader() {
             {/* On a phone the surah's name needs the room, and opens the search too. */}
             <span className="hidden sm:block">
               <button onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))} disabled={recording} aria-label="Search the Quran" className="icon-btn disabled:opacity-40">
-                <NavIcon name="search" className="h-7 w-7" />
+                <Icon name="search" className="h-7 w-7" />
               </button>
             </span>
             <button
               onClick={() => window.dispatchEvent(new Event("dugsi:open-reciters"))}
               aria-label={`Sheikh: ${reciter.name}. Change`}
-              className="flex shrink-0 items-center gap-2 rounded-full border-2 border-ink/10 bg-surface p-0.5 transition hover:border-emerald/50 sm:pr-3"
+              className="flex shrink-0 items-center gap-2 rounded-full border border-ink/10 bg-surface p-0.5 transition hover:border-emerald/50 sm:pr-3"
             >
               <ReciterAvatar reciter={reciter} size={36} />
-              <span className="hidden max-w-[7rem] truncate text-sm font-bold text-ink sm:block">{reciter.name}</span>
+              <span className="hidden max-w-[7rem] truncate text-sm font-semibold text-ink sm:block">{reciter.name}</span>
             </button>
             <button onClick={() => setOptions(true)} aria-label="Options" className="icon-btn">
-              <NavIcon name="gear" className="h-7 w-7" />
+              <Icon name="gear" className="h-7 w-7" />
             </button>
           </>
         }
@@ -244,13 +244,13 @@ export default function QuranReader() {
 
       <main className="reader mx-auto max-w-3xl px-3 pb-8 pt-3 sm:px-4 min-[1200px]:max-w-none min-[1200px]:px-[var(--gutter)]">
         {/* Listen or recite */}
-        <div className="mx-auto mb-3 grid max-w-3xl grid-cols-2 gap-1 rounded-2xl border-2 border-ink/10 bg-surface p-1">
+        <div className="mx-auto mb-3 grid max-w-3xl grid-cols-2 gap-1 rounded-2xl border border-ink/10 bg-surface p-1">
           <ModeButton on={reading.mode === "listen"} icon="play" label="Listen" onClick={() => setMode("listen")} />
           <ModeButton on={reading.mode === "recite"} icon="mic" label="Recite" onClick={() => setMode("recite")} />
         </div>
 
         {range && reading.mode === "recite" && (
-          <p className="mb-3 text-center text-sm font-semibold text-ink/70">
+          <p className="mb-3 text-center text-sm font-normal text-ink/70">
             Practising verses {range.from}–{range.to} only.{" "}
             <button onClick={() => setReading({ range: null })} className="underline underline-offset-2 hover:text-ink">
               Whole surah
@@ -258,7 +258,7 @@ export default function QuranReader() {
           </p>
         )}
         {resumeVerse > 1 && reading.mode === "recite" && (
-          <p className="mb-3 text-center text-sm font-semibold text-ink/70">
+          <p className="mb-3 text-center text-sm font-normal text-ink/70">
             Continuing from verse {resumeVerse}.{" "}
             <button onClick={startOver} className="underline underline-offset-2 hover:text-ink">
               Start from the beginning
@@ -268,7 +268,7 @@ export default function QuranReader() {
 
         {!showing ? (
           <div className="flex justify-center py-16 text-ink/70">
-            <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
+            <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-emerald-bright border-t-transparent" />
           </div>
         ) : reading.mode === "recite" ? (
           <Reciter ayat={ayat} surahNumber={surah.number} trackProgress={trackProgress} wordOffset={wordOffset} onRecordingChange={setRecording} />
@@ -294,11 +294,11 @@ function ModeButton({ on, icon, label, onClick }: { on: boolean; icon: IconName;
     <button
       onClick={onClick}
       aria-pressed={on}
-      className={`flex h-12 items-center justify-center gap-2 rounded-xl text-lg font-extrabold transition ${
-        on ? "bg-emerald text-white shadow-soft" : "text-ink/70 hover:bg-ink/5"
+      className={`flex h-12 items-center justify-center gap-2 rounded-xl text-lg font-semibold transition ${
+        on ? "bg-emerald text-white" : "text-ink/70 hover:bg-ink/5"
       }`}
     >
-      <NavIcon name={icon} className="h-6 w-6" />
+      <Icon name={icon} className="h-6 w-6" />
       {label}
     </button>
   );

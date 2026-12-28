@@ -67,7 +67,7 @@ export default function ReciterAvatar({ reciter, size = 44, className = "" }: { 
   return (
     <span
       aria-hidden
-      className={`ayah inline-grid shrink-0 place-items-center rounded-full font-bold leading-none ring-1 ring-ink/10 ${className}`}
+      className={`ayah inline-grid shrink-0 place-items-center rounded-full font-semibold leading-none ring-1 ring-ink/10 ${className}`}
       style={{
         ...style,
         lineHeight: 1,

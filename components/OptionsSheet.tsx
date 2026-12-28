@@ -50,7 +50,7 @@ export default function OptionsSheet({
           <Switch label="Translation" hint="What each verse means, next to it" on={settings.showTranslation} onChange={(v) => set({ showTranslation: v })} />
           <Row>
             <fieldset>
-              <legend className="text-base font-bold text-ink">Language of the translation</legend>
+              <legend className="text-base font-semibold text-ink">Language of the translation</legend>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {TRANSLATIONS.map((t) => (
                   <Choice key={t.id} name="translation" on={settings.translationLang === t.id} onChange={() => set({ translationLang: t.id, showTranslation: true })}>
@@ -58,7 +58,7 @@ export default function OptionsSheet({
                   </Choice>
                 ))}
               </div>
-              <p className="mt-2 text-sm font-semibold text-ink/70">{translationOf(settings.translationLang).by}</p>
+              <p className="mt-2 text-sm font-normal text-ink/70">{translationOf(settings.translationLang).by}</p>
             </fieldset>
           </Row>
           <Switch label="Latin letters" hint="How to pronounce each verse" on={settings.showTranslit} onChange={(v) => set({ showTranslit: v })} />
@@ -77,9 +77,9 @@ export default function OptionsSheet({
           <Group title="Practise only some verses">
             <Row>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-base font-bold text-ink">From</span>
+                <span className="text-base font-semibold text-ink">From</span>
                 <NumberBox value={from} onChange={setFrom} max={ayahCount} label="From verse" />
-                <span className="text-base font-bold text-ink">to</span>
+                <span className="text-base font-semibold text-ink">to</span>
                 <NumberBox value={to} onChange={setTo} max={ayahCount} label="To verse" />
                 <button onClick={applyRange} className="btn-primary min-h-[3rem] px-4 text-base">
                   Use these
@@ -96,7 +96,7 @@ export default function OptionsSheet({
                   </button>
                 )}
               </div>
-              <p className="mt-2 text-sm font-semibold text-ink/70">
+              <p className="mt-2 text-sm font-normal text-ink/70">
                 Surah {surahId} has {ayahCount} verses. Only the chosen verses are scored.
               </p>
             </Row>
@@ -119,8 +119,8 @@ export default function OptionsSheet({
           {ear && settings.quranModel && settings.checkTajweed && (
             <Row>
               <fieldset>
-                <legend className="text-base font-bold text-ink">Madd munfaṣil</legend>
-                <p className="text-sm font-semibold text-ink/70">
+                <legend className="text-base font-semibold text-ink">Madd munfaṣil</legend>
+                <p className="text-sm font-normal text-ink/70">
                   A long vowel before a hamza in the next word, as in{" "}
                   <span className="ayah whitespace-nowrap text-xl leading-none text-ink" dir="rtl">بِمَآ أُنزِلَ</span>. Both lengths are known readings: choose the one you were taught.
                 </p>
@@ -140,7 +140,7 @@ export default function OptionsSheet({
           <Switch label="Dark screen" hint="Easier on the eyes at night" on={settings.theme === "dark"} onChange={(v) => set({ theme: v ? "dark" : "light" })} />
         </Group>
       </div>
-      <div className="border-t-2 border-ink/10 p-3">
+      <div className="border-t border-ink/10 p-3">
         <button onClick={onClose} className="btn-primary w-full">
           Done
         </button>
@@ -151,8 +151,8 @@ export default function OptionsSheet({
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="border-b-2 border-ink/10 pb-1">
-      <h3 className="px-4 pb-1 pt-4 text-xs font-extrabold uppercase tracking-wide text-ink/70">{title}</h3>
+    <section className="border-b border-ink/10 pb-1">
+      <h3 className="px-4 pb-1 pt-4 text-xs font-semibold text-ink/70">{title}</h3>
       {children}
     </section>
   );
@@ -166,8 +166,8 @@ function Row({ children }: { children: React.ReactNode }) {
 function Choice({ name, on, onChange, children }: { name: string; on: boolean; onChange: () => void; children: React.ReactNode }) {
   return (
     <label
-      className={`relative flex min-h-[3rem] cursor-pointer items-center justify-center rounded-xl border-2 px-3 text-base font-bold focus-within:ring-2 focus-within:ring-gold ${
-        on ? "border-gold bg-gold/15 text-ink" : "border-ink/15 text-ink/70"
+      className={`relative flex min-h-[3rem] cursor-pointer items-center justify-center rounded-xl border px-3 text-base font-semibold focus-within:ring-2 focus-within:ring-gold ${
+        on ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70"
       }`}
     >
       <input type="radio" name={name} className="sr-only" checked={on} onChange={onChange} />
@@ -180,8 +180,8 @@ function Switch({ label, hint, on, disabled, onChange }: { label: string; hint?:
   return (
     <label className={`flex items-center justify-between gap-4 px-4 py-3 ${disabled ? "" : "cursor-pointer"}`}>
       <span className="min-w-0">
-        <span className={`block text-base font-bold ${disabled ? "text-ink/70" : "text-ink"}`}>{label}</span>
-        {hint && <span className="block text-sm font-semibold text-ink/70">{hint}</span>}
+        <span className={`block text-base font-semibold ${disabled ? "text-ink/70" : "text-ink"}`}>{label}</span>
+        {hint && <span className="block text-sm font-normal text-ink/70">{hint}</span>}
       </span>
       <button
         type="button"
@@ -207,7 +207,7 @@ function NumberBox({ value, onChange, max, label }: { value: string; onChange: (
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
-      className="h-12 w-20 rounded-xl border-2 border-ink/15 bg-surface text-center text-lg font-bold text-ink outline-none focus:border-emerald"
+      className="h-12 w-20 rounded-xl border border-ink/15 bg-surface text-center text-lg font-semibold text-ink outline-none focus:border-emerald"
     />
   );
 }

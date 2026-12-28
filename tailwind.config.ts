@@ -10,7 +10,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-ui)", "system-ui", "sans-serif"],
+        sans: ["var(--font-ui)"],
+        serif: ["var(--font-serif)"],
         arabic: ["var(--font-arabic)", "Amiri", "Scheherazade New", "serif"],
         quran: ["var(--font-quran)", "var(--font-arabic)", "Amiri", "serif"],
       },
@@ -30,29 +31,24 @@ const config: Config = {
           deep: "#a9842f",
         },
         emerald: {
-          DEFAULT: "#12735a",
+          DEFAULT: v("--c-emerald"),
           bright: v("--c-emerald-bright"),
-          deep: "#0d5a46",
+          deep: "#0b4a38",
           dark: "#0f3a2f",
         },
       },
-      boxShadow: {
-        soft: "0 6px 20px -10px rgb(var(--c-shadow) / 0.35)",
-        glow: "0 0 0 6px rgba(21, 159, 120, 0.18)",
-      },
+      // Small text is 16 px: a child and a grandmother read it alike.
+      fontSize: { xs: ["15px", "1.45"], sm: ["16px", "1.45"] },
+      borderRadius: { xl: "12px", "2xl": "14px" },
+      boxShadow: { soft: "0 6px 24px -8px rgb(var(--c-shadow) / 0.28)" },
       keyframes: {
         ring: {
           "0%": { transform: "scale(1)", opacity: "0.7" },
           "100%": { transform: "scale(2.2)", opacity: "0" },
         },
-        floatin: {
-          "0%": { opacity: "0", transform: "translateY(8px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
       },
       animation: {
         ring: "ring 1.6s ease-out infinite",
-        floatin: "floatin 0.4s ease-out both",
       },
     },
   },

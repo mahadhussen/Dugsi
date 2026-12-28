@@ -8,7 +8,7 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
       <p className="ayah text-3xl text-emerald-bright" dir="rtl">
         ﷽
       </p>
-      <h1 className="text-lg font-bold text-ink">Something went wrong</h1>
+      <h1 className="text-lg font-semibold text-ink">Something went wrong</h1>
       <p className="text-sm text-ink/70">
         The page hit an unexpected error. Your progress and recordings are safe. Try again, or
         reload the page.
@@ -16,7 +16,7 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
       <div className="flex gap-3">
         <button
           onClick={reset}
-          className="rounded-lg bg-gradient-to-b from-emerald to-emerald-deep px-4 py-2 text-sm font-semibold text-white shadow-soft"
+          className="rounded-lg bg-gradient-to-b from-emerald to-emerald-deep px-4 py-2 text-sm font-normal text-white"
         >
           Try again
         </button>

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { claimSound } from "@/lib/sound-focus";
+import { useT } from "@/lib/i18n";
+import { Icon } from "./Icon";
 import { ADHANS, DEFAULT_ADHAN_ID, getAdhan } from "@/lib/adhan-audio";
 
 const STORAGE_KEY = "dugsi:adhan";
@@ -10,6 +12,7 @@ const STORAGE_KEY = "dugsi:adhan";
  *  is remembered on the device. Manual playback — a web app can't reliably sound
  *  the adhan on its own while closed, so this is a "play when you want" player. */
 export default function AdhanPlayer() {
+  const t = useT();
   const [id, setId] = useState(DEFAULT_ADHAN_ID);
   const [playing, setPlaying] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
@@ -81,54 +84,27 @@ export default function AdhanPlayer() {
   const current = getAdhan(id);
 
   return (
-    <section aria-label="Adhan" className="card p-5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-lg font-extrabold text-ink">Adhan, the call to prayer</h2>
-          <p className="truncate text-base font-semibold text-ink/75">
-            {current.name}
-            {status === "error" && <span className="text-sm text-bad">, could not play</span>}
-          </p>
-          {current.note && <p className="truncate text-sm text-ink/70">{current.note}</p>}
-        </div>
-        <button
-          onClick={toggle}
-          aria-label={playing ? "Stop adhan" : "Play adhan"}
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-emerald text-white shadow-soft transition hover:brightness-105 active:scale-95"
-        >
-          {status === "loading" && playing ? (
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-          ) : playing ? (
-            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden>
-              <rect x="6" y="6" width="12" height="12" rx="1.5" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden>
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          )}
+    <section aria-label={t("Böneutrop", "Adhan")}>
+      <div className="flex min-h-[76px] items-center gap-4 border-b border-ink/10 py-3">
+        <button onClick={toggle} aria-label={playing ? t("Stoppa böneutropet", "Stop the adhan") : t("Spela böneutropet", "Play the adhan")} className="press grid h-14 w-14 shrink-0 place-items-center rounded-full bg-emerald text-white">
+          {status === "loading" ? <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-white/40 border-t-white" /> : <Icon name={playing ? "pause" : "play"} />}
         </button>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[19px] text-ink">{t("Böneutrop", "The call to prayer")}</h2>
+          <p role="status" className={`text-sm ${status === "error" ? "text-bad" : "text-ink/70"}`}>
+            {status === "error" ? t("Gick inte att spela. Kontrollera internet och försök igen.", "Could not play. Check the internet and try again.") : t("Lyssna när du vill", "Listen whenever you like")}
+          </p>
+        </div>
       </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {ADHANS.map((a) => (
-          <button
-            key={a.id}
-            onClick={() => select(a.id)}
-            className={`min-h-11 rounded-full px-4 text-[0.95rem] font-bold ring-2 ring-inset transition-colors ${
-              a.id === id
-                ? "bg-emerald text-white ring-emerald"
-                : "bg-surface-2 text-ink/70 ring-ink/15 hover:ring-emerald/40"
-            }`}
-          >
-            {a.name}
+      <div role="group" aria-label={t("Röst", "Voice")} className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {ADHANS.map((a, i) => (
+          <button key={a.id} onClick={() => select(a.id)} aria-pressed={a.id === id} className="choice">
+            {t("Röst", "Voice")} {i + 1}
           </button>
         ))}
       </div>
-
-      <p className="mt-4 text-sm font-semibold text-ink/70">
-        A web app cannot sound the adhan by itself while it is closed. Play it here whenever you
-        like; the countdown above shows when the next prayer comes in.
+      <p className="mt-3 text-sm text-ink/70">
+        {t("Appen kan inte ropa av sig själv när den är stängd. Här spelar du utropet när du vill.", "The app cannot sound the call by itself while it is closed. Play it here whenever you like.")}
       </p>
     </section>
   );

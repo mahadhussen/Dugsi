@@ -148,7 +148,7 @@ function List({ items }: { items: Source[] }) {
     <ul className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
       {items.map((s) => (
         <li key={s.name} className="rounded-xl border border-ink/10 bg-surface-2 px-3 py-2 text-base">
-          <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-bright underline underline-offset-2">
+          <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-normal text-emerald-bright underline underline-offset-2">
             {s.name}
           </a>
           <p className="text-ink/75">{s.what}</p>
@@ -165,12 +165,12 @@ export default function AboutPage() {
     <>
     <PageHeader title="About Dugsi" back={{ href: "/", label: "Home" }} />
     <main className="page space-y-5 pb-8 pt-4">
-      <p className="text-lg font-semibold text-ink/70">
+      <p className="text-lg font-normal text-ink/70">
         Free, no ads, no tracking. Everything runs in your browser; only your progress syncs if you sign in.
       </p>
 
       <section className="card p-4 sm:p-5">
-        <h2 className="text-lg font-extrabold text-ink">Honest limits</h2>
+        <h2 className="text-lg font-semibold text-ink">Honest limits</h2>
         <ul className="mt-2 grid list-disc gap-x-10 gap-y-2 pl-5 text-base text-ink/80 lg:grid-cols-2">
           <li>Speech recognition can misread classical Arabic. A word marked wrong may be the recogniser, not you.</li>
           <li>When the Quran model is ready on your device, it does all the listening and your voice stays on the device. Until it has downloaded the first time — or where it cannot run, or if you switch it off — your browser&apos;s speech service listens instead, and in Chrome that service sends the audio to Google to turn it into text.</li>
@@ -181,17 +181,17 @@ export default function AboutPage() {
       </section>
 
       <section className="card p-4 sm:p-5">
-        <h2 className="mb-2 text-lg font-extrabold text-ink">Quran text, translation & audio</h2>
+        <h2 className="mb-2 text-lg font-semibold text-ink">Quran text, translation & audio</h2>
         <List items={DATA} />
       </section>
 
       <section className="card p-4 sm:p-5">
-        <h2 className="mb-2 text-lg font-extrabold text-ink">Dua and adhkar</h2>
+        <h2 className="mb-2 text-lg font-semibold text-ink">Dua and adhkar</h2>
         <List items={DUA} />
       </section>
 
       <section className="card p-4 sm:p-5">
-        <h2 className="mb-2 text-lg font-extrabold text-ink">Speech & AI models</h2>
+        <h2 className="mb-2 text-lg font-semibold text-ink">Speech & AI models</h2>
         <List items={MODELS} />
         <p className="mt-2 text-sm text-ink/70">
           The models download on first use (from Hugging Face and jsDelivr, the tajweed model from Dugsi itself) and are cached by your browser. Dugsi itself uploads no audio; the one exception is the browser speech service described above.
@@ -199,11 +199,11 @@ export default function AboutPage() {
       </section>
 
       <section className="card p-4 sm:p-5">
-        <h2 className="mb-2 text-lg font-extrabold text-ink">Open-source libraries</h2>
+        <h2 className="mb-2 text-lg font-semibold text-ink">Open-source libraries</h2>
         <List items={LIBS} />
       </section>
 
-      <p className="text-sm font-semibold text-ink/70">
+      <p className="text-sm font-normal text-ink/70">
         Dugsi is not affiliated with Tanzil, Tarteel, EveryAyah or any of the projects above.{" "}
         <Link href="/" className="underline underline-offset-2">
           Back to the start

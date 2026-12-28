@@ -40,7 +40,7 @@ export default function GoalsPanel({ stats, editable = true }: { stats: Stats; e
                 {g.label} <span className="text-xs text-ink/70">· {g.period}</span>
               </span>
               <span className="flex items-center gap-2">
-                <span className={`font-semibold ${met ? "text-emerald-bright" : "text-ink"}`}>
+                <span className={`font-normal ${met ? "text-emerald-bright" : "text-ink"}`}>
                   {g.done}
                   <span className="font-normal text-ink/70"> / {target}{g.unit ? ` ${g.unit}` : ""}</span>
                 </span>

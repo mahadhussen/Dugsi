@@ -53,7 +53,7 @@ import { pause as pauseListening } from "@/lib/listen-engine";
 import { getReaderPosition } from "@/lib/reader-store";
 import { switchMode } from "@/lib/switch-mode";
 import { stopVerse } from "@/lib/verse-player";
-import { NavIcon, type IconName } from "./BottomNav";
+import { Icon, type IconName } from "./Icon";
 import MistakeReview, { HearYourselfButton, type Mistake } from "./MistakeReview";
 import TajweedReview, { type TajweedNote } from "./TajweedReview";
 
@@ -687,7 +687,7 @@ export default function Reciter({
 
   return (
     <div className="space-y-4">
-      {error && <div className="animate-in rounded-2xl border-2 border-red-500/30 bg-red-500/10 p-4 text-base font-semibold text-ink">{error}</div>}
+      {error && <div className="animate-in rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-base font-normal text-ink">{error}</div>}
 
       {feedback && phase === "done" && (
         <div ref={resultsRef} data-results className="scroll-mt-20">
@@ -753,11 +753,11 @@ export default function Reciter({
             />
           </div>
         )}
-        <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-surface/90 py-1.5 pl-1.5 pr-2 shadow-soft ring-1 ring-ink/10 backdrop-blur">
+        <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-surface/90 py-1.5 pl-1.5 pr-2 ring-1 ring-ink/10 backdrop-blur">
           {recording ? (
             <button onClick={() => void stop()} className="relative grid h-14 w-14 shrink-0 place-items-center" aria-label="Stop reciting">
               <VoiceRing engineRef={engineRef} />
-              <span className="relative grid h-12 w-12 place-items-center rounded-full bg-red-600 text-white shadow-soft transition active:scale-95">
+              <span className="relative grid h-12 w-12 place-items-center rounded-full bg-red-600 text-white transition active:scale-95">
                 <span className="h-5 w-5 rounded-md bg-white" />
               </span>
             </button>
@@ -768,7 +768,7 @@ export default function Reciter({
               className="group relative grid h-14 w-14 shrink-0 place-items-center disabled:opacity-60"
               aria-label="Start reciting"
             >
-              <span className="relative grid h-12 w-12 place-items-center rounded-full bg-emerald text-white shadow-soft transition group-active:scale-95">
+              <span className="relative grid h-12 w-12 place-items-center rounded-full bg-emerald text-white transition group-active:scale-95">
                 {phase === "processing" ? (
                   <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-white/40 border-t-white" />
                 ) : (
@@ -777,7 +777,7 @@ export default function Reciter({
               </span>
             </button>
           )}
-          <span className="min-w-[4.5rem] text-sm font-bold text-ink/70">
+          <span className="min-w-[4.5rem] text-sm font-semibold text-ink/70">
             {recording ? (
               <span className="inline-flex items-center gap-1.5 text-ink">
                 <span className="rec-dot h-2 w-2 rounded-full bg-red-500" />
@@ -800,7 +800,7 @@ export default function Reciter({
               aria-label="Switch to listening"
               title="Switch to listening"
             >
-              <NavIcon name="play" className="h-6 w-6" />
+              <Icon name="play" className="h-6 w-6" />
             </button>
           )}
           <button
@@ -857,7 +857,7 @@ function EngineStatus({
     text = (
       <>
         Listening via your browser — the Quran model is off after a crash on this device.{" "}
-        <button onClick={onReEnable} className="font-semibold text-emerald-bright underline underline-offset-2">
+        <button onClick={onReEnable} className="font-normal text-emerald-bright underline underline-offset-2">
           Try it again
         </button>
       </>
@@ -880,27 +880,27 @@ function EngineStatus({
   const vowelText = allowed && model.status === "idle" ? null : vowelStatusLine(quranModel, vowelModel);
   return (
     <>
-      <p className="mt-2 text-center text-xs font-semibold text-ink/70">{text}</p>
+      <p className="mt-2 text-center text-xs font-normal text-ink/70">{text}</p>
       {vowelsCrashed && (
-        <p className="mt-1 text-center text-xs font-semibold text-ink/70">
+        <p className="mt-1 text-center text-xs font-normal text-ink/70">
           The vowel checker was switched off on this phone: the page reloaded while it ran (too little memory).{" "}
-          <button onClick={onRetryVowels} className="font-semibold text-emerald-bright underline underline-offset-2">
+          <button onClick={onRetryVowels} className="font-normal text-emerald-bright underline underline-offset-2">
             Try it again
           </button>
         </p>
       )}
-      {vowelText && <p className="mt-1 text-center text-xs font-semibold text-ink/70">{vowelText}</p>}
+      {vowelText && <p className="mt-1 text-center text-xs font-normal text-ink/70">{vowelText}</p>}
       {earCrashed && (
-        <p className="mt-1 text-center text-xs font-semibold text-ink/70">
+        <p className="mt-1 text-center text-xs font-normal text-ink/70">
           The tajweed ear was switched off on this phone: the page reloaded while it ran (too little memory).{" "}
-          <button onClick={onRetryEar} className="font-semibold text-emerald-bright underline underline-offset-2">
+          <button onClick={onRetryEar} className="font-normal text-emerald-bright underline underline-offset-2">
             Try it again
           </button>
         </p>
       )}
-      {quranModel && ear?.status === "ready" && <p className="mt-1 text-center text-xs font-semibold text-ink/70">Tajweed is listened for too, and shown after you finish.</p>}
+      {quranModel && ear?.status === "ready" && <p className="mt-1 text-center text-xs font-normal text-ink/70">Tajweed is listened for too, and shown after you finish.</p>}
       {quranModel && ear?.status === "loading" && (
-        <p className="mt-1 text-center text-xs font-semibold text-ink/70">
+        <p className="mt-1 text-center text-xs font-normal text-ink/70">
           Getting the tajweed ear ready… {ear.percent}% (about {TAJWEED_MODEL.approxMb} MB, only once).
         </p>
       )}
@@ -944,13 +944,13 @@ function LiveTally({
   detecting: boolean;
 }) {
   return (
-    <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-bold">
+    <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-semibold">
       <span className="text-emerald-bright">✓ {correct}</span>
       {detecting ? (
         <>
-          <span className={wrong > 0 ? "font-extrabold text-gold-soft" : "text-ink/70"}>✗ {wrong} wrong</span>
-          <span className={missing > 0 ? "font-extrabold text-ink" : "text-ink/70"}>↷ {missing} skipped</span>
-          <span className={extra > 0 ? "font-extrabold text-gold-soft" : "text-ink/70"}>+ {extra} added</span>
+          <span className={wrong > 0 ? "font-semibold text-gold-soft" : "text-ink/70"}>✗ {wrong} wrong</span>
+          <span className={missing > 0 ? "font-semibold text-ink" : "text-ink/70"}>↷ {missing} skipped</span>
+          <span className={extra > 0 ? "font-semibold text-gold-soft" : "text-ink/70"}>+ {extra} added</span>
         </>
       ) : (
         <span className="text-ink/70">Recite at your own pace.</span>
@@ -975,8 +975,8 @@ function HifzToggle({
     <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
       <button
         onClick={() => onSelect((level + 1) % 4)}
-        className={`rounded-xl border-2 px-3 py-2 text-sm font-extrabold transition ${
-          level > 0 ? "border-gold bg-gold/15 text-gold-soft" : "border-ink/15 text-ink/70 hover:border-ink/30"
+        className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+          level > 0 ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/30"
         }`}
         title="Memorise: hide words and reveal them as you recite"
       >
@@ -984,10 +984,10 @@ function HifzToggle({
       </button>
       {level > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <button onClick={onPeekWord} className="whitespace-nowrap rounded-lg border-2 border-gold/40 px-2 py-1 text-xs font-bold text-gold-soft hover:bg-gold/10">
+          <button onClick={onPeekWord} className="whitespace-nowrap rounded-lg border border-gold/40 px-2 py-1 text-xs font-semibold text-gold-soft hover:bg-gold/10">
             Show word
           </button>
-          <button onClick={onPeekVerse} className="whitespace-nowrap rounded-lg border-2 border-gold/40 px-2 py-1 text-xs font-bold text-gold-soft hover:bg-gold/10">
+          <button onClick={onPeekVerse} className="whitespace-nowrap rounded-lg border border-gold/40 px-2 py-1 text-xs font-semibold text-gold-soft hover:bg-gold/10">
             Show verse
           </button>
         </div>
@@ -1026,9 +1026,9 @@ function ResultsPanel({
   // marks — that would tell a correct reciter she failed. Show an honest state.
   if (!feedback.reliable) {
     return (
-      <div className="animate-in rounded-3xl border-2 border-amber-400/40 bg-amber-400/15 p-5 shadow-soft">
-        <h2 className="text-2xl font-extrabold text-ink">We could not hear you clearly</h2>
-        <p className="mt-2 text-base font-semibold text-ink/70">
+      <div className="animate-in rounded-2xl border border-amber-400/40 bg-amber-400/15 p-5">
+        <h2 className="text-2xl font-semibold text-ink">We could not hear you clearly</h2>
+        <p className="mt-2 text-base font-normal text-ink/70">
           To avoid marking your recitation wrong by mistake, we are not scoring this attempt. Try again a little closer to
           the microphone, in a quieter place, and recite at a steady pace.
         </p>
@@ -1053,8 +1053,8 @@ function ResultsPanel({
       <div className="flex items-center gap-4">
         <ScoreRing score={feedback.score} />
         <div className="min-w-0">
-          <h2 className="text-2xl font-extrabold text-ink">Your recitation</h2>
-          <p className="text-base font-semibold text-ink/70">{feedback.summary}</p>
+          <h2 className="text-2xl font-semibold text-ink">Your recitation</h2>
+          <p className="text-base font-normal text-ink/70">{feedback.summary}</p>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -1077,16 +1077,16 @@ function ResultsPanel({
       </div>
 
       {feedback.unclear > 0 && (
-        <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-ink/70">
+        <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-normal text-ink/70">
           The grey words with a dashed line are ones we could not hear clearly — noise, a quiet stretch, or the model missing
           them. They are not counted against you. Recite them again if you like.
         </p>
       )}
 
-      {vowelLine?.short && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-semibold text-ink/70">{vowelLine.text}</p>}
+      {vowelLine?.short && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-normal text-ink/70">{vowelLine.text}</p>}
 
       {feedback.extras.length > 0 && (
-        <p className="mt-2 text-sm font-semibold text-ink/70">
+        <p className="mt-2 text-sm font-normal text-ink/70">
           Words heard that are not in the text:{" "}
           <span className="font-arabic text-sm text-ink/70" dir="rtl">
             {feedback.extras.slice(0, 12).join(" · ")}
@@ -1095,9 +1095,9 @@ function ResultsPanel({
       )}
 
       {hesitations.length > 0 && (
-        <div className="mt-4 rounded-xl border-2 border-ink/10 bg-surface p-3 text-sm">
-          <p className="text-xs font-extrabold uppercase tracking-wide text-ink/70">Hesitations ({hesitations.length})</p>
-          <p className="mt-1 text-sm font-semibold text-ink/70">
+        <div className="mt-4 rounded-xl border border-ink/10 bg-surface p-3 text-sm">
+          <p className="text-xs font-semibold text-ink/70">Hesitations ({hesitations.length})</p>
+          <p className="mt-1 text-sm font-normal text-ink/70">
             You paused for a while before these words — the places memory is still thin.
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
@@ -1120,7 +1120,7 @@ function ResultsPanel({
       {tajweedSays && <TajweedReview line={tajweedSays} notes={tajweedNotes} surahNumber={surahNumber} recordingUrl={recordingUrl} />}
 
       <details className="mt-4 text-base">
-        <summary className="cursor-pointer font-bold text-ink/70 transition hover:text-ink/80">What we heard (transcript)</summary>
+        <summary className="cursor-pointer font-semibold text-ink/70 transition hover:text-ink/80">What we heard (transcript)</summary>
         <p className="ayah mt-2 text-xl" dir="rtl">
           {feedback.transcript}
         </p>
@@ -1155,7 +1155,7 @@ function ScoreRing({ score }: { score: number }) {
           strokeDashoffset={offset}
         />
       </svg>
-      <span className="absolute inset-0 grid place-items-center text-3xl font-extrabold" style={{ color: score >= 60 && score < 85 ? "rgb(var(--c-gold-soft))" : color }}>
+      <span className="absolute inset-0 grid place-items-center text-3xl font-semibold" style={{ color: score >= 60 && score < 85 ? "rgb(var(--c-gold-soft))" : color }}>
         {score}
       </span>
     </div>
@@ -1176,12 +1176,12 @@ function Stat({
 }) {
   const color = tone === "good" ? "var(--good)" : tone === "bad" ? "var(--bad)" : tone === "warn" ? "rgb(var(--c-gold-soft))" : "rgb(var(--c-ink) / 0.7)";
   return (
-    <div className="rounded-2xl border-2 border-ink/10 bg-surface-2 p-3 text-center">
-      <div className="text-3xl font-extrabold" style={{ color }}>
+    <div className="rounded-2xl border border-ink/10 bg-surface-2 p-3 text-center">
+      <div className="text-3xl font-semibold" style={{ color }}>
         {value}
       </div>
-      <div className="text-sm font-bold text-ink/70">{label}</div>
-      {note && <div className="mt-0.5 text-xs font-semibold text-ink/70">{note}</div>}
+      <div className="text-sm font-semibold text-ink/70">{label}</div>
+      {note && <div className="mt-0.5 text-xs font-normal text-ink/70">{note}</div>}
     </div>
   );
 }

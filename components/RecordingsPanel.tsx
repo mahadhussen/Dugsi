@@ -105,13 +105,13 @@ export default function RecordingsPanel() {
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   onClick={() => play(r)}
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition ${
+                  className={`rounded-full px-2.5 py-1 text-xs font-normal ring-1 transition ${
                     playing === r.surah ? "bg-ink text-surface ring-ink" : "text-ink/80 ring-ink/20 hover:bg-ink/5"
                   }`}
                 >
                   {playing === r.surah ? "■ Stop" : "▶ Play"}
                 </button>
-                <Link href={`/quran?surah=${r.surah}`} className="hidden rounded-full px-2.5 py-1 text-xs font-semibold text-emerald-bright ring-1 ring-emerald-bright/40 sm:inline">
+                <Link href={`/quran?surah=${r.surah}`} className="hidden rounded-full px-2.5 py-1 text-xs font-normal text-emerald-bright ring-1 ring-emerald-bright/40 sm:inline">
                   Recite
                 </Link>
                 <button onClick={() => download(r)} aria-label="Download" title="Download" className="rounded-full px-2 py-1 text-xs text-ink/70 ring-1 ring-ink/15 hover:bg-ink/5">

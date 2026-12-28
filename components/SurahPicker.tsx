@@ -7,7 +7,7 @@ import { JUZ } from "@/lib/quran/juz";
 import type { Goto, Range, SearchIndex } from "@/lib/quran/search";
 import { TRANSLATIONS, translationOf, type Lang } from "@/lib/quran/translations";
 import { useSettings } from "@/lib/settings";
-import { NavIcon } from "./BottomNav";
+import { Icon } from "./Icon";
 import Sheet from "./Sheet";
 
 const PAGE_SIZE = 30;
@@ -21,7 +21,7 @@ const TABS: { id: Tab; label: string }[] = [
 type Open = (surah: number, verse?: number) => void;
 
 const nameOf = (surah: number) => SURAHS[surah - 1].transliteration;
-const ROW = "flex min-h-14 focus-visible:-outline-offset-4 w-full items-center gap-3 border-b border-ink/5 px-4 py-3 text-left transition-colors hover:bg-emerald/10";
+const ROW = "flex min-h-14 focus-visible:-outline-offset-4 w-full items-center gap-3 border-b border-ink/5 px-4 py-3 text-left transition-colors hover:bg-paper-deep";
 
 /** Find anything in the Quran: a surah, a verse, a page, a juz or remembered
  *  words. Opened by the `dugsi:open-picker` event from wherever the surah is
@@ -128,9 +128,9 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
-      <div className="border-b-2 border-ink/10 p-3">
+      <div className="border-b border-ink/10 p-3">
         <div className="relative">
-          <NavIcon name="search" className="pointer-events-none absolute left-3 top-1/2 h-6 w-6 -translate-y-1/2 text-ink/70" />
+          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-6 w-6 -translate-y-1/2 text-ink/70" />
           <input
             ref={input}
             value={query}
@@ -145,11 +145,11 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
             enterKeyHint="search"
             autoComplete="off"
             autoFocus
-            className="h-12 w-full rounded-xl border-2 border-ink/15 bg-surface pl-12 pr-3 text-lg font-semibold text-ink outline-none placeholder:text-ink/70 focus:border-emerald"
+            className="h-12 w-full rounded-xl border border-ink/15 bg-surface pl-12 pr-3 text-lg font-normal text-ink outline-none placeholder:text-ink/70 focus:border-emerald"
           />
         </div>
         {asked === "" && (
-          <div role="tablist" aria-label="Browse" className="mt-3 grid grid-cols-3 gap-1 rounded-2xl border-2 border-ink/10 p-1">
+          <div role="tablist" aria-label="Browse" className="mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-ink/10 p-1">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -159,7 +159,7 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
                   setTab(t.id);
                   list.current?.scrollTo({ top: 0 });
                 }}
-                className={`h-11 rounded-xl text-lg font-extrabold transition-colors ${tab === t.id ? "bg-emerald text-white" : "text-ink/70 hover:bg-ink/5"}`}
+                className={`h-11 rounded-xl text-lg font-semibold transition-colors ${tab === t.id ? "bg-emerald text-white" : "text-ink/70 hover:bg-ink/5"}`}
               >
                 {t.label}
               </button>
@@ -178,7 +178,7 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
                   setShown(PAGE_SIZE);
                   list.current?.scrollTo({ top: 0 });
                 }}
-                className={`h-11 rounded-xl border-2 px-2 text-base font-bold transition-colors ${lang === t.id ? "border-gold bg-gold/15 text-ink" : "border-ink/15 text-ink/70 hover:border-ink/30"}`}
+                className={`h-11 rounded-xl border px-2 text-base font-semibold transition-colors ${lang === t.id ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/30"}`}
               >
                 {t.label}
               </button>
@@ -232,7 +232,7 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
             {words && !index && !failed && <Note>Loading the Quran text…</Note>}
             {words && !index && failed && (
               <div role="alert" className="p-6 text-center">
-                <p className="text-base font-semibold text-ink">Could not load the Quran text. Check your connection.</p>
+                <p className="text-base font-normal text-ink">Could not load the Quran text. Check your connection.</p>
                 <button onClick={retry} className="btn-outline mt-3">
                   Try again
                 </button>
@@ -245,9 +245,9 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
                     <button
                       data-hit
                       onClick={() => onOpen(row.surah, row.ayah)}
-                      className="block w-full border-b border-ink/5 px-4 py-3 text-left transition-colors hover:bg-emerald/10 focus-visible:-outline-offset-4"
+                      className="block w-full border-b border-ink/5 px-4 py-3 text-left transition-colors hover:bg-paper-deep focus-visible:-outline-offset-4"
                     >
-                      <span className="block text-base font-extrabold text-emerald-bright">
+                      <span className="block text-base font-semibold text-emerald-bright">
                         {nameOf(row.surah)} {row.surah}:{row.ayah}
                       </span>
                       <span className="ayah mt-1 block text-right !font-quran text-2xl text-ink" dir="rtl" lang="ar">
@@ -288,7 +288,7 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
         )}
       </div>
       {lang !== "en" && asked !== "" && verses && verses.total > 0 && (
-        <p className="border-t-2 border-ink/10 px-4 py-2 text-sm font-semibold text-ink/70">Translation: {translationOf(lang).by}</p>
+        <p className="border-t border-ink/10 px-4 py-2 text-sm font-normal text-ink/70">Translation: {translationOf(lang).by}</p>
       )}
     </div>
   );
@@ -311,7 +311,7 @@ function describe(g: Goto): { title: string; sub: string } {
 function Group({ title, live, children }: { title: string; live?: boolean; children: React.ReactNode }) {
   return (
     <section>
-      <h3 aria-live={live ? "polite" : undefined} className="bg-surface-2 px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-ink/70">
+      <h3 aria-live={live ? "polite" : undefined} className="bg-surface-2 px-4 py-2 text-sm font-semibold text-ink/70">
         {title}
       </h3>
       <ul>{children}</ul>
@@ -321,7 +321,7 @@ function Group({ title, live, children }: { title: string; live?: boolean; child
 
 function Note({ children }: { children: React.ReactNode }) {
   return (
-    <p role="status" className="p-6 text-center text-base font-semibold text-ink/70">
+    <p role="status" className="p-6 text-center text-base font-normal text-ink/70">
       {children}
     </p>
   );
@@ -331,10 +331,10 @@ function PlaceRow({ title, sub, onClick }: { title: string; sub: string; onClick
   return (
     <button data-hit onClick={onClick} className={ROW}>
       <span className="min-w-0 flex-1">
-        <span className="block text-lg font-bold text-ink">{title}</span>
-        <span className="block text-sm font-semibold text-ink/70">{sub}</span>
+        <span className="block text-lg font-semibold text-ink">{title}</span>
+        <span className="block text-sm font-normal text-ink/70">{sub}</span>
       </span>
-      <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/70" />
+      <Icon name="chevron" className="h-6 w-6 shrink-0 text-ink/70" />
     </button>
   );
 }
@@ -343,13 +343,13 @@ function SurahRow({ id, on, onOpen }: { id: number; on: boolean; onOpen: Open })
   const s = SURAHS[id - 1];
   return (
     <li>
-      <button data-hit onClick={() => onOpen(s.id)} aria-current={on || undefined} className={`${ROW} ${on ? "bg-emerald/10" : ""}`}>
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-extrabold ${on ? "bg-emerald text-white" : "bg-gold/15 text-gold-soft"}`}>
+      <button data-hit onClick={() => onOpen(s.id)} aria-current={on || undefined} className={`${ROW} ${on ? "bg-paper-deep" : ""}`}>
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-semibold ${on ? "bg-emerald text-white" : "bg-gold/15 text-gold-soft"}`}>
           {s.id}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-lg font-bold text-ink">{s.transliteration}</span>
-          <span className="text-sm font-semibold text-ink/70">{s.ayahCount} verses</span>
+          <span className="block truncate text-lg font-semibold text-ink">{s.transliteration}</span>
+          <span className="text-sm font-normal text-ink/70">{s.ayahCount} verses</span>
         </span>
         <span className="ayah text-2xl text-emerald-bright" dir="rtl" lang="ar">
           {s.nameArabic}

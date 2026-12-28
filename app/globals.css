@@ -2,26 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Arial at Nunito's size, shown while Nunito loads so that nothing jumps. By
-   hand: next/font would measure the thinnest weight in the file, which is 3 %
-   narrower than what the app writes with. */
-@font-face {
-  font-family: "Nunito stand-in";
-  src: local("Arial");
-  ascent-override: 99.71%;
-  descent-override: 34.82%;
-  line-gap-override: 0%;
-  size-adjust: 101.39%;
-}
-
-/* ---- One design for the whole app: a warm, old-fashioned book.
-   Cream paper, brown ink, one deep green, a little gold. Big type, big
-   buttons, few controls. Tokens are RGB triplets so Tailwind can apply
-   opacity. ---- */
+/* ---- One design for the whole app: white paper, near black ink, one deep
+   green. The front page and the prayer times lie under the sky of the hour,
+   the Quran in a thin gold frame. Headings in a book face, the rest in the
+   device's own. Tokens are RGB triplets so Tailwind can apply opacity. ---- */
 :root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   /* A typeface comes in one part per script (app/layout.tsx). The part with the
-     widest range, and the stand-in shown while it loads, goes last. */
-  --font-ui: var(--font-nunito-ext), var(--font-nunito), "Nunito stand-in", ui-rounded, "Segoe UI", system-ui, sans-serif;
+     widest range goes last. */
+  --font-serif: var(--font-amiri-latin), var(--font-amiri-ext), "Iowan Old Style", Georgia, serif;
   /* Named apart from the variable next/font sets on <html>: the same name here
      would hide it, and the phone's own font would draw the Arabic instead. */
   --font-arabic: var(--font-amiri-latin), var(--font-amiri-ext), var(--font-amiri), "Amiri", "Scheherazade New", serif;
@@ -29,20 +18,23 @@
 
   /* The page fills the screen: a narrow margin, never a frame in the middle. */
   --gutter: clamp(16px, 3vw, 48px);
-  --rail: 6.25rem;
-  /* Where floating controls rest: above the tabs, or near the edge without them. */
-  --dock: 5.6rem;
+  /* Where floating controls rest: above the places, or at the edge without them. */
+  --dock: calc(74px + env(safe-area-inset-bottom));
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  /* the frame round a page of the Quran */
+  --gold-line: #d3b064;
 
-  --c-ink: 46 38 30;
-  --c-shell: 245 239 226;
-  --c-surface: 255 252 246;
-  --c-surface-2: 246 240 228;
-  --c-paper: 255 253 248;
-  --c-paper-deep: 240 232 216;
-  --c-paper-ink: 33 27 22;
+  --c-ink: 21 33 28;
+  --c-shell: 255 255 255;
+  --c-surface: 255 255 255;
+  --c-surface-2: 244 247 245;
+  --c-paper: 255 255 255;
+  --c-paper-deep: 232 241 236;
+  --c-paper-ink: 21 33 28;
   --c-gold-soft: 128 94 26;
-  --c-emerald-bright: 14 106 79;
-  --c-shadow: 70 50 20;
+  --c-emerald: 14 90 68; /* behind white text */
+  --c-emerald-bright: 14 90 68; /* text, lines and icons */
+  --c-shadow: 10 30 24;
 
   /* tajweed colours: at least 4.5:1 on paper and card (scripts/tajweed-contrast.ts) */
   --tj-madd-lazim: 142 14 14;
@@ -69,25 +61,26 @@
   --bad: #b92d22;
   --wrong: #9e5b00; /* a word said wrong; --warn is for rings and charts */
   --warn: #d59a00;
-  --muted: #736c62;
-  --track: #e7dfcd;
-  --chart-text: #5a4f43;
-  --chart-0: #ece4d2;
+  --muted: #64706a;
+  --track: #e0e6e2;
+  --chart-text: #54615b;
+  --chart-0: #e6ece8;
   --chart-1: #c6e3d3;
   --chart-2: #86c9a6;
   --chart-3: #3aa578;
   --chart-4: #0f6a4f;
 }
 :root[data-theme="dark"] {
-  --c-ink: 236 229 214;
-  --c-shell: 24 22 19;
-  --c-surface: 34 31 27;
-  --c-surface-2: 44 40 34;
-  --c-paper: 30 28 25;
-  --c-paper-deep: 44 40 34;
-  --c-paper-ink: 238 232 220;
+  --c-ink: 233 239 235;
+  --c-shell: 16 24 21;
+  --c-surface: 16 24 21;
+  --c-surface-2: 24 34 30;
+  --c-paper: 16 24 21;
+  --c-paper-deep: 28 58 47;
+  --c-paper-ink: 233 239 235;
   --c-gold-soft: 226 196 120;
-  --c-emerald-bright: 92 210 160;
+  --c-emerald: 24 112 86;
+  --c-emerald-bright: 124 199 168;
   --c-shadow: 0 0 0;
 
   /* tajweed colours: at least 4.5:1 on paper and card (scripts/tajweed-contrast.ts) */
@@ -114,38 +107,40 @@
   --bad: #ff7b6e;
   --wrong: #f5c451;
   --warn: #f5c451;
-  --muted: #948d82;
-  --track: #3a352e;
-  --chart-text: #d5cdbf;
-  --chart-0: #2e2a25;
+  --muted: #8b9891;
+  --track: #2a3631;
+  --chart-text: #a9b6af;
+  --chart-0: #22302a;
   --chart-1: #1f5a46;
   --chart-2: #1f8a66;
   --chart-3: #2ab388;
   --chart-4: #5ad39f;
+  --gold-line: #8f7a48;
 }
 
 @media (min-width: 1024px) {
   :root {
-    --dock: 1.25rem;
+    --dock: 0px;
   }
+}
+/* The book fills the screen: no places at the foot of it. */
+:root:has(.book) {
+  --dock: 0px;
 }
 
 /* A phone on its side: the header scrolls away and the tabs lie flat, so the
    text keeps most of the screen. */
 @media (max-height: 480px) and (max-width: 1023px) {
   :root {
-    --dock: 2.9rem;
+    --dock: 52px;
   }
   .page-header {
     position: static;
   }
   .main-tabs a {
     flex-direction: row;
-    justify-content: center;
-    padding-block: 0.25rem;
-  }
-  .main-tabs a > span {
-    width: 2.25rem;
+    height: 52px;
+    gap: 0.5rem;
   }
   .dua-player .card {
     flex-wrap: nowrap;
@@ -190,26 +185,81 @@ body {
   outline-offset: 2px;
 }
 
-/* ---- Big, friendly controls ---- */
+/* ---- Controls: one shape, easy to hit, that give a little when pressed ---- */
+.press,
+.btn,
+.icon-btn {
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.press:active,
+.btn:active,
+.icon-btn:active {
+  transform: scale(0.975);
+  transition-duration: 0.12s;
+}
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 font-bold transition active:scale-[0.98] disabled:opacity-50;
-  min-height: 3.5rem;
-  font-size: 1.1rem;
+  @apply inline-flex items-center justify-center gap-2.5 rounded-2xl px-5 text-center font-semibold leading-tight disabled:opacity-40;
+  min-height: 58px;
+  font-size: 18px;
 }
 .btn-primary {
-  @apply btn bg-emerald text-white shadow-soft;
+  @apply btn bg-emerald text-white;
 }
 .btn-outline {
-  @apply btn border-2 border-emerald text-emerald-bright bg-surface;
+  @apply btn border border-emerald-bright text-emerald-bright;
 }
 .btn-quiet {
-  @apply btn border-2 border-ink/15 text-ink bg-surface;
+  @apply btn border border-ink/20 text-ink;
 }
 .card {
-  @apply rounded-3xl border-2 border-ink/10 bg-surface shadow-soft;
+  @apply rounded-2xl border border-ink/10 bg-surface;
 }
 .icon-btn {
-  @apply grid h-12 w-12 shrink-0 place-items-center rounded-full text-ink transition hover:bg-ink/10;
+  @apply grid h-12 w-12 shrink-0 place-items-center rounded-xl text-ink disabled:opacity-40;
+}
+@media (hover: hover) {
+  .icon-btn:hover {
+    @apply bg-ink/5;
+  }
+}
+/* one of a few choices */
+.choice {
+  @apply press flex min-h-[50px] items-center justify-center rounded-xl border border-ink/20 px-2 text-center text-sm leading-tight text-ink;
+}
+.choice[aria-pressed="true"],
+.choice[aria-checked="true"] {
+  @apply border-emerald-bright bg-paper-deep font-semibold text-emerald-bright;
+}
+/* a long list: hairlines between rows, as many columns as there is room for */
+.rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  column-gap: clamp(24px, 3vw, 56px);
+}
+/* a page comes in: once, briefly */
+.enter {
+  animation: enter 0.28s var(--ease);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color !important;
+  }
 }
 
 /* ---- The mushaf page ---- */
@@ -557,5 +607,93 @@ div + div > .spread {
   100% {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* ---- The sky (components/Himmel.tsx) ---- */
+.himmel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  padding: max(14px, env(safe-area-inset-top)) var(--gutter) 22px;
+}
+.himmel .icon-btn {
+  color: inherit;
+}
+.himmel :focus-visible {
+  outline-color: #fff;
+}
+.orb {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: #ffe7ae;
+}
+.orb::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -60px;
+  border-radius: 50%;
+  background: radial-gradient(rgb(255 226 160 / 0.55), rgb(255 226 160 / 0) 68%);
+}
+.orb-moon {
+  background: #eef2ee;
+}
+.orb-moon::before {
+  background: radial-gradient(rgb(220 232 240 / 0.22), rgb(220 232 240 / 0) 68%);
+}
+.next-prayer {
+  font-family: var(--font-serif);
+  font-size: clamp(46px, 7.4vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+@media (min-width: 1024px) {
+  .himmel {
+    padding-block: 34px;
+  }
+}
+@media (max-width: 374px) {
+  .next-prayer {
+    font-size: 42px;
+  }
+}
+/* the front page fills the screen: the sky, and what to do under it */
+.front {
+  min-height: calc(100dvh - var(--dock));
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+@media (min-width: 1024px) {
+  .front {
+    min-height: calc(100dvh - 77px);
+  }
+}
+@media (max-height: 480px) and (max-width: 1023px) {
+  .front {
+    grid-template: 1fr / 1.2fr 1fr;
+  }
+}
+/* the day's times: a list on a phone, six columns on a wide screen */
+.times {
+  font-size: 20px;
+}
+.times time {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@media (min-width: 1024px) {
+  .times time {
+    font-size: clamp(34px, 3vw, 56px);
   }
 }

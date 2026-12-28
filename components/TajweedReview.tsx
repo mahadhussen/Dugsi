@@ -22,10 +22,10 @@ const SHOWN = 12;
 export default function TajweedReview({ line, notes, surahNumber, recordingUrl }: { line: string; notes: TajweedNote[]; surahNumber: number; recordingUrl?: string }) {
   return (
     <section className="mt-5 rounded-xl border border-ink/10 bg-surface p-4" aria-labelledby="tajweed-heading">
-      <h3 id="tajweed-heading" className="text-xs font-semibold uppercase tracking-wide text-ink/75">
+      <h3 id="tajweed-heading" className="text-xs font-normal text-ink/75">
         Tajweed
       </h3>
-      <p className="mt-1 text-sm font-semibold text-ink/70">{line}</p>
+      <p className="mt-1 text-sm font-normal text-ink/70">{line}</p>
       {notes.length > 0 && (
         <>
           <ul className="mt-3 grid gap-2.5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))]">
@@ -33,7 +33,7 @@ export default function TajweedReview({ line, notes, surahNumber, recordingUrl }
               <li key={`${n.refIndex}-${n.rule}`} className="flex flex-col gap-2 rounded-lg bg-surface-2 px-3 py-2.5 ring-1 ring-ink/5">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-ink">{SOUND_RULES[n.rule].label}</p>
+                    <p className="text-sm font-semibold text-ink">{SOUND_RULES[n.rule].label}</p>
                     <p className="text-xs text-ink/75">Verse {n.verse}</p>
                   </div>
                   <p className="ayah shrink-0 text-2xl leading-tight text-ink" dir="rtl">

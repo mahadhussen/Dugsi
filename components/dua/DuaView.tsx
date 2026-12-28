@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageHeader from "../PageHeader";
-import { NavIcon, type IconName } from "../BottomNav";
+import { Icon, type IconName } from "../Icon";
 import DuaCard from "./DuaCard";
 import DuaPlayerBar from "./DuaPlayerBar";
 import { TOPIC_ICON } from "./topic-icon";
@@ -129,33 +129,33 @@ export default function DuaView() {
 
         <main className="min-w-0 pt-4 xl:pt-0">
           {moved && live && (
-            <button onClick={showLive} className="mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-gold/20 px-4 text-left font-bold text-ink">
+            <button onClick={showLive} className="mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-gold/20 px-4 text-left font-semibold text-ink">
               The time has changed. Show {getMoment(live.moments[0]).title}
-              <NavIcon name="chevron" className="h-6 w-6 shrink-0" />
+              <Icon name="chevron" className="h-6 w-6 shrink-0" />
             </button>
           )}
 
           <div className="flex items-center justify-between gap-3">
-            <h2 className="min-w-0 text-[1.65rem] font-extrabold leading-tight tracking-tight text-ink sm:text-3xl" aria-live="polite">
+            <h2 className="min-w-0 text-[1.65rem] font-semibold leading-tight tracking-tight text-ink sm:text-3xl" aria-live="polite">
               {waiting ? "\u00a0" : title}
             </h2>
             {tracks.length > 0 && (
               <button onClick={() => playDuas(tracks)} className="btn-primary shrink-0 px-4">
-                <NavIcon name="play" className="h-7 w-7" />
+                <Icon name="play" className="h-7 w-7" />
                 {tracks.length > 1 ? "Play all" : "Play"}
               </button>
             )}
           </div>
-          <p className="mt-1 font-semibold text-ink/70">
+          <p className="mt-1 font-normal text-ink/70">
             {waiting ? "\u00a0" : `${list.length === 1 ? "1 dua" : `${list.length} duas`}${m ? `. ${m.when}.` : ""}`}
             {live && moment && live.moments.includes(moment) && ` Now, until ${formatTime(live.until)}.`}
           </p>
           {times.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {times.map((x) => (
-                <button key={x.id} onClick={() => choose({ kind: "moment", id: x.id })} className="flex h-12 items-center gap-2 rounded-2xl bg-emerald px-4 text-base font-bold text-white">
+                <button key={x.id} onClick={() => choose({ kind: "moment", id: x.id })} className="flex h-12 items-center gap-2 rounded-2xl bg-emerald px-4 text-base font-semibold text-white">
                   {x.title}
-                  <NavIcon name="chevron" className="h-5 w-5" />
+                  <Icon name="chevron" className="h-5 w-5" />
                 </button>
               ))}
             </div>
@@ -199,8 +199,8 @@ export default function DuaView() {
           ) : (
             !waiting && (
               <div className="card mt-5 px-6 py-10 text-center">
-                <p className="text-xl font-extrabold text-ink">{searching ? "No dua matches that" : filter.scope.kind === "saved" && !narrowed ? "Nothing saved yet" : "None of these fit the filter"}</p>
-                <p className="mt-1 font-semibold text-ink/70">
+                <p className="text-xl font-semibold text-ink">{searching ? "No dua matches that" : filter.scope.kind === "saved" && !narrowed ? "Nothing saved yet" : "None of these fit the filter"}</p>
+                <p className="mt-1 font-normal text-ink/70">
                   {searching
                     ? "Try one word, such as travel, sleep or food. Arabic and Swedish work too."
                     : filter.scope.kind === "saved" && !narrowed
@@ -247,7 +247,7 @@ function SaidToday({ moment }: { moment: MomentId }) {
   if (done === 0) return null;
   return (
     <div className="mt-3">
-      <p className="text-sm font-bold text-emerald-bright">{done === say.length ? "All said today" : `${done} of ${say.length} said today`}</p>
+      <p className="text-sm font-semibold text-emerald-bright">{done === say.length ? "All said today" : `${done} of ${say.length} said today`}</p>
       <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink/10">
         <div className="h-full origin-left rounded-full bg-emerald-bright transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `scaleX(${done / say.length})` }} />
       </div>
@@ -258,7 +258,7 @@ function SaidToday({ moment }: { moment: MomentId }) {
 function Picker({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section aria-label={title}>
-      <h2 className="sr-only text-base font-extrabold text-ink xl:not-sr-only xl:mb-2 xl:block xl:pl-3">{title}</h2>
+      <h2 className="sr-only text-base font-semibold text-ink xl:not-sr-only xl:mb-2 xl:block xl:pl-3">{title}</h2>
       <div className="no-scrollbar -mx-[var(--gutter)] flex gap-2 overflow-x-auto px-[var(--gutter)] pb-1 xl:mx-0 xl:flex-col xl:gap-0.5 xl:overflow-visible xl:px-0">{children}</div>
     </section>
   );
@@ -279,13 +279,13 @@ function Choice({ on, now, icon, onClick, children }: { on: boolean; now?: boole
       ref={ref}
       onClick={onClick}
       aria-pressed={on}
-      className={`${now ? (on ? "-order-2 xl:order-none" : "-order-1 xl:order-none") : ""} flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 text-base font-bold transition-colors xl:w-full xl:px-3 xl:text-left ${
-        on ? "bg-emerald text-white" : "bg-surface text-ink ring-2 ring-inset ring-ink/10 hover:ring-emerald/50 xl:bg-transparent xl:ring-0 xl:hover:bg-ink/5"
+      className={`${now ? (on ? "-order-2 xl:order-none" : "-order-1 xl:order-none") : ""} flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 text-base font-semibold transition-colors xl:w-full xl:px-3 xl:text-left ${
+        on ? "bg-emerald text-white" : "bg-surface text-ink ring-1 ring-inset ring-ink/10 hover:ring-emerald/50 xl:bg-transparent xl:ring-0 xl:hover:bg-ink/5"
       }`}
     >
-      {icon && <NavIcon name={icon} className={`h-5 w-5 shrink-0 ${on ? "" : "text-emerald-bright"}`} />}
+      {icon && <Icon name={icon} className={`h-5 w-5 shrink-0 ${on ? "" : "text-emerald-bright"}`} />}
       <span className="xl:flex-1">{children}</span>
-      {now && <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${on ? "bg-black/25" : "bg-gold/30 text-ink"}`}>Now</span>}
+      {now && <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${on ? "bg-black/25" : "bg-gold/30 text-ink"}`}>Now</span>}
     </button>
   );
 }
@@ -295,9 +295,9 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
     <button
       onClick={onClick}
       aria-pressed={on}
-      className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border-2 px-3.5 text-[0.95rem] font-bold transition-colors ${on ? "border-emerald-bright bg-emerald/15 text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/35"}`}
+      className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[0.95rem] font-semibold transition-colors ${on ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/35"}`}
     >
-      {on && <NavIcon name="check" className="h-4 w-4" />}
+      {on && <Icon name="check" className="h-4 w-4" />}
       {children}
     </button>
   );
@@ -306,7 +306,7 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
 function SearchField({ value, onChange }: { value: string; onChange: (q: string) => void }) {
   return (
     <div className="relative w-[min(56vw,26rem)] shrink-0">
-      <NavIcon name="search" className="pointer-events-none absolute left-3 top-3 h-6 w-6 text-ink/70" />
+      <Icon name="search" className="pointer-events-none absolute left-3 top-3 h-6 w-6 text-ink/70" />
       <input
         type="search"
         value={value}
@@ -314,7 +314,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (q: string)
         placeholder="Search"
         aria-label="Search the duas in English, Swedish, Arabic or transliteration"
         autoComplete="off"
-        className="h-12 w-full rounded-full border-2 border-ink/15 bg-surface pl-11 pr-4 text-base font-semibold text-ink placeholder:text-ink/70 focus:border-emerald focus:outline-none"
+        className="h-12 w-full rounded-full border border-ink/15 bg-surface pl-11 pr-4 text-base font-normal text-ink placeholder:text-ink/70 focus:border-emerald focus:outline-none"
       />
     </div>
   );

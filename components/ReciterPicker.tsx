@@ -76,13 +76,13 @@ export default function ReciterPicker() {
       {open && (
         <Sheet title="Choose a Sheikh" onClose={close}>
             {/* Header: search */}
-            <div className="border-b-2 border-ink/10 p-3">
+            <div className="border-b border-ink/10 p-3">
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Name, country or style…"
                 autoFocus
-                className="h-12 w-full rounded-xl border-2 border-ink/15 bg-surface px-4 text-base font-semibold text-ink outline-none focus:border-emerald"
+                className="h-12 w-full rounded-xl border border-ink/15 bg-surface px-4 text-base font-normal text-ink outline-none focus:border-emerald"
               />
               {/* Filters */}
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -123,7 +123,7 @@ export default function ReciterPicker() {
                 </Section>
               )}
               {filtered.length === 0 && (
-                <div className="p-6 text-center text-base font-semibold text-ink/70">
+                <div className="p-6 text-center text-base font-normal text-ink/70">
                   No reciter matches.
                   {filtering && (
                     <button
@@ -133,14 +133,14 @@ export default function ReciterPicker() {
                         setCountry("all");
                         setOnlyFav(false);
                       }}
-                      className="ml-2 font-bold text-emerald-bright underline underline-offset-2"
+                      className="ml-2 font-semibold text-emerald-bright underline underline-offset-2"
                     >
                       Clear filters
                     </button>
                   )}
                 </div>
               )}
-              <p className="px-4 pb-4 pt-2 text-xs font-semibold text-ink/70">
+              <p className="px-4 pb-4 pt-2 text-xs font-normal text-ink/70">
                 {RECITERS.length} reciters, all Hafs ʿan ʿĀṣim, streamed from everyayah.com — and from mp3quran.net for the
                 Sheikhs who were only ever recorded as whole surahs. Those play a surah at a time, without word highlighting, and
                 a single tapped verse is read in the default voice. Portraits come from Wikipedia where available. If a Sheikh
@@ -157,7 +157,7 @@ function Chip({ on, onClick, label }: { on: boolean; onClick: () => void; label:
   return (
     <button
       onClick={onClick}
-      className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-bold ring-2 transition ${
+      className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ring-2 transition ${
         on ? "bg-emerald text-white ring-emerald" : "bg-surface text-ink/70 ring-ink/15 hover:bg-ink/5"
       }`}
     >
@@ -169,7 +169,7 @@ function Chip({ on, onClick, label }: { on: boolean; onClick: () => void; label:
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="sticky top-0 z-10 bg-surface/95 px-4 pb-1 pt-3 text-xs font-extrabold uppercase tracking-wide text-ink/70 backdrop-blur">
+      <p className="sticky top-0 z-10 bg-surface/95 px-4 pb-1 pt-3 text-xs font-semibold text-ink/70 backdrop-blur">
         {title}
       </p>
       <ul>{children}</ul>
@@ -182,7 +182,7 @@ function Row({ r, current, fav, onPick }: { r: Reciter; current: boolean; fav: b
   const wiki = reciterWikipediaUrl(r);
   const perAyah = hasPerAyahAudio(r);
   return (
-    <li className={`flex items-center gap-3 border-b border-ink/5 px-4 py-3 transition hover:bg-emerald/10 ${current ? "bg-emerald/10" : ""}`}>
+    <li className={`flex items-center gap-3 border-b border-ink/5 px-4 py-3 transition hover:bg-paper-deep ${current ? "bg-paper-deep" : ""}`}>
       {wiki ? (
         <a href={wiki} target="_blank" rel="noopener noreferrer" title="About this reciter (Wikipedia)" className="shrink-0">
           <ReciterAvatar reciter={r} size={56} />
@@ -192,11 +192,11 @@ function Row({ r, current, fav, onPick }: { r: Reciter; current: boolean; fav: b
       )}
       <button onClick={() => onPick(r.id)} className="min-w-0 flex-1 text-left">
         <span className="flex items-center gap-2">
-          <span className="truncate text-lg font-bold text-ink">{r.name}</span>
-          {current && <span className="shrink-0 rounded-full bg-emerald px-2 py-0.5 text-xs font-bold text-white">Chosen</span>}
+          <span className="truncate text-lg font-semibold text-ink">{r.name}</span>
+          {current && <span className="shrink-0 rounded-full bg-emerald px-2 py-0.5 text-xs font-semibold text-white">Chosen</span>}
         </span>
-        {r.note && <span className="block truncate text-sm font-semibold text-ink/70">{r.note}</span>}
-        <span className="mt-1 flex flex-wrap items-center gap-1 text-xs font-semibold text-ink/70">
+        {r.note && <span className="block truncate text-sm font-normal text-ink/70">{r.note}</span>}
+        <span className="mt-1 flex flex-wrap items-center gap-1 text-xs font-normal text-ink/70">
           <Badge>{STYLE_LABEL[r.style]}</Badge>
           <Badge>{r.country}</Badge>
           {hasSurahTiming(r.id) ? (
@@ -230,7 +230,7 @@ function Row({ r, current, fav, onPick }: { r: Reciter; current: boolean; fav: b
 
 function Badge({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "good" | "neutral" | "muted" }) {
   const cls =
-    tone === "good" ? "bg-emerald/10 text-emerald-bright" : tone === "muted" ? "bg-ink/5 text-ink/70" : "bg-ink/5 text-ink/70";
+    tone === "good" ? "bg-paper-deep text-emerald-bright" : tone === "muted" ? "bg-ink/5 text-ink/70" : "bg-ink/5 text-ink/70";
   return <span className={`rounded-full px-2 py-0.5 ${cls}`}>{children}</span>;
 }
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Sheet from "./Sheet";
 import ShareVerse from "./ShareVerse";
-import { NavIcon, type IconName } from "./BottomNav";
+import { Icon, type IconName } from "./Icon";
 import { surahMeta } from "@/lib/quran";
 import { pageOf } from "@/lib/quran/layout";
 import { TRANSLATIONS } from "@/lib/quran/translations";
@@ -148,9 +148,9 @@ function useVersePlayback(): { play: Play; stopPill: React.ReactNode } {
             pause();
             setStarted(null);
           }}
-          className="pointer-events-auto flex min-h-[2.75rem] items-center gap-2 rounded-full border-2 border-emerald/30 bg-surface px-4 text-sm font-extrabold text-emerald-bright shadow-soft"
+          className="pointer-events-auto flex min-h-[2.75rem] items-center gap-2 rounded-full border border-emerald/30 bg-surface px-4 text-sm font-semibold text-emerald-bright"
         >
-          <NavIcon name="pause" className="h-5 w-5" />
+          <Icon name="pause" className="h-5 w-5" />
           Stop {verseReference(started.surah, started.verse)}
         </button>
       </div>
@@ -238,7 +238,7 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
         <>
           {/* Focused only to take the keyboard in: no ring around the whole text. */}
           <div ref={body} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto px-4 py-3" style={{ outline: "none" }}>
-            <p className="text-center text-sm font-bold text-ink/70">
+            <p className="text-center text-sm font-semibold text-ink/70">
               <span lang="ar" dir="rtl" className="font-arabic text-lg">
                 سورة {meta.nameArabic}
               </span>
@@ -250,11 +250,11 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
                 <p lang="ar" dir="rtl" className={`mt-3 text-center font-quran text-ink ${content.arabic.length > 200 ? "text-[1.7rem] leading-[2.2]" : "text-[2rem] leading-[2.3]"}`}>
                   {content.arabic}
                 </p>
-                {content.translit && <p className="mt-3 text-base font-semibold italic leading-relaxed text-emerald-bright">{content.translit}</p>}
+                {content.translit && <p className="mt-3 text-base font-normal italic leading-relaxed text-emerald-bright">{content.translit}</p>}
                 <p lang={lang} className="mt-3 whitespace-pre-wrap text-[1.05rem] leading-relaxed text-ink">
                   {content.translation}
                 </p>
-                <p className="mt-1 text-sm font-semibold text-ink/70">{content.by}</p>
+                <p className="mt-1 text-sm font-normal text-ink/70">{content.by}</p>
                 {content.notes && (
                   <p lang={lang} className="mt-3 whitespace-pre-wrap border-l-4 border-gold/60 pl-3 text-[0.95rem] leading-relaxed text-ink/70">
                     {content.notes}
@@ -263,14 +263,14 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
               </>
             ) : failed ? (
               <div className="py-8 text-center">
-                <p className="text-base font-bold text-bad">The verse could not be loaded. Check the connection.</p>
+                <p className="text-base font-semibold text-bad">The verse could not be loaded. Check the connection.</p>
                 <button onClick={() => setAttempt((a) => a + 1)} className="btn-quiet mt-2">
                   Try again
                 </button>
               </div>
             ) : (
               <div className="flex justify-center py-12" aria-busy="true">
-                <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
+                <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-emerald-bright border-t-transparent" />
               </div>
             )}
 
@@ -280,8 +280,8 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
                 {TRANSLATIONS.map((t) => (
                   <label
                     key={t.id}
-                    className={`relative flex min-h-[3rem] cursor-pointer items-center justify-center rounded-xl border-2 px-2 text-base font-bold focus-within:ring-2 focus-within:ring-gold ${
-                      lang === t.id ? "border-gold bg-gold/15 text-ink" : "border-ink/15 text-ink/70"
+                    className={`relative flex min-h-[3rem] cursor-pointer items-center justify-center rounded-xl border px-2 text-base font-semibold focus-within:ring-2 focus-within:ring-gold ${
+                      lang === t.id ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70"
                     }`}
                   >
                     <input type="radio" name="verse-language" className="sr-only" checked={lang === t.id} onChange={() => updateSettings({ translationLang: t.id }, userId)} />
@@ -309,18 +309,18 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
             <p role="status" className="sr-only">
               {copied === "yes" ? "Copied" : copied === "no" ? "Could not copy" : ""}
             </p>
-            {!byVerse && <p className="mt-2 text-sm font-semibold text-ink/70">{reciter.name} is recorded as whole surahs only. Choose another Sheikh to hear a single verse.</p>}
+            {!byVerse && <p className="mt-2 text-sm font-normal text-ink/70">{reciter.name} is recorded as whole surahs only. Choose another Sheikh to hear a single verse.</p>}
 
             <a href={tafsirUrl(surah, verse)} target="_blank" rel="noopener noreferrer" className="mt-3 flex min-h-[3rem] flex-col items-center justify-center rounded-2xl px-3 py-2 text-center">
-              <span className="text-base font-bold text-emerald-bright underline underline-offset-4">Tafsir on quran.com</span>
-              <span className="text-sm font-semibold text-ink/70">Ibn Kathir, in English. Leaves Dugsi and opens in a new tab.</span>
+              <span className="text-base font-semibold text-emerald-bright underline underline-offset-4">Tafsir on quran.com</span>
+              <span className="text-sm font-normal text-ink/70">Ibn Kathir, in English. Leaves Dugsi and opens in a new tab.</span>
             </a>
           </div>
 
           {/* Always in reach, however long the verse is. */}
-          <nav aria-label="Verse" className="flex gap-2 border-t-2 border-ink/10 p-3">
+          <nav aria-label="Verse" className="flex gap-2 border-t border-ink/10 p-3">
             <button onClick={() => previous && go(previous)} disabled={!previous} aria-label="Previous verse" className="btn-quiet px-3">
-              <NavIcon name="chevron" className="h-6 w-6 rotate-180" />
+              <Icon name="chevron" className="h-6 w-6 rotate-180" />
             </button>
             <button
               onClick={() => {
@@ -330,11 +330,11 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
               disabled={!byVerse}
               className="btn-primary min-w-0 flex-1 whitespace-nowrap px-2 max-[374px]:gap-1 max-[374px]:text-base"
             >
-              <NavIcon name="play" className="h-6 w-6 shrink-0" />
+              <Icon name="play" className="h-6 w-6 shrink-0" />
               Listen from here
             </button>
             <button onClick={() => next && go(next)} disabled={!next} aria-label="Next verse" className="btn-quiet px-3">
-              <NavIcon name="chevron" className="h-6 w-6" />
+              <Icon name="chevron" className="h-6 w-6" />
             </button>
           </nav>
         </>
@@ -346,7 +346,7 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
 function Action({ icon, label, onClick, disabled, pressed, wide }: { icon?: IconName; label: string; onClick: () => void; disabled?: boolean; pressed?: boolean; wide?: boolean }) {
   return (
     <button onClick={onClick} disabled={disabled} aria-pressed={pressed} className={`btn-quiet px-2 text-base ${pressed ? "border-emerald text-emerald-bright" : ""} ${wide ? "col-span-2" : ""}`}>
-      {icon && <NavIcon name={icon} className="h-5 w-5 shrink-0" />}
+      {icon && <Icon name={icon} className="h-5 w-5 shrink-0" />}
       {label}
     </button>
   );

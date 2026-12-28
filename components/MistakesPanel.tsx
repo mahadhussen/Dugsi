@@ -84,7 +84,7 @@ export default function MistakesPanel({ words }: { words: WordMistake[] }) {
         ))}
       </div>
       {due > 0 && (
-        <p className="mb-2 text-sm font-semibold text-ink/70">
+        <p className="mb-2 text-sm font-normal text-ink/70">
           {due} word{due > 1 ? "s are" : " is"} due for practice today — the ones you slipped on and have not recited cleanly since.
         </p>
       )}
@@ -103,12 +103,12 @@ export default function MistakesPanel({ words }: { words: WordMistake[] }) {
                   {w.uthmani}
                 </div>
                 <div className="text-xs text-ink/70">
-                  <span className={w.state === "fixed" ? "font-semibold text-emerald-bright" : w.skipped + w.wrong >= 3 ? "font-semibold text-bad" : "font-semibold text-gold-soft"}>
+                  <span className={w.state === "fixed" ? "font-normal text-emerald-bright" : w.skipped + w.wrong >= 3 ? "font-normal text-bad" : "font-normal text-gold-soft"}>
                     {describe(w)}
                   </span>
                   {` · ${meta?.transliteration ?? "Surah " + w.surah} ${w.verse}`}
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
                   <span className="rounded-full bg-ink/5 px-2 py-0.5 text-ink/70">
                     {STATE_LABEL[w.state]}
                     {w.cleanSince > 0 && w.state !== "fixed" ? ` · ${w.cleanSince} clean since` : ""}
@@ -124,7 +124,7 @@ export default function MistakesPanel({ words }: { words: WordMistake[] }) {
                   recording={w.mine?.take.blob}
                   time={w.mine?.time}
                 />
-                <Link href={href} className="rounded-full bg-emerald px-2.5 py-1 text-xs font-semibold text-white shadow-soft">
+                <Link href={href} className="rounded-full bg-emerald px-2.5 py-1 text-xs font-normal text-white">
                   Practise
                 </Link>
               </div>

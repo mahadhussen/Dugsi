@@ -62,7 +62,7 @@ export default function ProgressDashboard() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-base font-semibold text-ink/70">
+        <p className="text-base font-normal text-ink/70">
           {user
             ? "Synced with your account across devices."
             : configured
@@ -71,13 +71,13 @@ export default function ProgressDashboard() {
         </p>
       </header>
 
-      <nav className="grid grid-cols-2 gap-1 rounded-2xl border-2 border-ink/10 bg-surface p-1 text-base sm:grid-cols-4">
+      <nav className="grid grid-cols-2 gap-1 rounded-2xl border border-ink/10 bg-surface p-1 text-base sm:grid-cols-4">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => pick(t.id)}
-            className={`whitespace-nowrap rounded-xl px-3 py-2.5 font-extrabold transition ${
-              tab === t.id ? "bg-emerald text-white shadow-soft" : "text-ink/70 hover:text-ink"
+            className={`whitespace-nowrap rounded-xl px-3 py-2.5 font-semibold transition ${
+              tab === t.id ? "bg-emerald text-white" : "text-ink/70 hover:text-ink"
             }`}
           >
             {t.label}
@@ -87,7 +87,7 @@ export default function ProgressDashboard() {
 
       {!stats ? (
         <div className="flex justify-center py-10">
-          <span className="h-6 w-6 animate-spin rounded-full border-2 border-gold border-t-transparent" />
+          <span className="h-6 w-6 animate-spin rounded-full border border-emerald-bright border-t-transparent" />
         </div>
       ) : tab === "overview" ? (
         <Overview stats={stats} />
@@ -110,15 +110,15 @@ export default function ProgressDashboard() {
           <Card title="Screen">
             <div className="flex items-center justify-between gap-3 text-base">
               <span>
-                <span className="block font-bold text-ink">Light or dark</span>
-                <span className="block text-sm font-semibold text-ink/70">Light reads like a printed mushaf; dark is easier at night.</span>
+                <span className="block font-semibold text-ink">Light or dark</span>
+                <span className="block text-sm font-normal text-ink/70">Light reads like a printed mushaf; dark is easier at night.</span>
               </span>
-              <div className="inline-flex rounded-xl border-2 border-ink/15 p-0.5 text-sm">
+              <div className="inline-flex rounded-xl border border-ink/15 p-0.5 text-sm">
                 {(["light", "dark"] as const).map((t) => (
                   <button
                     key={t}
                     onClick={() => updateSettings({ theme: t }, user?.id ?? null)}
-                    className={`rounded-lg px-4 py-2 font-extrabold capitalize ${settings.theme === t ? "bg-emerald text-white" : "text-ink/70"}`}
+                    className={`rounded-lg px-4 py-2 font-semibold capitalize ${settings.theme === t ? "bg-emerald text-white" : "text-ink/70"}`}
                   >
                     {t}
                   </button>
@@ -130,8 +130,8 @@ export default function ProgressDashboard() {
             <div className="space-y-4">
             <label className="flex items-center justify-between gap-3 text-base">
               <span>
-                <span className="block font-bold text-ink">Live mistake marking</span>
-                <span className="block text-sm font-semibold text-ink/70">
+                <span className="block font-semibold text-ink">Live mistake marking</span>
+                <span className="block text-sm font-normal text-ink/70">
                   Flag skipped and substituted words in red as you recite. Off = only correct words light up, and
                   mistakes are shown when you stop.
                 </span>
@@ -145,8 +145,8 @@ export default function ProgressDashboard() {
             </label>
             <label className="flex items-center justify-between gap-3 text-base">
               <span>
-                <span className="block font-bold text-ink">Quran-tuned recognition</span>
-                <span className="block text-sm font-semibold text-ink/70">
+                <span className="block font-semibold text-ink">Quran-tuned recognition</span>
+                <span className="block text-sm font-normal text-ink/70">
                   Listen with Tarteel&apos;s open Quran model on your device (about 67 MB, downloaded once). Off, or where it
                   can&apos;t run, your browser&apos;s speech service listens instead.
                 </span>
@@ -160,8 +160,8 @@ export default function ProgressDashboard() {
             </label>
             <label className="flex items-center justify-between gap-3 text-base">
               <span>
-                <span className="block font-bold text-ink">Auto-stop after silence</span>
-                <span className="block text-sm font-semibold text-ink/70">
+                <span className="block font-semibold text-ink">Auto-stop after silence</span>
+                <span className="block text-sm font-normal text-ink/70">
                   Stop the recording by itself after 6 seconds of silence at the end (voice activity detection on your device).
                 </span>
               </span>
@@ -191,7 +191,7 @@ export default function ProgressDashboard() {
             {bookmarks.map((b) => {
               const meta = surahMeta(b.surah);
               return (
-                <li key={`${b.surah}:${b.verse}`} className="flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-base font-semibold ring-1 ring-ink/5">
+                <li key={`${b.surah}:${b.verse}`} className="flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-2.5 text-base font-normal ring-1 ring-ink/5">
                   <Link href={`/quran?surah=${b.surah}&verse=${b.verse}`} className="min-w-0 truncate text-ink hover:underline">
                     {meta?.transliteration ?? `Surah ${b.surah}`} · verse {b.verse}
                     <span className="ayah ml-2 text-lg text-emerald-bright" dir="rtl">
@@ -221,9 +221,9 @@ function Overview({ stats }: { stats: Stats }) {
   return (
     <div className="space-y-5">
       {empty && (
-        <div className="rounded-2xl border-2 border-emerald/25 bg-emerald/10 p-4 text-base font-semibold text-ink/70">
+        <div className="rounded-2xl border border-emerald/25 bg-paper-deep p-4 text-base font-normal text-ink/70">
           Nothing recorded yet.{" "}
-          <Link href="/quran" className="font-bold text-emerald-bright underline underline-offset-2">
+          <Link href="/quran" className="font-semibold text-emerald-bright underline underline-offset-2">
             Recite a surah
           </Link>{" "}
           and your minutes, verses, streak and mistakes start showing up here.
@@ -284,22 +284,22 @@ function Tile({ value, unit, label, hint }: { value: string; unit: string; label
   return (
     <div className="card p-4">
       <div className="flex items-baseline gap-1">
-        <span className="text-3xl font-extrabold text-emerald-bright">{value}</span>
-        <span className="text-sm font-bold text-ink/70">{unit}</span>
+        <span className="text-3xl font-semibold text-emerald-bright">{value}</span>
+        <span className="text-sm font-semibold text-ink/70">{unit}</span>
       </div>
-      <div className="text-sm font-bold text-ink/70">{label}</div>
-      {hint && <div className="mt-0.5 text-xs font-semibold text-ink/70">{hint}</div>}
+      <div className="text-sm font-semibold text-ink/70">{label}</div>
+      {hint && <div className="mt-0.5 text-xs font-normal text-ink/70">{hint}</div>}
     </div>
   );
 }
 
 function Mini({ value, label, tone }: { value: number; label: string; tone: string }) {
   return (
-    <div className="rounded-xl border-2 border-ink/10 bg-surface-2 p-2">
-      <div className="text-2xl font-extrabold" style={{ color: tone }}>
+    <div className="rounded-xl border border-ink/10 bg-surface-2 p-2">
+      <div className="text-2xl font-semibold" style={{ color: tone }}>
         {value}
       </div>
-      <div className="text-xs font-bold text-ink/70">{label}</div>
+      <div className="text-xs font-semibold text-ink/70">{label}</div>
     </div>
   );
 }
@@ -310,8 +310,8 @@ function Card({ title, sub, children }: { title: string; sub?: string; children:
       <div className="mb-3 flex items-center gap-2">
         <span className="h-6 w-1.5 rounded-full bg-gold" />
         <div>
-          <h2 className="text-lg font-extrabold text-ink">{title}</h2>
-          {sub && <p className="text-sm font-semibold text-ink/70">{sub}</p>}
+          <h2 className="text-lg font-semibold text-ink">{title}</h2>
+          {sub && <p className="text-sm font-normal text-ink/70">{sub}</p>}
         </div>
       </div>
       {children}

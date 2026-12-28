@@ -37,10 +37,10 @@ export default function Sheet({ title, onClose, children, tall = true, wide = fa
         aria-label={title}
         onKeyDown={keepIn}
         onClick={(e) => e.stopPropagation()}
-        className={`flex w-full ${wide ? "max-w-lg lg:max-w-5xl" : "max-w-lg"} flex-col overflow-hidden rounded-t-3xl border-2 border-ink/10 bg-surface shadow-soft sm:rounded-3xl ${tall ? "h-[90vh] sm:h-[85vh]" : "max-h-[90vh]"}`}
+        className={`flex w-full ${wide ? "max-w-lg lg:max-w-5xl" : "max-w-lg"} flex-col overflow-hidden rounded-t-3xl border border-ink/10 bg-surface sm:rounded-2xl ${tall ? "h-[90vh] sm:h-[85vh]" : "max-h-[90vh]"}`}
       >
-        <div className="flex items-center justify-between gap-2 border-b-2 border-ink/10 px-4 py-3">
-          <h2 className="text-xl font-extrabold text-ink">{title}</h2>
+        <div className="flex items-center justify-between gap-2 border-b border-ink/10 px-4 py-3">
+          <h2 className="text-xl font-semibold text-ink">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="icon-btn text-2xl">
             ✕
           </button>
