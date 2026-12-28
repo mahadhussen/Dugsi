@@ -487,11 +487,12 @@ body {
   vertical-align: middle;
   position: relative;
 }
-/* the ring is as small as the letters ask; what the finger can hit is not */
+/* The ring is as small as the letters ask; what the finger can hit is taller.
+   Not wider: the words beside it, hidden ones too, keep their own ground. */
 .ayah-marker::after {
   content: "";
   position: absolute;
-  inset: min(0px, (100% - 44px) / 2);
+  inset: min(0px, (100% - 44px) / 2) 0;
 }
 .mline:last-child .ayah-marker::after {
   inset-block: min(0px, 100% - 44px) 0;

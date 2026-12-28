@@ -122,6 +122,10 @@ också när rösten tystnar, och rubriken säger alltid den sidans nummer.
 - Versringarna går att träffa i 44 px, knappraden får plats ner till 320 px.
 - Första versionen av provet för bläddringen gick igenom även utan rättningen.
   Det skärptes tills det föll utan den och höll med den.
+- Naadir dömde CLEAN på `77f892e` med tre småfel, rättade efteråt: versringens
+  tryckyta växer bara på höjden så att gömda ord bredvid går att trycka på, den
+  som tittar framåt och tillbaka behåller sin vers, och fokus hittar hem också
+  när ett blad öppnat ett annat.
 
 ## 2026-12-28 — Himlen och Boken
 

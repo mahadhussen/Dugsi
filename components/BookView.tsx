@@ -319,8 +319,11 @@ export default function BookView({
   const turn = (way: 1 | -1) => {
     const next = target(live ? first : (aim.current ?? first), way);
     if (next === null) return;
-    if (live) setPeek(next);
-    else land(next);
+    if (!live) return land(next);
+    if (next !== openAt(here, across)) return setPeek(next);
+    // Back on the page being read: nothing is looked ahead to any more.
+    setPeek(null);
+    stand(at.verse, false);
   };
   // The voice stops while another page is open: that page is where the reader is.
   const wasLive = useRef(live);

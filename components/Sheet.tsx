@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { Icon } from "./Icon";
 
+/** What was pressed on the page itself, for a sheet that opens from a sheet. */
+let onPage: Element | null = null;
+
 /** A bottom sheet (a centred dialog on wide screens) with a big title and a
  *  big close button. All the app's pickers and option panels use it. */
 export default function Sheet({ title, onClose, children, tall = true, wide = false }: { title: string; onClose: () => void; children: React.ReactNode; tall?: boolean; wide?: boolean }) {
@@ -20,11 +23,16 @@ export default function Sheet({ title, onClose, children, tall = true, wide = fa
   // The sheet takes the keyboard's place on the page, and gives it back. What
   // is focused is the sheet itself, so no phone keyboard opens by surprise.
   const box = useRef<HTMLDivElement>(null);
-  const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement));
+  const [opener] = useState(() => {
+    const pressed = typeof document === "undefined" ? null : document.activeElement;
+    if (!pressed?.closest("[role=dialog]")) onPage = pressed;
+    return pressed;
+  });
   useEffect(() => {
     if (!box.current?.contains(document.activeElement)) box.current?.focus({ preventScroll: true });
     return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+      const back = opener?.isConnected ? opener : onPage;
+      if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
     };
   }, [opener]);
   // Tab stays inside the sheet: what lies behind it cannot be seen.
