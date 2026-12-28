@@ -123,7 +123,13 @@ den tillsammans med surans text, och `lib/tajweed/table.ts` lägger den på orde
 `shaddah` läses ur texten. Al-Fatiha följer samma tabell; bara tafkhim är märkt
 för hand. Tabellen färgar bara; det är tajweedörat nedan som dömer.
 
-Ett ord får en färg: den första regeln i `PRIORITY` (`lib/tajweed/rules.ts`).
+Sidan har **tre färger** från början (`FAMILIES` i `lib/tajweed/rules.ts`): röd
+för att dra ut, grön för näsljud, blå för studs. En färg per regel målar två ord
+av tre i så många toner att texten blir svårare att läsa; det finns kvar för den
+som väljer Alla regler, och då gäller den första regeln i `PRIORITY`. Inget rosa
+(Mahad 2026-12-28, provas i testet). `ColourNotes.tsx` förklarar just de färger
+som syns, vid sidan och i versens blad. Inställningar från före detta räknas om
+en gång (`edition` i `lib/settings.ts`).
 Färgerna är variabler i `app/globals.css`, en uppsättning per tema, med minst
 4,5:1 mot papper och kort (`test/tajweed-colours.test.ts`).
 
@@ -234,13 +240,21 @@ barn klarar det, inte barnsligt. Inga levande varelser, inga poäng, ingen rekla
   ligger uppe följer av den (`lib/quran/book.ts`, ren och testad). Bokstäverna
   mäts (`fit`) så att sidans femton rader fyller ramen. Två sidor när skärmen är
   minst 1200 gånger 880, annars en. Sidan 1 ligger till höger; framåt är åt vänster.
+  En rad med lite text skrivs större (`--fill`, högst 1,25), så att orden står
+  tätt som i tryck i stället för att dras isär.
+- **Bladet vänds** (`lib/page-turn.ts`, geometrin i `lib/quran/leaf.ts`, ren och
+  testad): hörnet lyfts, bladet viks, baksidan syns och nästa sida ligger under.
+  Det är bara en bild ovanpå, gjord av kopior: läsarens plats är redan bytt, så
+  inget väntar på rörelsen. Under fingret läggs nästa sida ut osynligt först
+  (`held`), bladet följer handen och faller tillbaka om man släpper tidigt.
 - Fyra knappar under sidan och inget mer: bläddra, lyssna, läs själv, bläddra.
   Allt annat bor i ett blad (`OptionsSheet.tsx`) och på `/settings`, byggt av
   samma delar (`SettingsParts.tsx`).
 - **Språk.** `useT()("svenska", "English")` där orden används. Svenska är förval.
 - Sidorna fyller skärmen (`--gutter`). Fyra platser: flikar längst ned på
   telefon, i raden överst från 1024 px. I Boken viker flikarna för sidans knappar.
-- Rörelse: 120 ms på tryck, 240 till 280 ms på byten, ingen när man bett om det.
+- Rörelse: 120 ms på tryck, 240 till 280 ms på byten, ett blad
+  620 ms, ingen när man bett om det.
 
 ## Sparande
 
@@ -256,7 +270,7 @@ barn klarar det, inte barnsligt. Inga levande varelser, inga poäng, ingen rekla
 
 - `scripts/browser/book.py` läser den byggda appen i Chrome: alla 604 sidor mot
   datan, ord för ord, rad för rad, i rätt ordning och innanför ramen, och hur
-  boken bläddras, lyssnas och läses. Kör den efter varje ändring av Boken.
+  boken bläddras, lyssnas och läses; `paper` provar bladet, `colours` färgerna. Kör den efter varje ändring av Boken.
 - Modellens riktiga utdata på 145 inspelningar (mästare, rätta läsningar, en
   vers överhoppad, ett ord utbytt) räknas i `test/corpus.verdict.test.ts`: falska
   anklagelser mot ett tak som bara får sänkas.

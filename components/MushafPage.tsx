@@ -3,7 +3,8 @@
 import { memo } from "react";
 import type { Surah } from "@/lib/quran/types";
 import { isSegments, type Page } from "@/lib/quran/layout";
-import { primaryRuleColor } from "@/lib/tajweed/rules";
+import { useSettings } from "@/lib/settings";
+import { FAMILIES, wordColour } from "@/lib/tajweed/rules";
 import { isMaskedSlot } from "@/lib/hifz";
 import { AyahMarker, SurahBanner, Basmala } from "./MushafOrnaments";
 import { WordSpan, type ViewStatus } from "./WordSpan";
@@ -26,6 +27,8 @@ export interface MushafPageProps {
   /** Words with a tajweed remark after reciting. */
   remarks?: ReadonlySet<number>;
   showTajweed: boolean;
+  /** A colour for every rule, instead of three. */
+  tajweedAll: boolean;
   activeIndex?: number;
   maskLevel: number;
   revealed?: Set<number>;
@@ -67,7 +70,7 @@ function MushafPageInner(p: MushafPageProps) {
                 const idx = s === p.surahNumber ? p.refIndex(a, w) : undefined;
                 if (idx === undefined) {
                   nodes.push(
-                    <span key={w} className={`word ${p.strict ? "word-far" : (p.showTajweed && primaryRuleColor(word.rules ?? [])) || ""}`}>
+                    <span key={w} className={`word ${p.strict ? "word-far" : (p.showTajweed && wordColour(word.rules ?? [], p.tajweedAll)) || ""}`}>
                       {word.uthmani}
                     </span>,
                     " ",
@@ -84,7 +87,7 @@ function MushafPageInner(p: MushafPageProps) {
                     translit={word.translit}
                     masked={masked}
                     onReveal={() => p.onReveal?.(idx)}
-                    colorClass={!hasFeedback && p.showTajweed ? primaryRuleColor(word.rules ?? []) : null}
+                    colorClass={!hasFeedback && p.showTajweed ? wordColour(word.rules ?? [], p.tajweedAll) : null}
                     status={status}
                     active={p.activeIndex === idx}
                     remark={p.remarks?.has(idx)}
@@ -104,8 +107,30 @@ function MushafPageInner(p: MushafPageProps) {
         );
       })}
       </div>
-      <p className="mpage-num">{p.page}</p>
+      {p.showTajweed && !p.tajweedAll && !p.strict && p.maskLevel === 0 ? (
+        <div className="mpage-foot">
+          <ColourKey />
+          <p className="mpage-num">{p.page}</p>
+        </div>
+      ) : (
+        <p className="mpage-num">{p.page}</p>
+      )}
     </div>
+  );
+}
+
+/** What the three colours are, at the foot of the page as in a printed mushaf. */
+function ColourKey() {
+  const { lang } = useSettings();
+  return (
+    <ul>
+      {FAMILIES.map((f) => (
+        <li key={f.id} style={{ color: f.swatch }}>
+          <span aria-hidden className="h-2 w-2 rounded-full bg-current" />
+          {f[lang].key}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -120,6 +145,7 @@ function pageEqual(prev: MushafPageProps, next: MushafPageProps): boolean {
     prev.surahNumber !== next.surahNumber ||
     prev.refIndex !== next.refIndex ||
     prev.showTajweed !== next.showTajweed ||
+    prev.tajweedAll !== next.tajweedAll ||
     prev.maskLevel !== next.maskLevel ||
     prev.onReveal !== next.onReveal ||
     !!prev.statuses !== !!next.statuses ||

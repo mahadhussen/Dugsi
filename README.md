@@ -43,9 +43,10 @@ app says so on screen.
    arithmetic (`lib/tajweed/judge.ts`) compares that with how the verse should
    sound and speaks up only when a slip explains the sound clearly better. The
    remarks stand beside the score and never change it.
-4. **Tajweed guide.** The surah is rendered with colour-coded tajweed rules
-   (four kinds of long madd, ikhfāʾ, iqlāb, idghām, ghunnah, qalqalah,
-   sun/moon letters, lām of Allah, …) to learn as you read. The positions come
+4. **Tajweed guide.** Three colours show how a word is read (red: hold it, green:
+   through the nose, blue: bounce), or one for every rule if you prefer: four
+   kinds of long madd, ikhfāʾ, iqlāb, idghām, ghunnah, qalqalah, sun/moon
+   letters, lām of Allah, … Press a verse for the rule of each word. The positions come
    from a table (cpfair/quran-tajweed, changed), not from guessing at the letters.
 5. **Listen to the whole Quran, in your Sheikh's voice.** A reciter library
    of 40+ qaris, all Hafs ʿan ʿĀṣim, from Alafasy, Al-Husary, Abdul Basit and

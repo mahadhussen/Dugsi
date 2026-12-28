@@ -347,12 +347,22 @@ function PlaceRow({ title, sub, place, onClick }: { title: string; sub: string; 
       {place ? (
         <>
           <Dots />
-          <span className="ml-auto shrink-0 font-serif text-xl text-ink min-[375px]:ml-0">{place}</span>
+          <PageNo>{place}</PageNo>
         </>
       ) : (
         <Icon name="chevron" className="ml-auto h-6 w-6 shrink-0 text-ink/70" />
       )}
     </button>
+  );
+}
+
+/** A page number says that it is one: alone it reads as a number of verses. */
+function PageNo({ children }: { children: number }) {
+  const t = useT();
+  return (
+    <span className="ml-auto w-[4.4rem] shrink-0 whitespace-nowrap text-right text-sm tabular-nums text-ink/70 min-[375px]:ml-0">
+      {t("sida", "page")} {children}
+    </span>
   );
 }
 
@@ -362,14 +372,17 @@ function SurahRow({ id, on, onOpen }: { id: number; on: boolean; onOpen: Open })
   const page = pageOf(id, 1);
   return (
     <li>
-      <button data-hit onClick={() => onOpen(s.id)} aria-current={on || undefined} aria-label={t(`Sura ${id}, ${s.transliteration}, sida ${page}`, `Surah ${id}, ${s.transliteration}, page ${page}`)} className={ROW}>
+      <button data-hit onClick={() => onOpen(s.id)} aria-current={on || undefined} aria-label={t(`Sura ${id}, ${s.transliteration}, ${s.ayahCount} verser, sida ${page}`, `Surah ${id}, ${s.transliteration}, ${s.ayahCount} verses, page ${page}`)} className={ROW}>
         <span className="w-8 shrink-0 text-base tabular-nums text-ink/70">{s.id}</span>
-        <span className={`min-w-0 truncate font-serif text-[1.3rem] leading-snug ${on ? "text-emerald-bright underline decoration-1 underline-offset-[6px]" : "text-ink"}`}>{s.transliteration}</span>
+        <span className="min-w-0">
+          <span className={`block truncate font-serif text-[1.3rem] leading-snug ${on ? "text-emerald-bright underline decoration-1 underline-offset-[6px]" : "text-ink"}`}>{s.transliteration}</span>
+          <span className="block text-sm text-ink/70">{t(`${s.ayahCount} verser`, `${s.ayahCount} verses`)}</span>
+        </span>
         <Dots />
         <span className="ml-auto shrink-0 font-arabic text-[1.35rem] leading-none text-ink min-[375px]:ml-0" dir="rtl" lang="ar">
           {s.nameArabic}
         </span>
-        <span className="w-9 shrink-0 text-right font-serif text-xl tabular-nums text-ink">{page}</span>
+        <PageNo>{page}</PageNo>
       </button>
     </li>
   );

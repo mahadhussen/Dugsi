@@ -38,10 +38,10 @@
 
   /* tajweed colours: at least 4.5:1 on paper and card (scripts/tajweed-contrast.ts) */
   --tj-madd-lazim: 142 14 14;
-  --tj-madd-muttasil: 196 22 28;
-  --tj-madd-munfasil: 194 24 91;
-  --tj-madd-aarid: 163 74 116;
-  --tj-madd-natural: 150 84 92;
+  --tj-madd-muttasil: 190 24 20;
+  --tj-madd-munfasil: 178 66 0;
+  --tj-madd-aarid: 122 84 20;
+  --tj-madd-natural: 112 82 58;
   --tj-ghunnah: 31 122 31;
   --tj-ikhfa: 0 108 120;
   --tj-iqlab: 20 102 143;
@@ -54,7 +54,7 @@
   --tj-moon-letter: 133 87 0;
   --tj-qalqalah: 31 69 201;
   --tj-tafkheem: 163 70 8;
-  --tj-shaddah: 139 44 143;
+  --tj-shaddah: 62 84 130;
 
   /* the text of a verdict: at least 4.5:1 on every background (test/contrast.test.ts) */
   --good: #10774e;
@@ -85,10 +85,10 @@
 
   /* tajweed colours: at least 4.5:1 on paper and card (scripts/tajweed-contrast.ts) */
   --tj-madd-lazim: 255 92 92;
-  --tj-madd-muttasil: 255 139 115;
-  --tj-madd-munfasil: 255 127 176;
-  --tj-madd-aarid: 238 170 202;
-  --tj-madd-natural: 230 184 176;
+  --tj-madd-muttasil: 255 112 84;
+  --tj-madd-munfasil: 255 176 64;
+  --tj-madd-aarid: 222 210 130;
+  --tj-madd-natural: 214 190 160;
   --tj-ghunnah: 116 218 116;
   --tj-ikhfa: 79 211 227;
   --tj-iqlab: 124 196 238;
@@ -101,7 +101,7 @@
   --tj-moon-letter: 227 178 92;
   --tj-qalqalah: 138 168 255;
   --tj-tafkheem: 255 160 92;
-  --tj-shaddah: 227 140 230;
+  --tj-shaddah: 160 190 205;
 
   --good: #5ad39f;
   --bad: #ff7b6e;
@@ -418,6 +418,21 @@ body {
   overflow: clip;
   touch-action: pan-y pinch-zoom;
 }
+/* where a leaf is seen to turn (lib/page-turn.ts), and the page laid out for it */
+.book-stage {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.book-stage:empty {
+  display: none;
+}
+.book-held {
+  position: fixed;
+  visibility: hidden;
+}
 /* one printed page in its thin double gold frame */
 .mpage {
   flex: 1 1 0;
@@ -440,6 +455,8 @@ body {
   min-height: 0;
   font-family: var(--font-quran);
   font-size: 5.1vw;
+  /* marks under the last line stay clear of the page number */
+  padding-bottom: 0.25em;
 }
 .mpage-short .mtext {
   justify-content: center;
@@ -456,6 +473,17 @@ body {
 .mline-t {
   display: flex;
   justify-content: space-between;
+  /* larger letters, the same distance between the lines */
+  font-size: calc(1em * var(--fill, 1));
+  line-height: calc(1.7 / var(--fill, 1));
+}
+.measuring .mline-t,
+.mpage-large .mline-t {
+  --fill: 1 !important;
+}
+/* the rings are one size all over the page, as in print */
+.mline-t .ayah-marker {
+  font-size: calc(1em / var(--fill, 1));
 }
 /* a word fills its share of the line, so there is no gap to miss it in */
 .mline-t:not(.mline-c) > [data-sv] > * {
@@ -538,7 +566,8 @@ body {
   display: inline;
   white-space: normal;
 }
-.mpage-large .mline {
+.mpage-large .mline,
+.mpage-large .mline-t {
   line-height: 2.05;
 }
 .mpage-large .mline-h {
@@ -584,18 +613,57 @@ body {
   order: 4;
   padding: 18px 4px 0;
 }
+/* the foot of a coloured page: what the colours are, and the page number */
+.mpage-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-inline: 6px;
+  direction: ltr;
+}
+.mpage-foot ul {
+  display: flex;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1;
+}
+.mpage-foot li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+@media (min-width: 1024px) {
+  /* beside the page they are told in full */
+  .book:not(.book-solo) .mpage-foot {
+    justify-content: center;
+  }
+  .book:not(.book-solo) .mpage-foot ul {
+    display: none;
+  }
+}
+/* the names of the colours on the page, each in its own colour */
+.colour-notes {
+  padding: 0 12px 20px;
+}
+.colour {
+  @apply press inline-flex min-h-12 items-center gap-2 rounded-xl border border-ink/20 px-3 text-base leading-tight;
+}
+.colour[aria-expanded="true"] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
 .book-meaning-title {
   padding: 0 12px 8px;
   font: 400 28px/1.2 var(--font-serif);
 }
-.book-meaning li {
+.book-meaning ol > li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 14px;
   padding: 12px;
   border-bottom: 1px solid rgb(var(--c-ink) / 0.1);
 }
-.book-meaning li > span {
+.book-meaning ol > li > span {
   min-width: 26px;
 }
 .book-bar {
@@ -676,6 +744,16 @@ body {
   }
   .book-meaning-title {
     font-size: 32px;
+  }
+  /* beside the page the three colours stay in sight while the verses scroll */
+  .book-meaning .colour-notes-few {
+    position: sticky;
+    z-index: 1;
+    top: -22px;
+    margin: -22px 0 18px;
+    padding: 18px 12px 12px;
+    border-bottom: 1px solid rgb(var(--c-ink) / 0.1);
+    background: rgb(var(--c-paper));
   }
   .book-pages {
     grid-area: 1 / 2;

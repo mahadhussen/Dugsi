@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import ColourNotes from "./ColourNotes";
 import Sheet from "./Sheet";
 import ShareVerse from "./ShareVerse";
 import { Icon, type IconName } from "./Icon";
-import { surahMeta } from "@/lib/quran";
+import { loadSurah, surahMeta } from "@/lib/quran";
 import { pageOf } from "@/lib/quran/layout";
 import { TRANSLATIONS } from "@/lib/quran/translations";
+import type { Word } from "@/lib/quran/types";
 import { copyText, loadVerse, nextVerse, previousVerse, tafsirUrl, verseReference, type VerseContent } from "@/lib/quran/verse-text";
 import { pause, repeatRange, seek, setReciter as setListenReciter, useListen, type Ref } from "@/lib/listen-engine";
 import { hasSurahTiming } from "@/lib/listen/surah-timing";
@@ -161,6 +163,22 @@ function useVersePlayback(): { play: Play; stopPill: React.ReactNode } {
   return { play, stopPill };
 }
 
+/** The words of a verse with their rules; the sheet does well without them. */
+function useVerseWords(surah: number, verse: number): Word[] | null {
+  const [got, setGot] = useState<{ at: string; words: Word[] } | null>(null);
+  const at = `${surah}:${verse}`;
+  useEffect(() => {
+    let cancelled = false;
+    loadSurah(surah)
+      .then((s) => !cancelled && setGot({ at, words: s.ayat[verse - 1]?.words ?? [] }))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [surah, verse, at]);
+  return got?.at === at ? got.words : null;
+}
+
 function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; close: () => void; play: Play }) {
   const { surah, verse } = at;
   const meta = surahMeta(surah)!;
@@ -177,6 +195,7 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const content = loaded && loaded.surah === surah && loaded.verse === verse && loaded.lang === lang ? loaded : null;
+  const words = useVerseWords(surah, verse);
   // Some Sheikhs exist only as whole surahs, with no way to find a verse.
   const byVerse = hasPerAyahAudio(reciter) || hasSurahTiming(reciter.id);
   const previous = previousVerse(at);
@@ -264,6 +283,11 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
                   <p lang={lang} className="mt-3 whitespace-pre-wrap text-base leading-relaxed text-ink/70">
                     {content.notes}
                   </p>
+                )}
+                {words && (
+                  <div className="-mx-3 mt-6">
+                    <ColourNotes key={`${surah}:${verse}`} words={words} title={t("Så läser du orden", "How to read the words")} deep />
+                  </div>
                 )}
               </>
             ) : failed ? (
