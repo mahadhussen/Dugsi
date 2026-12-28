@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dugsi, ren skiss</title>
+<meta name="claude:search" content="Klickbar skiss av nya Dugsi, en Koranapp på svenska. Fyra skärmar: Hem med nästa bön under en stilla himmel, Koranen med lista och läsning av Al-Ikhlas med ljud, Dua en i taget och Bönetider. Vitt papper, mörk text och en grön färg.">
+<style>
+{{TYPSNITT}}
+:root{--papper:#fff;--yta:#f6f8f6;--black:#15211c;--dov:#54615b;--linje:#e2e7e3;--gron:#0e5a44;--gronljus:#e8f1ec;--guld:#e9c46a;
+--marg:clamp(16px,3vw,48px);--ut:cubic-bezier(.23,1,.32,1);--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--serif:"AmiriLatin","Amiri","Iowan Old Style",Georgia,serif;--nav:74px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--papper)}
+body{font:400 17px/1.5 var(--sans);color:var(--black);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,a,input{font:inherit;color:inherit}[hidden]{display:none!important}button{background:none;border:0;cursor:pointer;text-align:inherit}a{text-decoration:none}
+:focus-visible{outline:3px solid var(--gron);outline-offset:3px;border-radius:8px}
+h1,h2{font:400 clamp(30px,3.4vw,46px)/1.15 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tryck{transition:transform .2s var(--ut),background-color .2s,color .2s,border-color .2s;touch-action:manipulation}.tryck:active{transform:scale(.975);transition-duration:.12s}
+
+nav{position:fixed;z-index:20;inset:auto 0 0 0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:var(--papper);border-top:1px solid var(--linje)}
+nav .marke{display:none}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:16px;color:var(--dov)}
+nav a[aria-current]{color:var(--gron);font-weight:600}
+main{min-height:100dvh;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom));display:grid}
+.vy{grid-area:1/1;min-width:0;visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .14s,transform .14s,visibility 0s .14s;height:0;overflow:hidden}
+.vy.pa{visibility:visible;opacity:1;transform:none;height:auto;overflow:visible;transition:opacity .24s .06s var(--ut),transform .24s .06s var(--ut)}
+
+/* himlen */
+.himmel{position:relative;overflow:hidden;color:#fff;background:linear-gradient(var(--h1,#1d4f63),var(--h2,#5b95a0) 58%,var(--h3,#b9d3cc));isolation:isolate}
+.himmel svg.bage{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.himmel .sol{position:absolute;z-index:-1;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;transition:transform .9s var(--ut)}
+.sol::before{content:"";position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(rgb(255 226 160/.55),rgb(255 226 160/0) 68%)}
+.sol::after{content:"";position:absolute;inset:0;border-radius:50%;background:#ffe7ae}
+.sol.mane::before{background:radial-gradient(rgb(220 232 240/.22),rgb(220 232 240/0) 68%)}.sol.mane::after{background:#eef2ee}
+
+#hem.pa{display:grid;grid-template-rows:1fr auto;min-height:calc(100dvh - var(--nav) - env(safe-area-inset-bottom))}
+#hem .himmel{min-height:330px;padding:calc(22px + env(safe-area-inset-top)) var(--marg) 22px;display:flex;flex-direction:column}
+.dag{font-size:17px}
+.bon{margin-top:22px}
+.bon b{display:block;font:400 clamp(46px,7.4vw,104px)/1 var(--serif);font-variant-numeric:lining-nums;margin:4px 0 6px;letter-spacing:-.02em}
+.bon p{font-size:19px}
+.gor{padding:20px var(--marg) 22px;display:grid;gap:12px}
+.rad{display:flex;align-items:center;gap:16px;min-height:76px;padding:12px 20px;border-radius:14px;border:1px solid var(--linje);width:100%}
+.rad span{flex:1;min-width:0}.rad strong{display:block;font-weight:600;font-size:19px;line-height:1.3}.rad small{font-size:16px;color:var(--dov)}
+.rad.stor{background:var(--gron);border-color:var(--gron);color:#fff}.rad.stor small{color:#d9e9e1}
+
+/* sidhuvud */
+.topp{display:flex;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) var(--marg) 10px;min-height:76px}
+.topp h1{flex:1}.topp p{color:var(--dov)}
+.till{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding-right:12px;color:var(--gron);font-weight:600}
+
+.sok{display:flex;align-items:center;gap:12px;margin:4px var(--marg) 12px;padding:0 18px;height:56px;border:1px solid #87938d;border-radius:14px;color:var(--dov)}
+.sok:focus-within{border-color:var(--gron);box-shadow:0 0 0 2px var(--gron)}
+.sok input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;color:var(--black);font-size:18px}.sok input::placeholder{color:var(--dov)}
+.lista{list-style:none;padding:0 var(--marg) 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:clamp(24px,3vw,56px)}
+.lista button{width:100%;display:flex;align-items:center;gap:16px;min-height:72px;border-bottom:1px solid var(--linje);padding:8px 4px}
+.lista .nr{width:36px;color:var(--dov);font-variant-numeric:tabular-nums}
+.lista .n{flex:1}.lista .n strong{display:block;font-weight:600;font-size:18px;line-height:1.3}.lista .n small{font-size:16px;color:var(--dov)}
+.lista .a{font:400 25px/1.3 Amiri,serif}
+@media (hover:hover){.lista button:hover strong,.till:hover{color:var(--gron)}.lista button:hover{border-color:var(--gron)}}
+
+/* läsa */
+.las.pa{display:grid;grid-template-rows:auto 1fr auto;min-height:calc(100dvh - var(--nav) - env(safe-area-inset-bottom))}
+.sida{padding:6px var(--marg) 24px;align-self:center;width:100%}
+.koran{font-family:Hafs,serif;direction:rtl;text-align:center;font-size:clamp(35px,9vw,42px);line-height:2.05;text-wrap:balance}
+.koran.bism{font-size:clamp(29px,7vw,34px);line-height:1.9;color:var(--dov)}
+.koran .v{border-radius:12px;padding:.12em .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .3s}
+.koran .v.nu{background:var(--gronljus)}
+.koran .o{cursor:pointer;transition:color .3s}
+.koran .m{font:inherit;color:var(--gron);min-width:48px;padding:9px 4px;margin:-9px 0;line-height:1;text-align:center}
+.ova .koran .o{color:#7d8984}.ova .koran .o.last{color:var(--gron)}
+.under{text-align:center;padding:12px var(--marg) 0;min-height:92px}
+.under .bet{font:400 23px/1.45 var(--serif);text-wrap:balance}.under .utt{color:var(--dov)}
+.styr{position:sticky;bottom:calc(var(--nav) + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px var(--marg) 14px;background:linear-gradient(rgb(255 255 255/0),#fff 14px)}
+.knapp{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:14px;border:1px solid var(--gron);color:var(--gron);font-weight:600;font-size:18px;padding:0 14px}
+.knapp.fylld{background:var(--gron);color:#fff}.knapp:disabled{opacity:.38;cursor:default}
+.hel{grid-column:1/-1}
+.klar{animation:in .3s var(--ut)}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+.dtext{font-family:Hafs,Amiri,serif;direction:rtl;text-align:center;font-size:clamp(31px,7.6vw,36px);line-height:2;white-space:pre-line}
+.dua .sida{align-self:start}
+.rak{display:flex;gap:10px;justify-content:center;align-items:center;min-height:26px;color:var(--dov)}
+.rak i{width:14px;height:14px;border-radius:50%;border:1.7px solid var(--gron);transition:background-color .25s}.rak i.p{background:var(--gron)}
+.dstyr{grid-template-columns:60px 1fr 60px}.dstyr .knapp{padding:0 8px}.dstyr .sid{border-color:#87938d;color:var(--black)}
+
+#bon .himmel{height:clamp(190px,30vh,380px)}
+#bon.pa{display:grid;grid-template-rows:auto auto;align-content:start}
+.himmel h1{padding:calc(18px + env(safe-area-inset-top)) var(--marg) 0}.himmel .omt{padding:2px var(--marg);font-size:18px}
+.tider{list-style:none;padding:8px var(--marg) 20px}
+.tider li{display:flex;align-items:baseline;gap:16px;min-height:66px;padding:14px 4px;border-bottom:1px solid var(--linje);font-size:20px}
+.tider li b{margin-left:auto;font:400 30px/1.1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.tider li.forbi{color:var(--dov)}.tider li small{font-size:16px;color:var(--gron);font-weight:600}
+.tider li.nu{color:var(--gron);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* dator: menyn överst, innehållet i två spalter */
+@media (min-width:900px) and (min-height:500px){
+:root{--nav:84px}
+nav{inset:0 0 auto 0;height:var(--nav);display:flex;align-items:center;gap:8px;padding:0 var(--marg);border:0;border-bottom:1px solid var(--linje)}
+nav .marke{display:block;font:400 32px/1 var(--serif);margin-right:auto;color:var(--gron);padding:10px 0}
+nav a:not(.marke){flex-direction:row;gap:10px;min-height:52px;padding:0 20px;border-radius:12px;font-size:18px}nav a[aria-current]:not(.marke){background:var(--gronljus)}
+main{padding:var(--nav) 0 0}
+#hem.pa,.las.pa{min-height:calc(100dvh - var(--nav))}
+#hem .himmel{padding:34px var(--marg) 40px}.dag{font-size:20px}.bon p{font-size:24px}
+.gor{grid-template-columns:1fr 1fr;gap:20px;padding:28px var(--marg) 34px}.rad{min-height:112px;padding:18px 30px;gap:22px}.rad strong{font-size:25px}.rad small{font-size:18px}.rad svg.i{width:34px;height:34px}
+.topp{padding-top:26px}
+.las.pa{grid-template-columns:minmax(0,1.9fr) minmax(360px,1fr);grid-template-rows:auto 1fr auto;column-gap:0}
+.las .topp{grid-column:1/-1}.las .sida{grid-row:2/4;padding:0 var(--marg) 40px}
+.koran{font-size:clamp(50px,4.3vw,92px)}.koran.bism{font-size:clamp(38px,3vw,62px)}
+.under{grid-column:2;align-self:center;text-align:left;border-left:1px solid var(--linje);padding:20px var(--marg) 20px clamp(28px,3vw,56px)}
+.under .bet{font-size:clamp(28px,2.1vw,42px)}.under .utt{font-size:19px;margin-top:12px}
+.styr{grid-column:2;position:static;border-left:1px solid var(--linje);background:none;padding:12px var(--marg) 44px clamp(28px,3vw,56px)}.knapp{min-height:68px;font-size:20px}
+.dtext{font-size:clamp(40px,2.9vw,62px)}.rak{justify-content:flex-start;margin-top:22px}
+#bon.pa{grid-template-rows:1fr auto;min-height:calc(100dvh - var(--nav))}#bon .himmel{height:auto;min-height:320px}.himmel .omt{font-size:22px}
+.tider{display:grid;grid-template-columns:repeat(6,1fr);padding:18px var(--marg) 30px}.tider li{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:0;border-left:1px solid var(--linje);padding:12px 8px 12px 20px}.tider li:first-child{border:0;padding-left:0}.tider li b{margin-left:0;font-size:clamp(38px,3.2vw,64px);margin:4px 0}.tider li small{order:3;font-size:17px}
+}
+/* liggande telefon */
+@media (max-height:499px){:root{--nav:58px}nav a{flex-direction:row;gap:8px}#hem.pa{grid-template:1fr/1.2fr 1fr}#hem .himmel{min-height:0}.gor{align-content:center;padding:12px var(--marg) 12px 16px}.koran{font-size:36px}.topp{min-height:56px;padding-top:6px;padding-bottom:0}.sida{align-self:start}}
+@media (max-width:374px){.bon b{font-size:42px}#hem .himmel{min-height:280px}nav a{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-property:opacity,color,background-color!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s-hem" viewBox="0 0 24 24"><path d="M4 11.200 12 4.500l8 6.700V19a1 1 0 0 1-1 1h-4.500v-5.500h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="s-bok" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 4.700v13.600c3.500-.2 6.500.3 8.500 1.700 2-1.400 5-1.900 8.500-1.700V4.700C17 4.500 14 5 12 6.500zM12 6.500V20"/></symbol>
+<symbol id="s-dua" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3.700 7.200a.85.85 0 0 1 1.700 0V11h.500V4.700a.85.85 0 0 1 1.700 0V11h.500V3.900a.85.85 0 0 1 1.700 0V11h.500V6a.7.7 0 0 1 1.400 0v11.500c0 .700-.100 1.300-.400 1.900V22H6.900v-2.300l-3-3.300-2.700-4.700a.95.95 0 0 1 1.600-1l.9 1.200V7.200zM20.3 7.2a0.85 0.85 0 0 0 -1.7 0V11h-0.5V4.7a0.85 0.85 0 0 0 -1.7 0V11h-0.5V3.9a0.85 0.85 0 0 0 -1.7 0V11h-0.5V6a0.7 0.7 0 0 0 -1.4 0v11.5c-0 0.7 0.1 1.3 0.4 1.9V22H17.1v-2.3l3 -3.3l2.7 -4.7a0.95 0.95 0 0 0 -1.6 -1l-0.9 1.2V7.2z"/></symbol>
+<symbol id="s-tid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.300"/><path d="M12 7.300V12l3.200 2"/></symbol>
+<symbol id="s-spela" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></symbol>
+<symbol id="s-paus" viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12" stroke-width="3"/></symbol>
+<symbol id="s-mik" viewBox="0 0 24 24"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v2.500"/></symbol>
+<symbol id="s-hoger" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="s-vanster" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="s-sok" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.300"/><path d="m16 16 4 4"/></symbol>
+</defs></svg>
+
+<nav aria-label="Meny"><a class="marke" href="#hem">Dugsi</a>
+<a class="tryck" href="#hem" aria-current="page"><svg class="i" aria-hidden="true"><use href="#s-hem"/></svg>Hem</a>
+<a class="tryck" href="#koranen"><svg class="i" aria-hidden="true"><use href="#s-bok"/></svg>Koranen</a>
+<a class="tryck" href="#dua"><svg class="i" aria-hidden="true"><use href="#s-dua"/></svg>Dua</a>
+<a class="tryck" href="#bon"><svg class="i" aria-hidden="true"><use href="#s-tid"/></svg>Bön</a></nav>
+
+<main>
+<section class="vy pa" id="hem" aria-label="Hem">
+ <div class="himmel"><p class="dag">Göteborg</p><div class="bon"><p id="np">Välkommen till</p><b id="nb">Dugsi</b><p id="nom">&nbsp;</p></div></div>
+ <div class="gor">
+  <a class="rad stor tryck" href="#lyssna"><svg class="i" aria-hidden="true"><use href="#s-bok"/></svg><span><strong>Läs Koranen</strong><small>Al-Ikhlas</small></span><svg class="i" aria-hidden="true"><use href="#s-hoger"/></svg></a>
+  <a class="rad tryck" href="#dua"><svg class="i" aria-hidden="true"><use href="#s-dua"/></svg><span><strong id="hdua">Dua</strong><small>Passar just nu</small></span><svg class="i" aria-hidden="true"><use href="#s-hoger"/></svg></a>
+ </div>
+</section>
+
+<section class="vy" id="koranen" aria-label="Koranen">
+ <header class="topp"><h1>Koranen</h1></header>
+ <label class="sok" for="q"><svg class="i" aria-hidden="true"><use href="#s-sok"/></svg><span class="sr">Sök sura</span><input id="q" aria-label="Sök sura" type="search" placeholder="Sök sura" autocomplete="off"></label>
+ <p id="traff" class="sr" aria-live="polite"></p><ul class="lista" id="lista"></ul>
+</section>
+
+<section class="vy las" id="las" aria-label="Al-Ikhlas">
+ <header class="topp"><a class="till tryck" href="#koranen"><svg class="i" aria-hidden="true"><use href="#s-vanster"/></svg>Suror</a><h2 style="flex:1;text-align:center">Al-Ikhlas</h2><span style="width:82px" aria-hidden="true"></span></header>
+ <div class="sida"><p class="koran bism" id="bism" lang="ar"></p><p class="koran" id="kor" lang="ar"></p></div>
+ <div class="under" aria-live="polite"><p class="bet" id="bet"></p><p class="utt" id="utt"></p></div>
+ <div class="styr"><button class="knapp fylld tryck" id="spela"></button><button class="knapp tryck" id="sjalv"></button></div>
+</section>
+
+<section class="vy las dua" id="dua" aria-label="Dua">
+ <header class="topp"><h1 id="dnamn">Dua</h1><p id="dnr"></p></header>
+ <div class="sida"><p class="dtext" id="dar" lang="ar"></p></div>
+ <div class="under"><p class="utt" id="dutt"></p><p class="rak" id="drak"></p></div>
+ <div class="styr dstyr"><button class="knapp sid tryck" id="dfor" aria-label="Förra duan"><svg class="i" aria-hidden="true"><use href="#s-vanster"/></svg></button><button class="knapp fylld tryck" id="dlast"></button><button class="knapp sid tryck" id="dnas" aria-label="Nästa dua"><svg class="i" aria-hidden="true"><use href="#s-hoger"/></svg></button></div>
+</section>
+
+<section class="vy" id="bon" aria-label="Bönetider">
+ <div class="himmel"><h1>Bönetider</h1><p class="omt" id="bom"></p></div>
+ <ol class="tider" id="tider"></ol>
+</section>
+</main>
+{{DATA}}
+{{BAS}}
+<script>
+(() => {
+const $ = (id) => document.getElementById(id), D = Dugsi;
+const ikon = (n) => `<svg class="i" aria-hidden="true"><use href="#s-${n}"/></svg>`;
+
+/* himlen: tre målade färger per tid, solen på dagens båge */
+const F = { natt: [[9,24,38],[16,42,58],[28,66,78]], gryning: [[24,48,74],[74,94,116],[188,152,134]], uppgang: [[30,76,102],[72,110,126],[232,196,154]], dag: [[20,78,110],[50,108,134],[142,186,194]], kvall: [[26,78,106],[82,118,130],[206,176,136]], nedgang: [[30,58,88],[110,98,108],[212,146,104]], skymning: [[16,36,60],[48,66,92],[128,104,112]] };
+const himlar = [...document.querySelectorAll(".himmel")].map((el) => {
+  el.insertAdjacentHTML("afterbegin", '<svg class="bage" aria-hidden="true"><path fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.3"/></svg><span class="sol" aria-hidden="true"></span>');
+  return { el, bana: el.querySelector("path"), sol: el.querySelector(".sol") };
+});
+function ritaHimmel(min) {
+  const p = D.palett(F, min), k = D.himlakropp(min);
+  for (const h of himlar) {
+    p.forEach((c, i) => h.el.style.setProperty("--h" + (i + 1), `rgb(${c})`));
+    const w = h.el.clientWidth, H = h.el.clientHeight; if (!w) continue;
+    const hem = h.el.parentElement.id === "hem", bred = innerWidth >= 900;
+    /* bågen går i den del av himlen där ingen text står */
+    const kant = bred ? 70 : 34, text = h.el.querySelector(".omt, .bon"), under = text.offsetTop + text.offsetHeight + 40;
+    const x0 = bred ? w * .36 : kant, x1 = w - kant, bas = H - (bred ? 30 : 20), topp = Math.max(bas - (x1 - x0) * .4, bred ? H * .2 : Math.min(under, bas - 40));
+    const pkt = (x) => [x0 + (x1 - x0) * x, bas - (bas - topp) * Math.sin(Math.PI * x)];
+    h.bana.setAttribute("d", Array.from({ length: 61 }, (_, i) => (i ? "L" : "M") + pkt(i / 60).map((v) => v.toFixed(1)).join(" ")).join(""));
+    const [x, y] = pkt(D.klamp(k.x)); h.sol.style.transform = `translate(${x}px,${y}px)`; h.sol.classList.toggle("mane", !k.sol);
+  }
+}
+let stund = "";
+D.vidTid((min) => {
+  const n = D.nasta(min), s = D.duastund(min);
+  $("np").textContent = "Nästa bön"; $("nb").textContent = `${n.namn} ${n.tid}`; $("nom").textContent = $("bom").textContent = "";
+  $("nom").textContent = `Om ${n.text}`; $("bom").textContent = `${n.namn} om ${n.text}`; $("hdua").textContent = s.namn;
+  $("tider").innerHTML = D.bonetider().map((b) => { const nu = b.key === n.key && !n.imorgon; return `<li class="${nu ? "nu" : b.min <= min ? "forbi" : ""}"${nu ? ' aria-current="time"' : ""}>${b.namn}${nu ? " <small>Nästa</small>" : ""}<b>${b.tid}</b></li>`; }).join("");
+  if (stund !== s.id) { stund = s.id; dua = { lista: s.duor, i: 0, antal: {}, namn: s.namn }; ritaDua(); }
+  ritaHimmel(min);
+});
+addEventListener("resize", () => ritaHimmel(D.minut()));
+
+/* suralistan */
+const enkel = (s) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9\u0621-\u064a]/g, "");
+function ritaLista(q) {
+  const t = enkel(q), l = D.suror.filter((s) => !t || enkel(s.namn).includes(t) || enkel(s.arabiska).includes(t) || String(s.id) === t);
+  $("lista").innerHTML = l.map((s) => `<li><button class="tryck" data-s="${s.id}"><span class="nr">${s.id}</span><span class="n"><strong>${s.namn}</strong><small>${s.verser} verser</small></span><span class="a" lang="ar" dir="rtl">${s.arabiska}</span></button></li>`).join("") || "<li>Ingen sura hittades. Prova ett annat namn.</li>";
+  $("traff").textContent = t ? `${l.length} suror` : "";
+}
+$("q").addEventListener("input", (e) => ritaLista(e.target.value)); ritaLista("");
+$("lista").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; if (b.dataset.s === "112") location.hash = "lyssna"; else { const m = b.querySelector("small"); m.textContent = "Finns i appen, inte i skissen"; } });
+
+/* läsa och lyssna */
+const S = D.text[112], arab = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+$("bism").textContent = D.text[1].verser[0].ord.join(" ");
+$("kor").innerHTML = S.verser.map((v) => `<span class="v" data-v="${v.n}">${v.ord.map((o, i) => `<span class="o" data-i="${i}">${o}</span>`).join(" ")}\u00a0<button class="m" aria-label="Lyssna på vers ${v.n}">${arab(v.n)}</button></span>`).join(" ");
+const verser = [...document.querySelectorAll("#kor .v")]; let lage = "vila", nu = 1;
+function visaVers(n) { nu = n; verser.forEach((v) => v.classList.toggle("nu", +v.dataset.v === n)); const v = S.verser[n - 1]; $("bet").textContent = v.sv; $("utt").textContent = v.uttal; }
+function satt(l) {
+  lage = l; $("las").classList.toggle("ova", l === "ova" || l === "klar");
+  $("spela").innerHTML = l === "spelar" ? ikon("paus") + "Pausa" : l === "ova" ? "Avsluta" : l === "klar" ? "Läs igen" : ikon("spela") + "Lyssna";
+  $("sjalv").innerHTML = l === "klar" ? "Klar" : ikon("mik") + "Läs själv"; $("sjalv").hidden = l === "ova"; $("spela").classList.toggle("hel", l === "ova");
+}
+function spela(fran) { slackta(); satt("spelar"); D.spela(112, fran, 4, { vers: visaVers, slut: () => { satt("vila"); visaVers(1); }, fel: (t) => { satt("vila"); $("bet").textContent = t; } }); }
+const slackta = () => document.querySelectorAll("#kor .last").forEach((o) => o.classList.remove("last"));
+function vila() { D.stoppa(); slackta(); satt("vila"); visaVers(nu); }
+function ova() {
+  D.stoppa(); slackta(); satt("ova"); verser.forEach((v) => v.classList.remove("nu"));
+  $("bet").textContent = "Läs högt"; $("utt").textContent = "Så här ser det ut när du läser";
+  D.visaOvning(112, { ord: (n, i) => verser[n - 1].querySelector(`[data-i="${i}"]`).classList.add("last"), slut: () => { satt("klar"); $("bet").textContent = "Klart. Du har läst hela Al-Ikhlas."; $("utt").textContent = ""; $("bet").classList.remove("klar"); void $("bet").offsetWidth; $("bet").classList.add("klar"); } });
+}
+$("spela").onclick = () => lage === "spelar" ? (D.stoppa(), satt("vila")) : lage === "ova" ? vila() : lage === "klar" ? ova() : spela(nu);
+$("sjalv").onclick = () => lage === "klar" ? vila() : ova();
+$("kor").onclick = (e) => { if (lage === "ova") return; const v = e.target.closest(".v"); if (!v) return; if (lage === "klar") vila(); if (e.target.closest(".m")) spela(+v.dataset.v); else if (lage !== "spelar") visaVers(+v.dataset.v); };
+
+/* dua, en i taget */
+var dua;
+function ritaDua() {
+  const d = D.duor[dua.lista[dua.i]], a = dua.antal[dua.i] || 0, klar = a >= d.rep, sist = dua.i === dua.lista.length - 1;
+  $("dnamn").textContent = dua.namn; $("dnr").textContent = `${dua.i + 1} av ${dua.lista.length}`;
+  if ($("dar").textContent !== d.ar) { $("dar").textContent = d.ar; $("dutt").textContent = d.tr; }
+  $("drak").innerHTML = `${Array.from({ length: d.rep }, (_, i) => `<i class="${i < a ? "p" : ""}"></i>`).join("")}<span>${d.rep === 1 ? "Läs en gång" : `Läs ${d.rep} gånger`}</span>`;
+  $("dlast").textContent = klar ? (sist ? "Klar" : "Nästa dua") : "Jag har läst"; $("dfor").disabled = !dua.i; $("dnas").disabled = sist;
+}
+const hoppa = (k) => { dua.i = D.klamp(dua.i + k, 0, dua.lista.length - 1); ritaDua(); scrollTo({ top: 0 }); };
+$("dfor").onclick = () => hoppa(-1); $("dnas").onclick = () => hoppa(1);
+$("dlast").onclick = () => { const d = D.duor[dua.lista[dua.i]], a = dua.antal[dua.i] || 0; if (a < d.rep) { dua.antal[dua.i] = a + 1; ritaDua(); } else if (dua.i < dua.lista.length - 1) hoppa(1); else location.hash = "hem"; };
+
+/* skärmarna */
+function visa() {
+  const h = location.hash.slice(1) || "hem", id = h === "lyssna" || h === "ova" ? "las" : $(h) && $(h).classList.contains("vy") ? h : "hem";
+  document.querySelectorAll(".vy").forEach((v) => { v.classList.toggle("pa", v.id === id); v.inert = v.id !== id; });
+  document.querySelectorAll("nav a:not(.marke)").forEach((a) => { const p = a.hash === "#" + (id === "las" ? "koranen" : id); p ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  if (h === "ova") ova(); else if (id === "las") vila(); else if (lage !== "vila") vila();
+  scrollTo(0, 0); ritaHimmel(D.minut());
+}
+addEventListener("hashchange", visa); satt("vila"); visaVers(1); visa();
+})();
+</script>
+</body></html>
