@@ -374,6 +374,11 @@ async def use(br):
     await p.get_by_role("button", name="Börja läsa").click()
     done = p.get_by_role("button", name="Klar")
     await done.wait_for()
+    # The lock follows the button by a moment.
+    try:
+        await p.wait_for_function("()=>document.querySelector('header [aria-label=\"Sök i Koranen\"]').disabled", timeout=2000)
+    except Exception:
+        pass
     check(await p.get_by_role("button", name="Sök i Koranen").is_disabled(), "nothing else opens while the microphone is on")
     await p.locator("[data-sv] .word:not(.word-mask)").last.click()
     check(await p.get_by_role("dialog").count() == 0, "and a word does not open its verse")

@@ -72,4 +72,5 @@ och sparande.
 - [x] Boken: sidan, bläddringen, betydelsen bredvid, fyra knappar
 - [x] Innehållslistan med sidnummer och sökning på egen sida
 - [x] Duor, framsteg, inställningar och Om i samma stil; svenska, går att byta
-- [ ] Naadir CLEAN och Mahads ja till produktion
+- [x] Naadir CLEAN (`be3dbab`) och Mahads ja, ute 2026-12-28
+- [ ] Prov på en riktig iPhone
