@@ -1,3 +1,4 @@
+import { translationOf } from "@/lib/quran/translations";
 import Link from "next/link";
 import { BUILD_VERSION } from "@/lib/version";
 import PageHeader from "@/components/PageHeader";
@@ -21,7 +22,7 @@ interface Source {
 const DATA: Source[] = [
   {
     name: "Tanzil Project",
-    what: "Transliteration and the Saheeh International English translation (via quran-json). Also the Quran text with full vowel marks that the vowel checker compares your voice with (Tanzil Quran Text, Simple Plain, Version 1.1); that text is never shown.",
+    what: "The Saheeh International English translation, the transliteration (via quran-json), and where each juz begins (Quran metadata 1.0). Also the Quran text with full vowel marks that the vowel checker compares your voice with (Tanzil Quran Text, Simple Plain, Version 1.1); that text is never shown.",
     licence: "Copyright (C) 2007-2026 Tanzil Project. Creative Commons Attribution 3.0 — text must stay unmodified and link back to tanzil.net",
     url: "https://tanzil.net",
     note: "Dugsi shows the text verbatim; nothing is edited.",
@@ -33,8 +34,15 @@ const DATA: Source[] = [
     url: "https://quranenc.com",
   },
   {
+    name: "Swedish and Somali translations (quranenc.com)",
+    what: `What the verses mean. Svenska: ${translationOf("sv").by}. Soomaali: ${translationOf("so").by}.`,
+    licence: "Re-publishing allowed: unchanged, with the publisher, QuranEnc.com and the version named",
+    url: "https://quranenc.com/en/home/about",
+    note: "The text and the translators' notes are shown exactly as published.",
+  },
+  {
     name: "quran-json by Risan Bagja Pradana",
-    what: "The JSON packaging of the text, transliteration and translation Dugsi ships.",
+    what: "The JSON packaging of the text and transliteration Dugsi ships.",
     licence: "MIT",
     url: "https://github.com/risan/quran-json",
   },

@@ -8,14 +8,17 @@ import ReciterAvatar from "./ReciterAvatar";
 import SurahView from "./SurahView";
 import ListenPlayer from "./ListenPlayer";
 import SelectionPlay from "./SelectionPlay";
+import VerseSheet from "./VerseSheet";
 import PageHeader from "./PageHeader";
 import OptionsSheet from "./OptionsSheet";
 import Legend from "./Legend";
 import { NavIcon, type IconName } from "./BottomNav";
 import { surahMeta, loadSurah, type Surah } from "@/lib/quran";
-import { useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
+import { withTranslation } from "@/lib/quran/translations";
+import { getReading, useReading, setReading, type Mode, type Reading } from "@/lib/reading-store";
 import { useReciter } from "@/lib/reciter-store";
-import { useReaderPosition } from "@/lib/reader-store";
+import { placeIn, rememberPlace, useReaderPosition } from "@/lib/reader-store";
+import { switchMode } from "@/lib/switch-mode";
 import { useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/supabase/AuthProvider";
 
@@ -30,7 +33,7 @@ const Reciter = dynamic(() => import("./Reciter"), {
   ),
 });
 import { loadFurthest, resetFurthest } from "@/lib/supabase/progress";
-import { PAGE_COUNT, pageStart, surahStartingOn } from "@/lib/quran/layout";
+import { PAGE_COUNT, pageOf, pageStart, surahStartingOn } from "@/lib/quran/layout";
 
 /** Deep links: /quran?surah=2&verse=255, &from=1&to=5, ?page=440, &mode=listen. */
 function applyUrl(): void {
@@ -65,7 +68,8 @@ function applyUrl(): void {
     const to = clamp(num("to"));
     patch.surah = surah;
     patch.range = from && to && to >= from && m.ayahCount > 10 ? { from, to } : null;
-    patch.verse = clamp(verse);
+    // Listening has no range of its own: it opens where the range begins.
+    patch.verse = clamp(verse) ?? (mode === "listen" ? patch.range?.from : undefined);
   }
   if (Object.keys(patch).length) setReading(patch);
 }
@@ -73,7 +77,7 @@ function applyUrl(): void {
 /**
  * The Quran page: the printed mushaf with two ways to use it, Listen (the
  * Sheikh reads, words turn green) and Recite (you read, words turn green,
- * yellow or red). The surah and Sheikh are chosen on the home page and can be
+ * gold or grey). The surah and Sheikh are chosen on the home page and can be
  * changed from the header here.
  */
 export default function QuranReader() {
@@ -82,6 +86,8 @@ export default function QuranReader() {
   const settings = useSettings();
   const { user } = useAuth();
   const userId = user?.id ?? null;
+  // English is part of the text; another language is fetched only when shown.
+  const lang = settings.showTranslation ? settings.translationLang : "en";
   const pos = useReaderPosition();
 
   const [ready, setReady] = useState(false);
@@ -107,6 +113,7 @@ export default function QuranReader() {
   useEffect(() => {
     let cancelled = false;
     loadSurah(reading.surah)
+      .then((s) => withTranslation(s, lang))
       .then((s) => {
         if (!cancelled) {
           setSurah(s);
@@ -117,12 +124,19 @@ export default function QuranReader() {
     return () => {
       cancelled = true;
     };
-  }, [reading.surah]);
+  }, [reading.surah, lang]);
 
   // Where the reader left off (from their account, or this device).
   useEffect(() => {
-    if (!trackProgress || !surah) {
+    // Settled once, when the surah opens: a line that came and went above the
+    // text would move the page under the reader's finger.
+    if (!trackProgress || !surah || getReading().verse) {
       setResumeVerse(0);
+      return;
+    }
+    const place = placeIn(reading.surah);
+    if (place) {
+      setResumeVerse(place);
       return;
     }
     let cancelled = false;
@@ -150,43 +164,70 @@ export default function QuranReader() {
     return surah.ayat.filter((a) => a.number >= range.from && a.number <= range.to);
   }, [surah, range, reading.surah]);
 
-  const selectSurah = (id: number) => {
+  const selectSurah = (id: number, verse?: number) => {
+    // A verse was asked for: SurahView goes to it, in this surah or another.
+    if (verse) return setReading({ surah: id, verse, range: null });
     if (id === reading.surah) return;
-    setReading({ surah: id, verse: undefined });
-    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+    // Listening starts a surah over; reciting carries on where you were.
+    setReading({ surah: id, verse: reading.mode === "listen" ? 1 : undefined });
   };
   // The recitation flowing into the next surah moves the reader with it.
   const followSurah = useCallback((id: number) => {
     setReading({ surah: id, verse: undefined });
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
-  const setMode = (mode: Mode) => setReading({ mode });
+  const setMode = (mode: Mode) => switchMode(mode);
   const startOver = () => {
     if (trackProgress) resetFurthest(userId, reading.surah);
     setResumeVerse(0);
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+    rememberPlace(reading.surah, 1, pageOf(reading.surah, 1));
+    setReading({ verse: 1 });
   };
 
+  const [recording, setRecording] = useState(false);
   const showing = ready && !loading && surah && ayat;
-
+  // The verse asked for belongs to the surah asked for, not to the one still on screen.
+  const verseNow = pos.surah === meta.id ? pos.verse : 1;
+  const pageNow = pos.surah === meta.id && pos.page ? pos.page : "…";
+  const asked = surah?.number === reading.surah ? reading.verse : undefined;
 
   return (
     <>
       <PageHeader
         back={{ href: "/", label: "Home" }}
         title={
-          <button onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))} className="flex max-w-full items-center gap-1 text-left" aria-label="Change surah">
+          <button
+            onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))}
+            disabled={recording}
+            className="flex max-w-full items-center gap-1 text-left"
+            aria-label={`${meta.transliteration}. Change surah or search the Quran`}
+          >
             <span className="truncate">{meta.transliteration}</span>
-            <NavIcon name="chevron" className="h-5 w-5 shrink-0 rotate-90 text-ink/70" />
+            <NavIcon name="search" className="h-5 w-5 shrink-0 text-ink/70 sm:hidden" />
+            <NavIcon name="chevron" className="hidden h-5 w-5 shrink-0 rotate-90 text-ink/70 sm:block" />
           </button>
         }
-        sub={`Surah ${meta.id} · Page ${pos.surah === meta.id && pos.page ? pos.page : "…"} · Verse ${pos.surah === meta.id ? pos.verse : 1}`}
+        sub={
+          <>
+            <span className="sm:hidden">
+              {meta.id}:{verseNow} · p. {pageNow}
+            </span>
+            <span className="hidden sm:inline">
+              Surah {meta.id} · Page {pageNow} · Verse {verseNow}
+            </span>
+          </>
+        }
         right={
           <>
+            {/* On a phone the surah's name needs the room, and opens the search too. */}
+            <span className="hidden sm:block">
+              <button onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))} disabled={recording} aria-label="Search the Quran" className="icon-btn disabled:opacity-40">
+                <NavIcon name="search" className="h-7 w-7" />
+              </button>
+            </span>
             <button
               onClick={() => window.dispatchEvent(new Event("dugsi:open-reciters"))}
               aria-label={`Sheikh: ${reciter.name}. Change`}
-              className="flex shrink-0 items-center gap-2 rounded-full border-2 border-ink/10 bg-surface py-0.5 pl-0.5 pr-3 transition hover:border-emerald/50"
+              className="flex shrink-0 items-center gap-2 rounded-full border-2 border-ink/10 bg-surface p-0.5 transition hover:border-emerald/50 sm:pr-3"
             >
               <ReciterAvatar reciter={reciter} size={36} />
               <span className="hidden max-w-[7rem] truncate text-sm font-bold text-ink sm:block">{reciter.name}</span>
@@ -201,9 +242,9 @@ export default function QuranReader() {
       <ReciterPicker />
       {options && <OptionsSheet surahId={reading.surah} ayahCount={meta.ayahCount} range={range} onClose={() => setOptions(false)} />}
 
-      <main className="mx-auto max-w-3xl px-3 pb-8 pt-3 sm:px-4">
+      <main className="reader mx-auto max-w-3xl px-3 pb-8 pt-3 sm:px-4 min-[1200px]:max-w-none min-[1200px]:px-[var(--gutter)]">
         {/* Listen or recite */}
-        <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl border-2 border-ink/10 bg-surface p-1">
+        <div className="mx-auto mb-3 grid max-w-3xl grid-cols-2 gap-1 rounded-2xl border-2 border-ink/10 bg-surface p-1">
           <ModeButton on={reading.mode === "listen"} icon="play" label="Listen" onClick={() => setMode("listen")} />
           <ModeButton on={reading.mode === "recite"} icon="mic" label="Recite" onClick={() => setMode("recite")} />
         </div>
@@ -216,7 +257,7 @@ export default function QuranReader() {
             </button>
           </p>
         )}
-        {resumeVerse > 1 && !reading.verse && reading.mode === "recite" && (
+        {resumeVerse > 1 && reading.mode === "recite" && (
           <p className="mb-3 text-center text-sm font-semibold text-ink/70">
             Continuing from verse {resumeVerse}.{" "}
             <button onClick={startOver} className="underline underline-offset-2 hover:text-ink">
@@ -230,12 +271,13 @@ export default function QuranReader() {
             <span className="h-8 w-8 animate-spin rounded-full border-4 border-gold border-t-transparent" />
           </div>
         ) : reading.mode === "recite" ? (
-          <Reciter ayat={ayat} surahNumber={reading.surah} trackProgress={trackProgress} startVerse={range ? undefined : reading.verse} wordOffset={wordOffset} />
+          <Reciter ayat={ayat} surahNumber={surah.number} trackProgress={trackProgress} wordOffset={wordOffset} onRecordingChange={setRecording} />
         ) : (
-          <ListenSection surah={surah} surahId={surah.number} startVerse={reading.verse} onSurahChange={followSurah} />
+          <ListenSection surah={surah} surahId={surah.number} startVerse={asked} onSurahChange={followSurah} />
         )}
 
         <SelectionPlay />
+        <VerseSheet disabled={recording} />
 
         {settings.showTajweed && showing && (
           <div className="mt-8">

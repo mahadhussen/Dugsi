@@ -1,5 +1,8 @@
 "use client";
 
+import { placeIn } from "@/lib/reader-store";
+import { useReading } from "@/lib/reading-store";
+import { switchMode } from "@/lib/switch-mode";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReciter } from "@/lib/reciter-store";
 import { hasPerAyahAudio } from "@/lib/audio-quran";
@@ -75,7 +78,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
   const opening = useRef({ surahId, startVerse });
   useEffect(() => {
     const { surahId: s, startVerse: v } = opening.current;
-    seek({ surah: s, verse: v && v >= 1 ? v : 1 });
+    seek({ surah: s, verse: v ?? placeIn(s) ?? 1 });
     return () => enginePause();
   }, []);
 
@@ -87,7 +90,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
   useEffect(() => {
     if (surahId === shownSurah.current) return;
     shownSurah.current = surahId;
-    seek({ surah: surahId, verse: 1 });
+    seek({ surah: surahId, verse: placeIn(surahId) ?? 1 });
   }, [surahId]);
 
   useEffect(() => {
@@ -102,14 +105,13 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
   }, [listen.at.surah, onSurahChange]);
 
   // A bookmark or a deep link opens at its verse.
-  const linkedVerse = useRef(startVerse);
+  const { jump } = useReading();
+  const linked = useRef(jump);
   useEffect(() => {
-    if (startVerse === linkedVerse.current) return;
-    linkedVerse.current = startVerse;
-    if (startVerse && startVerse >= 1 && startVerse <= ayahCount) {
-      seek({ surah: surahId, verse: startVerse });
-    }
-  }, [startVerse, surahId, ayahCount]);
+    if (jump === linked.current || !startVerse) return;
+    linked.current = jump;
+    if (startVerse <= ayahCount) seek({ surah: surahId, verse: startVerse });
+  }, [jump, startVerse, surahId, ayahCount]);
 
   // Word timings for this Sheikh + surah (quran-align data), for read-along.
   useEffect(() => {
@@ -227,7 +229,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
 
   return (
     <div className="sticky bottom-[var(--dock)] z-30">
-      <div className="card p-3">
+      <div className="listen-card card p-3">
         <div className="flex items-center justify-between gap-2">
           <button
             onClick={cycleRepeat}
@@ -248,7 +250,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
             )}
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 max-[374px]:gap-0">
             <button onClick={enginePrev} aria-label={perAyah ? "Previous verse" : "Previous surah"} className="icon-btn h-14 w-14">
               <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor" aria-hidden>
                 <path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z" />
@@ -302,11 +304,18 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
                 : `Reciting ${meta.transliteration}${listen.repeat ? " · repeating" : ""}${listen.status === "loading" ? " · loading…" : ""}`
               : `Tap play to hear ${reciter.name} recite ${meta.transliteration}`}
         </p>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
+        <div className="listen-bar mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
           <div className="h-full rounded-full bg-emerald transition-[width] duration-300" style={{ width: `${progress}%` }} />
         </div>
 
-        {perAyah && <RepeatPassage surahId={surahId} ayahCount={ayahCount} current={verse} />}
+        {/* The switch at the top of the page is far away in a long surah, and
+            going up there to press it would lose the place. */}
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <button onClick={() => switchMode("recite", true)} className="-my-2 py-2 text-sm font-bold text-ink/70 underline underline-offset-2 hover:text-ink">
+            Recite from here
+          </button>
+          {perAyah && <RepeatPassage surahId={surahId} ayahCount={ayahCount} current={verse} />}
+        </div>
         <SaveSurah surahId={surahId} reciterId={reciterId} />
       </div>
     </div>
@@ -417,16 +426,14 @@ function RepeatPassage({ surahId, ayahCount, current }: { surahId: number; ayahC
   const verses = Array.from({ length: ayahCount }, (_, i) => i + 1);
   if (!open) {
     return (
-      <div className="mt-2 text-center">
-        <button onClick={() => setOpen(true)} className="text-sm font-bold text-ink/70 underline underline-offset-2 hover:text-ink">
-          Repeat a passage…
-        </button>
-      </div>
+      <button onClick={() => setOpen(true)} className="-my-2 py-2 text-sm font-bold text-ink/70 underline underline-offset-2 hover:text-ink">
+        Repeat a passage…
+      </button>
     );
   }
   const sel = "rounded-lg border-2 border-ink/15 bg-surface px-2 py-1 text-sm font-bold text-ink";
   return (
-    <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-ink/70">
+    <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-bold text-ink/70">
       <span>Verses</span>
       <select aria-label="From verse" className={sel} value={from} onChange={(e) => setFrom(Number(e.target.value))}>
         {verses.map((v) => (

@@ -16,9 +16,11 @@ deliberately *not* added.
 
 | Source | Used for | Licence / terms | Obligations we meet |
 |---|---|---|---|
-| [Tanzil Project](https://tanzil.net) | Transliteration, Saheeh International translation (via quran-json) | CC BY 3.0, text may not be modified, must link to tanzil.net | Verbatim text, attribution + link on `/about` |
+| [Tanzil Project](https://tanzil.net) | Transliteration (via quran-json); Saheeh International translation, straight from [en.sahih](https://tanzil.net/trans/en.sahih) with `scripts/build-english.py`, locked by SHA-256 | CC BY 3.0, text may not be modified, must link to tanzil.net | Verbatim text, attribution + link on `/about` |
+| [Tanzil Quran metadata 1.0](https://tanzil.net/docs/quran_metadata) | Where each of the 30 juz begins (`lib/quran/juz.ts`) | Copyright (C) 2008-2009 Tanzil.info, CC BY 3.0 | Copied unchanged by script, attribution + link on `/about` |
 | [The Noble Qur'an Encyclopedia](https://quranenc.com) | Uthmani text, Hafs (via quran-json) | Free with attribution | Attribution on `/about`; corpus locked by SHA-256 in CI |
 | [risan/quran-json](https://github.com/risan/quran-json) | JSON packaging | MIT | Attribution |
+| [The Noble Qur'an Encyclopedia](https://quranenc.com/en/home/about) | Swedish translation, Rowwad Translation Center (`swedish_rwwad`, version 1.0.2) and Somali, Abdullah Hasan Yaqoub (`somali_yacob`, version 1.0.28) | Re-publishing allowed: unchanged, publisher and QuranEnc.com named, version stated and kept up to date, no inappropriate advertisements | Text and notes verbatim, locked by SHA-256 (`test/translations.test.ts`); named with version in Options and on `/about`; no ads. New versions: `scripts/build-translations.py` |
 | Saheeh International | English translation | © Abul-Qasim Publishing; distributed by Tanzil for non-commercial use | Non-commercial app, unmodified, attributed |
 
 ## Typeface and page layout

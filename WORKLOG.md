@@ -106,6 +106,93 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-28 — Naadirs tredje NOT CLEAN på PR 18: skroll uppåt
+
+På vägen upp fastnade rubriken, och därmed platsen och mikrofonen, på en vers som
+låg nedanför skärmen. Proven skrollade bara nedåt.
+- Vilken vers läsaren är vid räknas i `lib/quran/verse-at.ts`, en ren funktion med
+  egna tester. En rad som inte syns räknas aldrig.
+- Platsen kontrolleras en gång till när listan har mätt sina sidor, för det
+  flyttar raderna utan att någon skrollar.
+- Efter en dom släpper spärren när läsaren gått till en vers eller kommit förbi
+  den försöket började vid. Uppe vid resultatet gäller försökets vers igen.
+- `lib/switch-mode.ts` byter mellan Listen och Recite vid rubrikens vers. Är man
+  utanför övningsintervallet släpps det.
+- Raden "Continuing from verse" bestäms en gång när suran öppnas. Den kom och gick
+  ovanför texten och flyttade sidan 34 pixlar vid varje sökning.
+- `places.py` har delarna `sweep` (upp och ner, tre skärmar, med översättning) och
+  `range`.
+
+## 2026-12-27 — Naadirs andra NOT CLEAN på PR 18: var recitationen börjar
+
+Sidan hittade rätt vers, men följaren började någon annanstans: upp till 18 verser
+före, eller mitt i en ny sura. Rubriken och inspelningen räknade ut platsen var
+för sig.
+- Recitationen börjar nu vid versen rubriken visar (`getReaderPosition`). Inget
+  eget värde i `Reciter` längre.
+- Versen är den första som börjar i skärmens övre del, rad för rad
+  (`data-begins`), inte första versen på sidan eller uppslaget.
+- Resultatet flyttar inte platsen (`resultFrom`), och "Try again" går tillbaka
+  till versen försöket började vid.
+- Resultatet visas direkt i stället för att glida fram. Glidningen stannade
+  halvvägs i långa suror, så varken domen eller versen syntes. Naadir hade inte
+  det med; det syntes på skärmbilden.
+- "Start from the beginning" gäller även efter omladdning, och lyssna med
+  `?from&to` öppnar vid `from`.
+- Byte mellan Listen och Recite går att göra från spelaren där man är ("Recite
+  from here", "Switch to listening"). Knapparna högst upp kräver att man skrollar
+  dit, och då blev vers 1 platsen. Provet klickade för fort för att se det; nu
+  körs den delen med åtta gånger långsammare processor.
+- `places.py` har två nya delar som trycker på mikrofonen: `mic`, och `again`
+  som läser 5:109 ur en ljudfil, får domen och försöker igen.
+
+## 2026-12-27 — Naadirs NOT CLEAN på PR 18: hoppen och platsen
+
+Sju fynd. I Recite gick bara första hoppet fram, en gammal sökning kom tillbaka
+och skrev över "Continue", en vriden platta tappade platsen, och på bred skärm
+landade hopp bakom spelaren. Roten var en och samma: fyra ställen flyttade sidan
+var för sig, och Virtuoso drog emot.
+
+Nu finns ett mål i taget i `SurahView`: en vers någon bett om, platsen man läste
+på, eller samma vers när sidan läggs om. Målet står tills versen legat still.
+- Ett hopp görs en gång (`jumpLanded`), och en sökt vers glöms när man läst vidare
+  (`movedOn`). Att öppna en sura räknas inte som att ha läst den.
+- Listan flyttas bara genom Virtuosos `scrollToIndex` med exakt höjd. Flyttar man
+  fönstret bredvid drar de åt varsitt håll, uppmätt 80 gånger i sekunden.
+- `scripts/browser/places.py` prövar allt detta i Chrome.
+
+Dessutom: surans namn får plats på 360 px (namnet öppnar sökningen där), sökning
+och surabyte är spärrade under inspelning, Enter fungerar innan träffarna kommit,
+och spelaren tar en rad på liggande telefon.
+
+## 2026-12-27 — Hitta i Koranen, versmenyn och uppslaget
+
+Mahad skickade luqmaninstitute.net och quran-desktop.com: "använd dessa och
+hitta egna quran sidor för att göra den bästa appen". Sedda: de två, quran.com,
+quranwbw.com, quranflash, tanzil.net och tarteel.ai (KSU:s läsare laddade
+aldrig). Det Dugsi saknade och nu har:
+
+- **Sök i hela Koranen**: surans namn, "67:5", "page 440", "juz 30" eller ord på
+  arabiska, latinska bokstäver, engelska, svenska och somaliska. Juz och sparade
+  verser i samma ruta (`SurahPicker`, `lib/quran/search.ts`).
+- **Tryck på en vers**: betydelse, lyssna, upprepa, öva, spara, kopiera, dela som
+  bild (`VerseSheet`). Spärrad medan mikrofonen är på, och för verser med dolda
+  ord. Versmärket spelar som förut.
+- **Uppslag på dator** (från 1200 px): udda sidan till höger. Med översättning
+  står betydelsen bredvid versen. Spelaren tar en rad.
+- **Fortsätt där du slutade** på startsidan (`reader-store`, bara i telefonen).
+- **Svenska och somaliska** från QuranEnc, oförändrade, med noter och version.
+
+Rättat på vägen:
+- Engelskan i Al-Fatiha var inte Saheeh Internationals ord fast appen sa det, och
+  5 745 verser saknade skiljetecken i slutet. Nu tas allt ordagrant från Tanzil
+  (`scripts/build-english.py`) och låses med SHA-256. Arabiskan är orörd.
+- En rad i mushafen kunde bli 3 px för bred: versmärkenas marginaler räknades inte.
+- Fel ord har också ett streck under sig, för den som inte ser skillnad på färgerna.
+
+Valt bort: ord för ord (oklara eller icke-kommersiella licenser) och inbyggd
+tafsir (upphovsrätt). Versmenyn länkar till tafsir på quran.com i stället.
+
 ## 2026-12-27 Fel, överhoppade och ohörda ord går att se
 
 Mahad sa ja till guldbrunt för fel i ljust läge och tydligare grå ord.

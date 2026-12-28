@@ -220,6 +220,9 @@ body {
   border: 2px solid rgb(var(--c-paper-ink) / 0.1);
   box-shadow: 0 2px 6px rgb(var(--c-shadow) / 0.08);
 }
+.ayah-marker {
+  margin-inline: 0.125rem;
+}
 .mushaf .ayah {
   font-family: var(--font-quran);
   font-size: 1.95rem;
@@ -336,6 +339,10 @@ body {
 .word-wrong {
   color: var(--wrong);
   text-shadow: 0 0 0.5em color-mix(in srgb, var(--wrong) 30%, transparent);
+  /* A line as well: colour alone does not tell every eye wrong from nearly. */
+  text-decoration: underline var(--wrong);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.35em;
 }
 .word-missing {
   color: var(--muted);
@@ -411,6 +418,7 @@ div + div > .mpage {
   flex: 0 0 auto;
   width: 1.45em !important;
   height: 1.45em !important;
+  margin-inline: 0.1em; /* in em, so it shrinks with the line */
 }
 .mline .ayah-marker svg {
   width: 100%;
@@ -442,6 +450,63 @@ div + div > .mpage {
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   color: rgb(var(--c-paper-ink) / 0.7);
+}
+/* The open book on a wide screen: the first page on the right. */
+.spread {
+  direction: rtl;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.spread > .mpage {
+  --mbase: clamp(1.4rem, 2.45vw, 3rem);
+  margin: 0;
+  border: 0;
+  padding: 1.25rem clamp(1rem, 2.2vw, 3.5rem) 1rem;
+}
+.spread > .mpage + .mpage {
+  border-inline-start: 1px solid rgb(var(--c-paper-ink) / 0.16);
+}
+div + div > .spread {
+  border-top: 1px solid rgb(var(--c-paper-ink) / 0.12);
+}
+/* The player keeps to one line on a wide screen or a phone on its side, so
+   the page is seen. */
+@media (min-width: 1200px), (min-width: 640px) and (max-height: 480px) {
+  .listen-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.75rem;
+    padding: 0.5rem 1.25rem 0.7rem;
+  }
+  .listen-card > * {
+    margin-top: 0;
+  }
+  .listen-card > p {
+    flex: 1 1 12rem;
+    text-align: start;
+  }
+  .listen-card > .listen-bar {
+    order: 1;
+    flex: 1 0 100%;
+    margin-top: 0.4rem;
+  }
+}
+/* With a translation: the meaning beside the verse, not under it. */
+@media (min-width: 1200px) {
+  .verse-row {
+    direction: rtl;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .verse-row > div {
+    padding-top: 1rem;
+  }
+  .verse-row > div p {
+    font-size: 1.05rem;
+  }
 }
 /* words of another surah, or outside the practised range */
 .word-far {

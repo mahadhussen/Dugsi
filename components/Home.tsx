@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { surahMeta } from "@/lib/quran";
 import { useReading, setReading, type Mode } from "@/lib/reading-store";
+import { getPlace, type Place } from "@/lib/reader-store";
 import { useReciter } from "@/lib/reciter-store";
 import { STYLE_LABEL } from "@/lib/audio-quran";
 import { useAuth } from "@/lib/supabase/AuthProvider";
@@ -40,13 +41,21 @@ export default function Home() {
   }, [user]);
 
   const go = (mode: Mode) => {
-    setReading({ mode });
+    // Listening starts the surah over; reciting carries on where you were.
+    setReading({ mode, verse: mode === "listen" ? 1 : undefined });
     router.push("/quran");
   };
+  // Read after mounting: the page is made without knowing the device.
+  const [place, setPlace] = useState<Place | null>(null);
+  useEffect(() => setPlace(getPlace()), []);
 
   return (
     <main className="page space-y-8 pb-8 pt-3 lg:pt-[var(--gutter)]">
-      <SurahPicker current={reading.surah} onSelect={(id) => setReading({ surah: id, verse: undefined })} />
+      <SurahPicker current={reading.surah} onSelect={(id, verse) => {
+          if (!verse) return setReading({ surah: id, verse: undefined });
+          setReading({ surah: id, verse, range: null, mode: "listen" });
+          router.push("/quran");
+        }} />
       <ReciterPicker />
 
       <div>
@@ -60,9 +69,18 @@ export default function Home() {
       </div>
 
       <section aria-labelledby="quran-h">
-        <h2 id="quran-h" className="text-2xl font-extrabold tracking-tight text-ink">
-          Learn the Quran
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h2 id="quran-h" className="text-2xl font-extrabold tracking-tight text-ink">
+            Learn the Quran
+          </h2>
+          <button
+            onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))}
+            className="flex min-h-12 w-full items-center gap-3 rounded-xl border-2 border-ink/15 bg-surface px-3 text-left text-lg font-semibold text-ink/70 transition-colors hover:border-emerald/50 md:w-96"
+          >
+            <NavIcon name="search" className="h-6 w-6 shrink-0" />
+            Search the Quran
+          </button>
+        </div>
         <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1.1fr]">
           <button
             onClick={() => window.dispatchEvent(new Event("dugsi:open-picker"))}
@@ -105,6 +123,24 @@ export default function Home() {
             </button>
           </div>
         </div>
+        {place && (place.verse > 1 || place.surah > 1) && (
+          <button
+            onClick={() => {
+              setReading({ surah: place.surah, verse: place.verse, mode: "listen" });
+              router.push("/quran");
+            }}
+            className="mt-3 flex min-h-16 w-full items-center gap-3 rounded-2xl bg-surface px-4 py-2 text-left ring-2 ring-inset ring-ink/10 transition-colors hover:ring-emerald/50"
+          >
+            <NavIcon name="book" className="h-6 w-6 shrink-0 text-emerald-bright" />
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block font-bold text-ink">Continue where you stopped</span>
+              <span className="block truncate text-sm font-semibold text-ink/70">
+                {surahMeta(place.surah)!.transliteration}, verse {place.verse}, page {place.page}
+              </span>
+            </span>
+            <NavIcon name="chevron" className="h-6 w-6 shrink-0 text-ink/70" />
+          </button>
+        )}
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 font-semibold text-ink/70">
           <p>Read aloud and each word turns green, gold or grey.</p>
           <Link href="/progress" className="font-bold text-emerald-bright underline underline-offset-4">

@@ -23,7 +23,7 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
     {
       number: 1,
       translit: "Bismi llāhi r-raḥmāni r-raḥīm",
-      translation: "In the name of Allah, the Most Gracious, the Most Merciful.",
+      translation: "In the name of Allah, the Entirely Merciful, the Especially Merciful.",
       words: [
         { uthmani: "بِسْمِ", translit: "bismi" },
         { uthmani: "ٱللَّهِ", translit: "llāhi" },
@@ -34,7 +34,7 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
     {
       number: 2,
       translit: "Al-ḥamdu lillāhi rabbi l-ʿālamīn",
-      translation: "All praise is due to Allah, Lord of all the worlds.",
+      translation: "[All] praise is [due] to Allah, Lord of the worlds -",
       words: [
         { uthmani: "ٱلْحَمْدُ", translit: "al-ḥamdu" },
         { uthmani: "لِلَّهِ", translit: "lillāhi" },
@@ -45,7 +45,7 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
     {
       number: 3,
       translit: "Ar-raḥmāni r-raḥīm",
-      translation: "The Most Gracious, the Most Merciful.",
+      translation: "The Entirely Merciful, the Especially Merciful,",
       words: [
         { uthmani: "ٱلرَّحْمَٰنِ", translit: "r-raḥmāni" },
         { uthmani: "ٱلرَّحِيمِ", translit: "r-raḥīm" },
@@ -54,7 +54,7 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
     {
       number: 4,
       translit: "Māliki yawmi d-dīn",
-      translation: "Master of the Day of Judgement.",
+      translation: "Sovereign of the Day of Recompense.",
       words: [
         { uthmani: "مَٰلِكِ", translit: "māliki" },
         { uthmani: "يَوْمِ", translit: "yawmi" },
@@ -64,7 +64,7 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
     {
       number: 5,
       translit: "Iyyāka naʿbudu wa-iyyāka nastaʿīn",
-      translation: "You alone we worship, and You alone we ask for help.",
+      translation: "It is You we worship and You we ask for help.",
       words: [
         { uthmani: "إِيَّاكَ", translit: "iyyāka" },
         { uthmani: "نَعْبُدُ", translit: "naʿbudu" },
@@ -75,7 +75,7 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
     {
       number: 6,
       translit: "Ihdinā ṣ-ṣirāṭa l-mustaqīm",
-      translation: "Guide us to the straight path.",
+      translation: "Guide us to the straight path -",
       words: [
         { uthmani: "ٱهْدِنَا", translit: "ihdinā" },
         { uthmani: "ٱلصِّرَٰطَ", translit: "ṣ-ṣirāṭa", heavy: true },
@@ -85,8 +85,7 @@ const text: Omit<Surah, "ayat"> & { ayat: (Omit<Ayah, "words"> & { words: Tagged
     {
       number: 7,
       translit: "Ṣirāṭa lladhīna anʿamta ʿalayhim ghayri l-maghḍūbi ʿalayhim wa-lā ḍ-ḍāllīn",
-      translation:
-        "The path of those You have blessed — not of those who earned Your anger, nor of those who went astray.",
+      translation: "The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.",
       words: [
         { uthmani: "صِرَٰطَ", translit: "ṣirāṭa", heavy: true },
         { uthmani: "ٱلَّذِينَ", translit: "lladhīna" },

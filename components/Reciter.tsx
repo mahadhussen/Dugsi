@@ -50,7 +50,10 @@ import { onWords, type TajweedReport } from "@/lib/tajweed/piece";
 import { tajweedLine, type TajweedMissed } from "@/lib/tajweed/remark";
 import type { SoundWord } from "@/lib/tajweed/sound-text";
 import { pause as pauseListening } from "@/lib/listen-engine";
+import { getReaderPosition } from "@/lib/reader-store";
+import { switchMode } from "@/lib/switch-mode";
 import { stopVerse } from "@/lib/verse-player";
+import { NavIcon, type IconName } from "./BottomNav";
 import MistakeReview, { HearYourselfButton, type Mistake } from "./MistakeReview";
 import TajweedReview, { type TajweedNote } from "./TajweedReview";
 
@@ -71,23 +74,28 @@ export default function Reciter({
   ayat,
   surahNumber,
   trackProgress = false,
-  startVerse,
   wordOffset = 0,
+  onRecordingChange,
 }: {
   ayat: Ayah[];
   surahNumber: number;
   trackProgress?: boolean;
-  /** Scroll to this 1-based verse first (e.g. a bookmark or a mistake to practise). */
-  startVerse?: number;
   /** Index in the whole surah of the first word shown (a practice range starts
    *  mid-surah). Everything saved is keyed on the whole surah, so history,
    *  weak spots and recordings stay right whichever range was practised. */
   wordOffset?: number;
+  /** Told when the microphone is on, so nothing else opens or plays over it. */
+  onRecordingChange?: (on: boolean) => void;
 }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const settings = useSettings();
   const [phase, setPhase] = useState<Phase>("idle");
+  const busy = phase === "recording" || phase === "processing";
+  useEffect(() => {
+    onRecordingChange?.(busy);
+    return () => onRecordingChange?.(false);
+  }, [busy, onRecordingChange]);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Verdict | null>(null);
   const [vowelDevice, setVowelDevice] = useState<VowelDevice>(null);
@@ -105,7 +113,7 @@ export default function Reciter({
   const secondsRef = useRef(0);
   /** The take saved for this recitation, linked from its session. */
   const takeRef = useRef<number | null>(null);
-  const topVerseRef = useRef(0); // the verse at the top of the screen, where reciting starts
+  const [startedAt, setStartedAt] = useState(1); // the verse the latest attempt began at
   /** Drop an attempt in flight; it is not a crash, so its breadcrumb goes too. */
   const cancelEngine = useCallback(() => {
     if (engineRef.current) {
@@ -339,13 +347,14 @@ export default function Reciter({
     litSteps.current.clear();
     clearRecording();
     const range = { start: 0, end: ref.norm.length };
-    // Start following where the reader is: a bookmark, a mistake to practise,
-    // or the verse at the top of the screen.
-    const fromVerse = startVerse && startVerse > 1 ? startVerse : topVerseRef.current > 1 ? topVerseRef.current : 0;
+    // Start following where the reader is, as the top bar says.
+    const here = getReaderPosition();
+    const fromVerse = here.surah === surahNumber && ref.verseFirst.has(here.verse) ? here.verse : ayat[0].number;
+    setStartedAt(fromVerse);
     const engine = new ReciteEngine({
       ref,
       range,
-      from: fromVerse ? ref.verseFirst.get(fromVerse) : undefined,
+      from: ref.verseFirst.get(fromVerse),
       useModel: modelAllowed,
       vowelWords,
       tajweed: sounds && { sounds, munfasil: settings.munfasil },
@@ -374,25 +383,18 @@ export default function Reciter({
   };
 
   // Resume point (from the account or this device).
-  const [initialTopVerse, setInitialTopVerse] = useState(0);
+  const [furthest, setFurthest] = useState({ surah: 0, verse: 0 });
+  const initialTopVerse = trackProgress && furthest.surah === surahNumber ? furthest.verse : 0;
   useEffect(() => {
-    if (startVerse && startVerse > 0) {
-      setInitialTopVerse(startVerse);
-      return;
-    }
-    if (!trackProgress) {
-      setInitialTopVerse(0);
-      return;
-    }
+    if (!trackProgress) return;
     let cancelled = false;
-    loadFurthest(userId, surahNumber).then((v) => !cancelled && setInitialTopVerse(v));
+    loadFurthest(userId, surahNumber).then((verse) => !cancelled && setFurthest({ surah: surahNumber, verse }));
     return () => {
       cancelled = true;
     };
-  }, [trackProgress, surahNumber, userId, startVerse]);
+  }, [trackProgress, surahNumber, userId]);
   const handleTopVerseChange = useCallback(
     (verse: number) => {
-      topVerseRef.current = verse;
       if (trackProgress) saveFurthest(userId, surahNumber, verse);
     },
     [trackProgress, userId, surahNumber],
@@ -405,7 +407,7 @@ export default function Reciter({
   // Words the reader has passed but no piece has judged yet glow green while
   // they read — each one a step after the one before, so the green flows
   // with the voice instead of jumping. Once judged they settle: green, or
-  // yellow / grey. A word keeps the step it was first lit with.
+  // gold / grey. A word keeps the step it was first lit with.
   const litSteps = useRef(new Map<number, number>());
   const liveStatuses = useMemo<Record<number, ViewStatus>>(() => {
     if (!follow) return {};
@@ -608,6 +610,7 @@ export default function Reciter({
         showTajweed={!showingLive && !scored && settings.showTajweed}
         maskLevel={hifz}
         initialTopVerse={initialTopVerse}
+        resultFrom={phase === "done" && feedback ? startedAt : undefined}
         onTopVerseChange={handleTopVerseChange}
         revealed={revealed}
         onReveal={reveal}
@@ -634,13 +637,36 @@ export default function Reciter({
       hifz,
       initialTopVerse,
       handleTopVerseChange,
+      phase,
+      feedback,
+      startedAt,
     ],
   );
 
-  // Results appear above the page: bring them into view when they land.
+  // Results appear above the page: bring them into view when they land. Not
+  // smoothly: the long list measures itself on the way and stops the glide
+  // halfway, with neither the result nor the verse on screen.
   const resultsRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (phase === "done" && feedback) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (phase !== "done" || !feedback) return;
+    let ticks = 0;
+    let calm = 0;
+    const show = () => {
+      const el = resultsRef.current;
+      const before = el?.getBoundingClientRect().top;
+      el?.scrollIntoView({ behavior: "auto", block: "start" });
+      calm = before !== undefined && Math.abs(el!.getBoundingClientRect().top - before) < 2 ? calm + 1 : 0;
+      if (calm >= 5 || ++ticks > 40) end();
+    };
+    const timer = window.setInterval(show, 80);
+    const hands = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const end = () => {
+      window.clearInterval(timer);
+      for (const e of hands) window.removeEventListener(e, end);
+    };
+    for (const e of hands) window.addEventListener(e, end, { passive: true });
+    show();
+    return end;
   }, [phase, feedback]);
 
   if (phase === "unsupported") {
@@ -664,7 +690,7 @@ export default function Reciter({
       {error && <div className="animate-in rounded-2xl border-2 border-red-500/30 bg-red-500/10 p-4 text-base font-semibold text-ink">{error}</div>}
 
       {feedback && phase === "done" && (
-        <div ref={resultsRef} className="scroll-mt-20">
+        <div ref={resultsRef} data-results className="scroll-mt-20">
           <ResultsPanel
             feedback={feedback}
             onReset={reset}
@@ -767,6 +793,16 @@ export default function Reciter({
               "Recite"
             )}
           </span>
+          {!recording && phase !== "processing" && (
+            <button
+              onClick={() => switchMode("listen", true)}
+              className="grid h-11 w-11 place-items-center rounded-full text-ink/70 transition hover:bg-ink/5"
+              aria-label="Switch to listening"
+              title="Switch to listening"
+            >
+              <NavIcon name="play" className="h-6 w-6" />
+            </button>
+          )}
           <button
             onClick={() => setDockOpen((o) => !o)}
             className="grid h-9 w-9 place-items-center rounded-full text-ink/70 transition hover:bg-ink/5"
