@@ -7,22 +7,43 @@ import { Icon, type IconName } from "../Icon";
 import DuaCard from "./DuaCard";
 import DuaPlayerBar from "./DuaPlayerBar";
 import { TOPIC_ICON } from "./topic-icon";
-import { DUAS, TOPICS } from "@/lib/dua";
+import { CHAPTERS, DUAS, TOPICS } from "@/lib/dua";
 import { applyFilter, readFilter, writeFilter, type DuaFilter, type Scope } from "@/lib/dua/filter";
 import { MOMENTS, getMoment, type MomentId } from "@/lib/dua/moments";
 import { duaNow } from "@/lib/dua/now";
 import { searchMoments } from "@/lib/dua/search";
 import { countKey, useDuaCounts } from "@/lib/dua/counts";
+import { chapterName, momentName, topicName } from "@/lib/dua/names";
+import { useT } from "@/lib/i18n";
 import { getDuaPlayer, playDuas, stopDua, useDuaPlayer } from "@/lib/dua/player";
 import { formatTime } from "@/lib/prayer-times";
 import { updateSettings, useSettings } from "@/lib/settings";
 import { useAuth } from "@/lib/supabase/AuthProvider";
 import { useNow } from "@/lib/use-now";
 
+/** When each moment is said, in Swedish. */
+const WHEN_SV: Record<MomentId, string> = {
+  waking: "När du har vaknat",
+  "after-fajr": "Efter Fajrbönen",
+  morning: "Från Fajr, helst före soluppgången",
+  "after-dhuhr": "Efter Dhuhrbönen",
+  "after-asr": "Efter Asrbönen",
+  evening: "Från Asr, helst före solnedgången",
+  "after-maghrib": "Efter Maghribbönen",
+  "after-isha": "Efter Ishabönen",
+  sleep: "I sängen",
+};
+
 export default function DuaView() {
+  const t = useT();
   const params = useSearchParams();
   const filter = useMemo(() => readFilter(new URLSearchParams(params.toString())), [params]);
   const settings = useSettings();
+  const { lang } = settings;
+  // The list of everything has its own step in the address, so back closes it.
+  const browsing = params.has("browse");
+  // A chapter chosen in that list: where to scroll once its topic is shown.
+  const [jump, setJump] = useState<number | null>(null);
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
@@ -36,8 +57,8 @@ export default function DuaView() {
     if (live && !current) setCurrent(live.moments[0]);
   }, [live, current]);
   const go = useCallback(
-    (next: Partial<DuaFilter>, replace = false) => {
-      const query = writeFilter({ ...filter, ...next });
+    (next: Partial<DuaFilter>, replace = false, browse = false) => {
+      const query = [writeFilter({ ...filter, ...next }), browse ? "browse=1" : ""].filter(Boolean).join("&");
       const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
       window.history[replace ? "replaceState" : "pushState"](null, "", url);
     },
@@ -86,143 +107,220 @@ export default function DuaView() {
     document.getElementById(`dua-${id}`)?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
   }, []);
 
-  const title = searching
-    ? `“${filter.q.trim()}”`
-    : m
-      ? m.title
-      : filter.scope.kind === "topic"
-        ? TOPICS.find((t) => t.id === (filter.scope as { id: string }).id)!.title
-        : filter.scope.kind === "saved"
-          ? "Saved"
-          : filter.scope.kind === "one"
-            ? "One dua"
-            : "All duas";
+  useEffect(() => {
+    if (jump === null || browsing) return;
+    if (list.some((d) => d.id === jump)) show(jump);
+    setJump(null);
+  }, [jump, browsing, list, show]);
+
+  const topic = filter.scope.kind === "topic" ? TOPICS.find((x) => x.id === (filter.scope as { id: string }).id) : undefined;
+  const title = browsing
+    ? t("Alla duor", "All duas")
+    : searching
+      ? `“${filter.q.trim()}”`
+      : m
+        ? momentName(m, lang)
+        : waiting
+          ? "Dua"
+          : topic
+            ? topicName(topic, lang)
+            : filter.scope.kind === "saved"
+              ? t("Sparade", "Saved")
+              : filter.scope.kind === "one"
+                ? t("En dua", "One dua")
+                : t("Alla duor", "All duas");
+  const count = (n: number) => (n === 1 ? t("1 dua", "1 dua") : t(`${n} duor`, `${n} duas`));
   const narrowed = filter.short || filter.quran;
   const viewKey = `${filter.scope.kind}-${"id" in filter.scope ? filter.scope.id : ""}-${moment ?? ""}-${searching}`;
+  const isNow = !!live && !!moment && live.moments.includes(moment);
+  const when = m ? (lang === "en" ? m.when : WHEN_SV[m.id]) : "";
+  const sub = browsing
+    ? t("Stunder, ämnen och kapitel", "Moments, topics and chapters")
+    : waiting
+      ? "Hisn al-Muslim"
+      : [count(list.length), isNow && live ? t(`nu till ${formatTime(live.until)}`, `now until ${formatTime(live.until)}`) : when].filter(Boolean).join(", ");
+
+  const openChapter = (topicId: string, n: number) => {
+    setJump(DUAS.find((d) => d.ch === n)?.id ?? null);
+    go({ scope: { kind: "topic", id: topicId }, q: "", short: false, quran: false });
+  };
+  const toggleBrowse = () => {
+    go({ q: browsing ? filter.q : "" }, false, !browsing);
+    window.scrollTo({ top: 0 });
+  };
 
   return (
     <>
-      <PageHeader title="Dua" sub="Hisn al-Muslim" right={<SearchField value={filter.q} onChange={(q) => go({ q }, searching || q === "")} />} />
-      <div className="page pb-40 pt-4 xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-[var(--gutter)]">
-        <nav aria-label="Choose duas" className="space-y-2 xl:sticky xl:top-[5.25rem] xl:max-h-[calc(100vh-6rem)] xl:space-y-6 xl:self-start xl:overflow-y-auto xl:pb-6 xl:pr-1">
-          <Picker title="Time of day">
-            {MOMENTS.map((x) => (
-              <Choice key={x.id} on={moment === x.id} now={live?.moments.includes(x.id)} onClick={() => choose({ kind: "moment", id: x.id })}>
-                {x.title}
-              </Choice>
-            ))}
-          </Picker>
-          <Picker title="Topic">
-            <Choice icon="bookmark" on={!searching && filter.scope.kind === "saved"} onClick={() => choose({ kind: "saved" })}>
-              Saved
-            </Choice>
-            <Choice icon="book" on={!searching && filter.scope.kind === "all"} onClick={() => choose({ kind: "all" })}>
-              All
-            </Choice>
-            {TOPICS.map((t) => (
-              <Choice key={t.id} icon={TOPIC_ICON[t.id]} on={!searching && filter.scope.kind === "topic" && filter.scope.id === t.id} onClick={() => choose({ kind: "topic", id: t.id })}>
-                {t.title}
-              </Choice>
-            ))}
-          </Picker>
-        </nav>
-
-        <main className="min-w-0 pt-4 xl:pt-0">
-          {moved && live && (
-            <button onClick={showLive} className="mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-gold/20 px-4 text-left font-semibold text-ink">
-              The time has changed. Show {getMoment(live.moments[0]).title}
-              <Icon name="chevron" className="h-6 w-6 shrink-0" />
+      <PageHeader title={<span className="block whitespace-normal">{title}</span>} sub={<span className="block whitespace-normal">{sub}</span>} />
+      <main className="pb-44">
+        <div className="page flex flex-col gap-3 pt-3 lg:flex-row lg:items-center">
+          <SearchField value={filter.q} onChange={(q) => go({ q }, searching || q === "")} />
+          <div className="flex flex-wrap gap-3">
+            {!browsing && tracks.length > 0 && (
+              <button onClick={() => playDuas(tracks)} className="btn-primary flex-1 lg:flex-none">
+                <Icon name="play" />
+                {tracks.length > 1 ? t("Lyssna på alla", "Play all") : t("Lyssna", "Listen")}
+              </button>
+            )}
+            <button onClick={toggleBrowse} aria-expanded={browsing} className="btn-outline flex-1 lg:flex-none">
+              <Icon name={browsing ? "back" : "book"} />
+              {browsing ? t("Tillbaka", "Back") : t("Alla duor", "All duas")}
             </button>
-          )}
+          </div>
+        </div>
 
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="min-w-0 text-[1.65rem] font-semibold leading-tight tracking-tight text-ink sm:text-3xl" aria-live="polite">
-              {waiting ? "\u00a0" : title}
-            </h2>
-            {tracks.length > 0 && (
-              <button onClick={() => playDuas(tracks)} className="btn-primary shrink-0 px-4">
-                <Icon name="play" className="h-7 w-7" />
-                {tracks.length > 1 ? "Play all" : "Play"}
+        {browsing ? (
+          <div className="page enter grid items-start gap-x-[clamp(24px,4vw,72px)] gap-y-8 pt-6 lg:grid-cols-[1fr_1.4fr]">
+            <div className="min-w-0 space-y-8">
+              <ul>
+                <Row onClick={() => choose({ kind: "saved" })} icon="bookmark" sub={count(settings.duaSaved.length)}>
+                  {t("Sparade", "Saved")}
+                </Row>
+                <Row onClick={() => choose({ kind: "all" })} icon="book" sub={count(DUAS.length)}>
+                  {t("Alla duor", "All duas")}
+                </Row>
+              </ul>
+              <section>
+                <Heading>{t("Dagens stunder", "Moments of the day")}</Heading>
+                <ul>
+                  {MOMENTS.map((x) => (
+                    <Row key={x.id} onClick={() => choose({ kind: "moment", id: x.id })} sub={`${count(x.ids.length)}${live?.moments.includes(x.id) ? t(", passar just nu", ", right for now") : ""}`}>
+                      {momentName(x, lang)}
+                    </Row>
+                  ))}
+                </ul>
+              </section>
+              <section>
+                <Heading>{t("Visa", "Show")}</Heading>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Toggle on={settings.duaTranslit} onClick={() => updateSettings({ duaTranslit: !settings.duaTranslit }, userId)}>
+                    {t("Uttal", "Transliteration")}
+                  </Toggle>
+                  <Toggle on={settings.duaTranslation} onClick={() => updateSettings({ duaTranslation: !settings.duaTranslation }, userId)}>
+                    {t("Betydelse", "Translation")}
+                  </Toggle>
+                  <Toggle on={filter.short} onClick={() => go({ short: !filter.short }, true, true)}>
+                    {t("Bara korta", "Short only")}
+                  </Toggle>
+                  <Toggle on={filter.quran} onClick={() => go({ quran: !filter.quran }, true, true)}>
+                    {t("Ur Koranen", "From the Quran")}
+                  </Toggle>
+                </div>
+              </section>
+            </div>
+            <section className="min-w-0">
+              <Heading>{t("Ämnen", "Topics")}</Heading>
+              <ul>
+                {TOPICS.map((x) => (
+                  <li key={x.id} className="border-b border-ink/10">
+                    <details className="group">
+                      <summary className="press flex min-h-16 cursor-pointer list-none items-center gap-4 [&::-webkit-details-marker]:hidden">
+                        <Icon name={TOPIC_ICON[x.id]} className="h-[26px] w-[26px] text-emerald-bright" />
+                        <span className="flex-1 text-[19px]">{topicName(x, lang)}</span>
+                        <Icon name="down" className="h-6 w-6 text-ink/70 group-open:rotate-180" />
+                      </summary>
+                      <ul className="rows pb-3 pl-[42px]">
+                        <Row onClick={() => choose({ kind: "topic", id: x.id })}>
+                          <span className="text-emerald-bright">{t("Alla i ämnet", "Everything in this topic")}</span>
+                        </Row>
+                        {CHAPTERS.filter((c) => c.topic === x.id).map((c) => (
+                          <Row key={c.n} onClick={() => openChapter(x.id, c.n)}>
+                            {chapterName(c, lang)}
+                          </Row>
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        ) : (
+          <div className="page enter pt-3">
+            {moved && live && (
+              <button onClick={showLive} className="press mb-3 flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl bg-paper-deep px-4 text-left text-ink">
+                <span>{t(`Nu är det en annan stund. Visa ${momentName(getMoment(live.moments[0]), lang)}`, `The time has changed. Show ${getMoment(live.moments[0]).title}`)}</span>
+                <Icon name="chevron" className="h-6 w-6" />
+              </button>
+            )}
+            {times.length > 0 && (
+              <div className="mb-3 flex flex-wrap gap-2">
+                {times.map((x) => (
+                  <button key={x.id} onClick={() => choose({ kind: "moment", id: x.id })} className="btn-outline">
+                    {momentName(x, lang)}
+                    <Icon name="chevron" className="h-5 w-5" />
+                  </button>
+                ))}
+              </div>
+            )}
+            {narrowed && (
+              <div className="mb-3 flex flex-wrap items-center gap-3">
+                <p className="text-ink/70">
+                  {filter.short && filter.quran ? t("Du ser bara korta duor ur Koranen.", "Only short duas from the Quran are shown.") : filter.short ? t("Du ser bara korta duor.", "Only short duas are shown.") : t("Du ser bara duor ur Koranen.", "Only duas from the Quran are shown.")}
+                </p>
+                <button onClick={() => go({ short: false, quran: false }, true)} className="btn-quiet min-h-12">
+                  {t("Visa alla", "Show all")}
+                </button>
+              </div>
+            )}
+            {moment && <SaidToday moment={moment} />}
+            {lang !== "en" && list.length > 0 && <p className="text-sm text-ink/70">Betydelsen finns bara på engelska än så länge.</p>}
+
+            <FollowSound onMove={show} />
+            {list.length > 0 ? (
+              <div key={viewKey} className="grid grid-cols-1 gap-x-[clamp(32px,4vw,80px)] min-[1900px]:grid-cols-2">
+                {list.map((d) => (
+                  <DuaCard
+                    key={d.id}
+                    dua={d}
+                    evening={m?.evening}
+                    rep={m?.reps?.[d.id]}
+                    moment={moment ?? undefined}
+                    startOpen={list.length <= 45 && !(searching && list.length > 6)}
+                    translit={settings.duaTranslit}
+                    translation={settings.duaTranslation}
+                    saved={settings.duaSaved.includes(d.id)}
+                    onSave={() => toggleSaved(d.id)}
+                  />
+                ))}
+              </div>
+            ) : (
+              !waiting && (
+                <div className="py-10 text-center">
+                  <p className="font-serif text-[1.65rem] leading-tight text-ink">
+                    {searching ? t("Ingen dua passar det", "No dua matches that") : filter.scope.kind === "saved" && !narrowed ? t("Inget sparat än", "Nothing saved yet") : t("Inga duor här med det valet", "None of these fit the filter")}
+                  </p>
+                  <p className="mt-2 text-ink/70">
+                    {searching
+                      ? t("Prova ett ord, till exempel resa, sömn eller mat. Arabiska går också bra.", "Try one word, such as travel, sleep or food. Arabic and Swedish work too.")
+                      : filter.scope.kind === "saved" && !narrowed
+                        ? t("Tryck på Spara vid en dua så hittar du den här.", "Press Save on any dua to keep it here.")
+                        : t("Tryck på Visa alla för att se alla.", "Press Show all to see them all.")}
+                  </p>
+                  {searching && (
+                    <button onClick={() => go({ q: "", short: false, quran: false })} className="btn-outline mt-5">
+                      {t("Rensa sökningen", "Clear the search")}
+                    </button>
+                  )}
+                </div>
+              )
+            )}
+            {filter.scope.kind === "one" && !searching && (
+              <button onClick={() => choose({ kind: "all" })} className="btn-quiet mt-5">
+                {t(`Se alla ${DUAS.length}`, `See all ${DUAS.length}`)}
               </button>
             )}
           </div>
-          <p className="mt-1 font-normal text-ink/70">
-            {waiting ? "\u00a0" : `${list.length === 1 ? "1 dua" : `${list.length} duas`}${m ? `. ${m.when}.` : ""}`}
-            {live && moment && live.moments.includes(moment) && ` Now, until ${formatTime(live.until)}.`}
-          </p>
-          {times.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {times.map((x) => (
-                <button key={x.id} onClick={() => choose({ kind: "moment", id: x.id })} className="flex h-12 items-center gap-2 rounded-2xl bg-emerald px-4 text-base font-semibold text-white">
-                  {x.title}
-                  <Icon name="chevron" className="h-5 w-5" />
-                </button>
-              ))}
-            </div>
-          )}
-          {moment && <SaidToday moment={moment} />}
-
-          <div role="group" aria-label="Show" className="mt-3 flex flex-wrap gap-2 py-1">
-            <Toggle on={settings.duaTranslit} onClick={() => updateSettings({ duaTranslit: !settings.duaTranslit }, userId)}>
-              Transliteration
-            </Toggle>
-            <Toggle on={settings.duaTranslation} onClick={() => updateSettings({ duaTranslation: !settings.duaTranslation }, userId)}>
-              Translation
-            </Toggle>
-            <span className="mx-1 hidden w-0.5 shrink-0 self-stretch sm:block rounded bg-ink/10" aria-hidden />
-            <Toggle on={filter.short} onClick={() => go({ short: !filter.short }, true)}>
-              Short only
-            </Toggle>
-            <Toggle on={filter.quran} onClick={() => go({ quran: !filter.quran }, true)}>
-              From the Quran
-            </Toggle>
-          </div>
-
-          <FollowSound onMove={show} />
-          {list.length > 0 ? (
-            <div key={viewKey} className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 min-[1700px]:grid-cols-3">
-              {list.map((d) => (
-                <DuaCard
-                  key={d.id}
-                  dua={d}
-                  evening={m?.evening}
-                  rep={m?.reps?.[d.id]}
-                  moment={moment ?? undefined}
-                  startOpen={list.length <= 45 && !(searching && list.length > 6)}
-                  translit={settings.duaTranslit}
-                  translation={settings.duaTranslation}
-                  saved={settings.duaSaved.includes(d.id)}
-                  onSave={() => toggleSaved(d.id)}
-                />
-              ))}
-            </div>
-          ) : (
-            !waiting && (
-              <div className="card mt-5 px-6 py-10 text-center">
-                <p className="text-xl font-semibold text-ink">{searching ? "No dua matches that" : filter.scope.kind === "saved" && !narrowed ? "Nothing saved yet" : "None of these fit the filter"}</p>
-                <p className="mt-1 font-normal text-ink/70">
-                  {searching
-                    ? "Try one word, such as travel, sleep or food. Arabic and Swedish work too."
-                    : filter.scope.kind === "saved" && !narrowed
-                      ? "Press the bookmark on any dua to keep it here."
-                      : "Turn off Short only or From the Quran to see them all."}
-                </p>
-                {(searching || narrowed) && (
-                  <button onClick={() => go({ q: "", short: false, quran: false })} className="btn-outline mt-5">
-                    Clear
-                  </button>
-                )}
-              </div>
-            )
-          )}
-          {filter.scope.kind === "one" && !searching && (
-            <button onClick={() => choose({ kind: "all" })} className="btn-quiet mt-5">
-              See all {DUAS.length}
-            </button>
-          )}
-        </main>
-      </div>
-      <DuaPlayerBar onShow={show} />
+        )}
+      </main>
+      {/* From the list of everything the cards are not there yet: go back first. */}
+      <DuaPlayerBar
+        onShow={(id) => {
+          if (!browsing) return show(id);
+          setJump(id);
+          go({});
+        }}
+      />
     </>
   );
 }
@@ -240,81 +338,63 @@ function FollowSound({ onMove }: { onMove: (id: number) => void }) {
 }
 
 function SaidToday({ moment }: { moment: MomentId }) {
+  const t = useT();
   const counts = useDuaCounts();
   const m = getMoment(moment);
   const say = DUAS.filter((d) => m.ids.includes(d.id) && d.kind === "say");
   const done = say.filter((d) => (counts[countKey(moment, d.id)] ?? 0) >= (m.reps?.[d.id] ?? d.rep)).length;
   if (done === 0) return null;
   return (
-    <div className="mt-3">
-      <p className="text-sm font-semibold text-emerald-bright">{done === say.length ? "All said today" : `${done} of ${say.length} said today`}</p>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink/10">
-        <div className="h-full origin-left rounded-full bg-emerald-bright transition-transform duration-500 motion-reduce:transition-none" style={{ transform: `scaleX(${done / say.length})` }} />
+    <div className="mb-3">
+      <p className="text-base text-emerald-bright">{done === say.length ? t("Du har läst alla idag", "All said today") : t(`${done} av ${say.length} lästa idag`, `${done} of ${say.length} said today`)}</p>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/10">
+        <div className="h-full origin-left rounded-full bg-emerald-bright transition-transform duration-[280ms] motion-reduce:transition-none" style={{ transform: `scaleX(${done / say.length})` }} />
       </div>
     </div>
   );
 }
 
-function Picker({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title}>
-      <h2 className="sr-only text-base font-semibold text-ink xl:not-sr-only xl:mb-2 xl:block xl:pl-3">{title}</h2>
-      <div className="no-scrollbar -mx-[var(--gutter)] flex gap-2 overflow-x-auto px-[var(--gutter)] pb-1 xl:mx-0 xl:flex-col xl:gap-0.5 xl:overflow-visible xl:px-0">{children}</div>
-    </section>
-  );
+function Heading({ children }: { children: React.ReactNode }) {
+  return <h2 className="font-serif text-[1.65rem] leading-tight text-ink lg:text-[2rem]">{children}</h2>;
 }
 
-function Choice({ on, now, icon, onClick, children }: { on: boolean; now?: boolean; icon?: IconName; onClick: () => void; children: React.ReactNode }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  // On a phone the row scrolls sideways: what fits right now stands first, and
-  // the chosen one is brought into view.
-  useEffect(() => {
-    const el = ref.current;
-    const row = el?.parentElement;
-    if (!on || !el || !row || row.scrollWidth <= row.clientWidth) return;
-    row.scrollTo({ left: el.offsetLeft - row.offsetLeft - 24 });
-  }, [on, now]);
+function Row({ icon, sub, onClick, children }: { icon?: IconName; sub?: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button
-      ref={ref}
-      onClick={onClick}
-      aria-pressed={on}
-      className={`${now ? (on ? "-order-2 xl:order-none" : "-order-1 xl:order-none") : ""} flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl px-4 text-base font-semibold transition-colors xl:w-full xl:px-3 xl:text-left ${
-        on ? "bg-emerald text-white" : "bg-surface text-ink ring-1 ring-inset ring-ink/10 hover:ring-emerald/50 xl:bg-transparent xl:ring-0 xl:hover:bg-ink/5"
-      }`}
-    >
-      {icon && <Icon name={icon} className={`h-5 w-5 shrink-0 ${on ? "" : "text-emerald-bright"}`} />}
-      <span className="xl:flex-1">{children}</span>
-      {now && <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${on ? "bg-black/25" : "bg-gold/30 text-ink"}`}>Now</span>}
-    </button>
+    <li className="border-b border-ink/10">
+      <button onClick={onClick} className="press flex h-full min-h-16 w-full items-center gap-4 py-2 text-left">
+        {icon && <Icon name={icon} className="h-[26px] w-[26px] text-emerald-bright" />}
+        <span className="min-w-0 flex-1 text-[19px] leading-snug">
+          {children}
+          {sub && <span className="block text-sm text-ink/70">{sub}</span>}
+        </span>
+        <Icon name="chevron" className="h-6 w-6 text-ink/70" />
+      </button>
+    </li>
   );
 }
 
 function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button
-      onClick={onClick}
-      aria-pressed={on}
-      className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[0.95rem] font-semibold transition-colors ${on ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/35"}`}
-    >
-      {on && <Icon name="check" className="h-4 w-4" />}
+    <button onClick={onClick} aria-pressed={on} className="choice gap-2">
+      {on && <Icon name="check" className="h-5 w-5" />}
       {children}
     </button>
   );
 }
 
 function SearchField({ value, onChange }: { value: string; onChange: (q: string) => void }) {
+  const t = useT();
   return (
-    <div className="relative w-[min(56vw,26rem)] shrink-0">
-      <Icon name="search" className="pointer-events-none absolute left-3 top-3 h-6 w-6 text-ink/70" />
+    <div className="relative min-w-0 lg:flex-1">
+      <Icon name="search" className="pointer-events-none absolute left-4 top-[17px] h-6 w-6 text-ink/70" />
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Search"
-        aria-label="Search the duas in English, Swedish, Arabic or transliteration"
+        placeholder={t("Sök dua", "Search duas")}
+        aria-label={t("Sök dua på svenska, engelska, arabiska eller med uttal", "Search the duas in English, Swedish, Arabic or transliteration")}
         autoComplete="off"
-        className="h-12 w-full rounded-full border border-ink/15 bg-surface pl-11 pr-4 text-base font-normal text-ink placeholder:text-ink/70 focus:border-emerald focus:outline-none"
+        className="h-[58px] w-full rounded-2xl border border-ink/20 bg-surface pl-12 pr-4 text-lg text-ink placeholder:text-ink/70 focus:border-emerald focus:outline-none"
       />
     </div>
   );

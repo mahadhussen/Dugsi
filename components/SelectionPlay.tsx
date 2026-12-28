@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { repeatRange } from "@/lib/listen-engine";
 import { getSelectedReciterId } from "@/lib/reciter-store";
 import { setReciter as setListenReciter } from "@/lib/listen-engine";
+import { useT } from "@/lib/i18n";
+import { Icon } from "./Icon";
 
 interface Picked {
   surah: number;
@@ -25,6 +27,7 @@ function svOf(node: Node | null): [number, number] | null {
  * selection is turned into whole verses: that is what the recordings know.
  */
 export default function SelectionPlay() {
+  const t = useT();
   const [picked, setPicked] = useState<Picked | null>(null);
 
   useEffect(() => {
@@ -48,18 +51,20 @@ export default function SelectionPlay() {
     document.getSelection()?.removeAllRanges();
     setPicked(null);
   };
-  const label = picked.from === picked.to ? `verse ${picked.from}` : `verses ${picked.from}–${picked.to}`;
+  const { from, to } = picked;
+  const label = from === to ? t(`Lyssna på vers ${from}`, `Listen to verse ${from}`) : t(`Lyssna på vers ${from} till ${to}`, `Listen to verses ${from} to ${to}`);
   return (
-    <div className="fixed inset-x-0 top-[4.75rem] z-40 flex justify-center px-3" role="dialog" aria-label="Hear the marked verses">
-      <div className="flex items-center gap-2 rounded-full border border-emerald/30 bg-surface px-2 py-1.5">
-        <button onClick={() => play(1)} className="rounded-full bg-emerald px-3 py-1.5 text-sm font-semibold text-white">
-          ▶ Hear {label}
+    <div className="fixed inset-x-0 top-[4.75rem] z-40 flex justify-center px-3" role="dialog" aria-label={t("Lyssna på markerade verser", "Hear the marked verses")}>
+      <div className="flex flex-wrap justify-center gap-2 rounded-2xl border border-ink/20 bg-surface p-2">
+        <button onClick={() => play(1)} className="btn-primary px-4">
+          <Icon name="play" className="h-5 w-5" />
+          {label}
         </button>
-        <button onClick={() => play(3)} className="rounded-full px-3 py-1.5 text-sm font-semibold text-emerald-bright ring-2 ring-emerald-bright/40">
-          ×3
+        <button onClick={() => play(3)} className="btn-outline px-4">
+          <Icon name="repeat" className="h-5 w-5" />
+          {t("Tre gånger", "Three times")}
         </button>
       </div>
     </div>
   );
 }
-

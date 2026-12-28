@@ -52,3 +52,12 @@ export const VOWELS_MEASURED =
   `In ${EVERYDAY.clips.count} clips from a public set of recitation mistakes, ones in which a listener had marked no mistake, it called ${EVERYDAY.clips.alarms} of ${thousands(EVERYDAY.clips.words)} words a wrong vowel (${EVERYDAY.clips.alarmsPhone} the way a phone does it), ` +
   `and on ${EVERYDAY.students.count} students' recordings of one verse ${EVERYDAY.students.alarms} of ${thousands(EVERYDAY.students.words)}; nobody has listened again to hear which of these were slips. ` +
   `It has not been measured on children, or on a person reciting to the app in a room.`;
+
+/** VOWELS_MEASURED in Swedish: the same numbers and the same limits. */
+export const VOWELS_MEASURED_SV =
+  `Mätt i december 2026 genom att köra appens motor på inspelningar, utanför webbläsaren: på ${UNSEEN_VOICES.length} reciterare som vokalmodellen inte tränats på ` +
+  `(${Math.round(sum("minutes"))} minuter, ${thousands(sum("words"))} ord) sa den att ${sum("alarms")} rätt ord hade fel vokal. ` +
+  `Av ${MISTAKES.clips} avsiktliga vokalfel lästa av en datorröst visade den ${MISTAKES.computer} (${MISTAKES.phone} på det sätt en telefon gör det). ` +
+  `I ${EVERYDAY.clips.count} klipp ur en öppen samling av läsfel, där en lyssnare inte hade markerat något fel, sa den att ${EVERYDAY.clips.alarms} av ${thousands(EVERYDAY.clips.words)} ord hade fel vokal (${EVERYDAY.clips.alarmsPhone} på det sätt en telefon gör det), ` +
+  `och på ${EVERYDAY.students.count} elevers inspelningar av en vers ${EVERYDAY.students.alarms} av ${thousands(EVERYDAY.students.words)}. Ingen har lyssnat igen för att höra vilka av dem som var fel. ` +
+  `Den har inte mätts på barn, eller på någon som läser för appen i ett rum.`;

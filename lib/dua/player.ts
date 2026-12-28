@@ -3,8 +3,10 @@
 // element play on its own after the listener has pressed play on it once.
 
 import { useSyncExternalStore } from "react";
-import { getDua, duaAudioUrl, textOf } from "./index";
+import { chapterOf, getDua, duaAudioUrl, textOf } from "./index";
+import { chapterName } from "./names";
 import { pause as pauseListening } from "../listen-engine";
+import { readSettings } from "../settings";
 import { claimSound } from "../sound-focus";
 
 export interface DuaTrack {
@@ -112,7 +114,8 @@ function start(i: number): void {
   };
   if (a.readyState >= 1) go();
   else if (clip[0] > 0) a.addEventListener("loadedmetadata", go, { once: true });
-  announce(text.name, i);
+  const { lang } = readSettings();
+  announce(lang === "en" ? text.name : chapterName(chapterOf(dua), lang), i);
   play(a);
 }
 

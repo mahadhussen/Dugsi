@@ -31,12 +31,12 @@ test("the formula gives the known values", () => {
 });
 
 test("faded text can be read on every background of the app, light and dark", () => {
-  const seen = new Set<string>();
+  let seen = 0;
   for (const file of files) {
     for (const m of readFileSync(file, "utf8").matchAll(/(?<![\w-])text-(ink|paper-ink)\/(\d+)/g)) {
       const [use, name, percent] = m;
-      seen.add(use);
-      const backs = name === "ink" ? ["shell", "surface", "surface-2"] : ["paper", "surface"];
+      seen++;
+      const backs = name === "ink" ? ["shell", "surface", "surface-2", "paper-deep"] : ["paper", "surface"];
       for (const dark of [false, true])
         for (const back of backs) {
           const b = token(back, dark);
@@ -45,7 +45,8 @@ test("faded text can be read on every background of the app, light and dark", ()
         }
     }
   }
-  assert.ok(seen.size > 2);
+  // The scan finds them: secondary text is on nearly every screen.
+  assert.ok(seen > 50);
 });
 
 /** A verdict colour, written as a hex value. */

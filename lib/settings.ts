@@ -64,7 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   checkTajweed: true,
   munfasil: 2,
   autoStop: false,
-  showTranslation: false,
+  showTranslation: true,
   showTranslit: false,
   translationLang: "sv",
   duaTranslit: true,
@@ -95,6 +95,12 @@ function storage(): Storage | null {
 
 function sanitize(x: Partial<Settings> | null | undefined): Settings {
   const s = { ...DEFAULT_SETTINGS, ...(x ?? {}) };
+  // Kept from before the app spoke Swedish and showed the meaning beside the
+  // page: these two were then the defaults of the time, not somebody's choice.
+  if (x && x.lang === undefined) {
+    s.showTranslation = true;
+    if (s.translationLang === "en") s.translationLang = "sv";
+  }
   const num = (v: unknown, d: number, lo: number, hi: number) =>
     typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
   return {

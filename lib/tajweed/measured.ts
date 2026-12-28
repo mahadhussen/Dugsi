@@ -49,3 +49,15 @@ export const TAJWEED_MEASURED =
 
 /** Said wherever the limits are listed. The edge rule: lib/tajweed/piece.ts. */
 export const TAJWEED_EDGES = "The first and last word of a verse are mostly judged only when you pause for about a second between verses.";
+
+/** TAJWEED_MEASURED in Swedish: the same numbers and the same limits. */
+export const TAJWEED_MEASURED_SV =
+  `Mätt i december 2026 genom att köra appens motor på inspelningar, utanför webbläsaren. Den missar de flesta fel: på ${STUDENTS.recordings} elevers inspelningar av en vers, bedömda av en expert, ` +
+  `hittade den ${madd_munfasil.caught} av ${madd_munfasil.slips} för korta munfaṣil madd, ${qalqalah.caught} av ${qalqalah.slips} uteblivna qalqalah, ${ikhfa.caught} av ${ikhfa.slips} tydliga noon där det ska vara ikhfāʾ ` +
+  `och ${madd_natural.caught} av ${madd_natural.slips} för korta naturliga madd, med ${falseOnes} anmärkning på något som var rätt. ` +
+  `På ${UNSEEN_RECITERS.readers} reciterare som den inte är känd för att ha tränats på (${UNSEEN_RECITERS.minutes} minuter) anmärkte den på ${UNSEEN_RECITERS.flagged} av ${thousands(UNSEEN_RECITERS.places)} ställen, ` +
+  `och på ${UNSEEN_RECITERS.munfasil.flagged} av ${UNSEEN_RECITERS.munfasil.places} munfaṣil madd, alla i en och samma reciterares röst. ` +
+  `På ${EVERYDAY_CLIPS.recordings} inspelningar ur en öppen samling av läsfel, i klipp där en lyssnare inte hade markerat något fel, anmärkte den på ${EVERYDAY_CLIPS.flagged} av ${EVERYDAY_CLIPS.places} ställen och på ${EVERYDAY_CLIPS.munfasil.flagged} av ${EVERYDAY_CLIPS.munfasil.places} munfaṣil madd. ${EVERYDAY_CLIPS.unjudged} av de ${EVERYDAY_CLIPS.recordings} fick inget omdöme alls. ` +
+  `Muttaṣil, lāzim, shaddah och idghām har inte mätts på riktiga fel.`;
+
+export const TAJWEED_EDGES_SV = "Första och sista ordet i en vers bedöms oftast bara när du pausar ungefär en sekund mellan verserna.";

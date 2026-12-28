@@ -43,7 +43,8 @@ function buildSurah(raw: RawSurah, table: RuleTable): Surah {
         .split(/\s+/)
         .filter(Boolean)
         .map((t, i): Word => ({ uthmani: t, rules: rulesFor(listed.get(i + 1) ?? [], t) })),
-      translit: v.translit,
+      // The source writes the letter ʿayn as AA.
+      translit: v.translit?.replace(/AA/g, "ʿ"),
       translation: v.translation,
     };
   });

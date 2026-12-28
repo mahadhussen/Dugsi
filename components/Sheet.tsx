@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useT } from "@/lib/i18n";
+import { Icon } from "./Icon";
 
 /** A bottom sheet (a centred dialog on wide screens) with a big title and a
  *  big close button. All the app's pickers and option panels use it. */
 export default function Sheet({ title, onClose, children, tall = true, wide = false }: { title: string; onClose: () => void; children: React.ReactNode; tall?: boolean; wide?: boolean }) {
+  const t = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -37,12 +40,12 @@ export default function Sheet({ title, onClose, children, tall = true, wide = fa
         aria-label={title}
         onKeyDown={keepIn}
         onClick={(e) => e.stopPropagation()}
-        className={`flex w-full ${wide ? "max-w-lg lg:max-w-5xl" : "max-w-lg"} flex-col overflow-hidden rounded-t-3xl border border-ink/10 bg-surface sm:rounded-2xl ${tall ? "h-[90vh] sm:h-[85vh]" : "max-h-[90vh]"}`}
+        className={`sheet-in flex w-full ${wide ? "max-w-xl lg:max-w-[min(94vw,1800px)]" : "max-w-xl"} flex-col overflow-hidden rounded-t-2xl bg-surface sm:rounded-2xl ${tall ? "h-[92dvh] sm:h-[88dvh]" : "max-h-[92dvh]"}`}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-ink/10 px-4 py-3">
-          <h2 className="text-xl font-semibold text-ink">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="icon-btn text-2xl">
-            ✕
+        <div className="flex items-center justify-between gap-2 border-b border-ink/10 py-2 pl-5 pr-2">
+          <h2 className="font-serif text-[1.65rem] leading-tight text-ink">{title}</h2>
+          <button onClick={onClose} aria-label={t("Stäng", "Close")} className="icon-btn">
+            <Icon name="close" />
           </button>
         </div>
         {children}

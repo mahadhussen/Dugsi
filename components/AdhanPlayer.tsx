@@ -81,8 +81,6 @@ export default function AdhanPlayer() {
     void a.play().catch(() => setStatus("error"));
   };
 
-  const current = getAdhan(id);
-
   return (
     <section aria-label={t("Böneutrop", "Adhan")}>
       <div className="flex min-h-[76px] items-center gap-4 border-b border-ink/10 py-3">

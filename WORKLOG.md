@@ -106,6 +106,24 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-28 — Himlen och Boken
+
+Mahad var besviken på hela utseendet. Han valde bland tre färdiga versioner:
+Boken när man läser Koranen, Himlen på startsidan och bönetiderna.
+
+- `SurahView` och dess rullning är borta. En sida i taget (två på bred skärm)
+  och en vers som plats; `lib/quran/book.ts` äger regeln. `lib/quran/verse-at.ts`
+  och dess prov gällde rullningen och är borta med den, `scripts/browser/places.py`
+  ersatt av `book.py`.
+- Lyssna är förval i stället för att recitera: det går utan mikrofon.
+- Betydelsen är på från början, på svenska, också för den som har sparade
+  inställningar från före språkvalet. Egna val efter det rörs inte.
+- Resultatet säger "10 av 11 ord är rätt" i stället för poäng.
+- Fel som proven hittade: versmärkena hade fast storlek, så täta rader stack ut
+  (sidan 585); mätningen nollställde rullningen så att en sökt vers hamnade
+  utanför bild; inställningssidan ritades olika på server och telefon.
+- `react-virtuoso` är borta ur paketen.
+
 ## 2026-12-28 — Naadirs tredje NOT CLEAN på PR 18: skroll uppåt
 
 På vägen upp fastnade rubriken, och därmed platsen och mikrofonen, på en vers som

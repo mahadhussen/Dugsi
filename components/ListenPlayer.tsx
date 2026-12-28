@@ -3,6 +3,10 @@
 import { placeIn } from "@/lib/reader-store";
 import { useReading } from "@/lib/reading-store";
 import { switchMode } from "@/lib/switch-mode";
+import { useT } from "@/lib/i18n";
+import { Icon } from "./Icon";
+import { Group, Choices, Row } from "./SettingsParts";
+import ReciterAvatar from "./ReciterAvatar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReciter } from "@/lib/reciter-store";
 import { hasPerAyahAudio } from "@/lib/audio-quran";
@@ -48,12 +52,13 @@ interface Props {
  * can listen to the whole Quran, e.g. while driving. The sound itself is driven
  * by lib/listen-engine.ts, which keeps the next ayah loaded and ready, so there
  * is no pause between verses and none between surahs either. This component is
- * the controls: the buttons, the lock-screen card, and saving a surah to the
- * device so it plays with no network at all.
+ * the two buttons in the bar under the page, and the lock-screen card; the rest
+ * of the controls are ListenOptions, in the sheet.
  */
 export default function ListenPlayer({ surahId, onSurahChange, onWordChange, startVerse }: Props) {
   const { reciter, reciterId } = useReciter();
   const listen = useListen();
+  const t = useT();
   const meta = surahMeta(surahId)!;
   const ayahCount = meta.ayahCount;
   const verse = listen.at.surah === surahId ? listen.at.verse : 1;
@@ -75,10 +80,11 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
   // Opening the player lines the recitation up with the page on screen — the
   // engine may still be sitting where a previous visit left it — and closing it
   // stops the sound.
-  const opening = useRef({ surahId, startVerse });
+  // Started by the same tap that opened it, it is already on its way.
+  const opening = useRef({ surahId, startVerse, already: listen.playing && listen.at.surah === surahId });
   useEffect(() => {
-    const { surahId: s, startVerse: v } = opening.current;
-    seek({ surah: s, verse: v ?? placeIn(s) ?? 1 });
+    const { surahId: s, startVerse: v, already } = opening.current;
+    if (!already) seek({ surah: s, verse: v ?? placeIn(s) ?? 1 });
     return () => enginePause();
   }, []);
 
@@ -157,14 +163,14 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: perAyah ? `${meta.transliteration} · verse ${verse} of ${ayahCount}` : `${meta.transliteration} · full surah`,
+        title: perAyah ? `${meta.transliteration}, ${t(`vers ${verse} av ${ayahCount}`, `verse ${verse} of ${ayahCount}`)}` : meta.transliteration,
         artist: reciter.name,
-        album: "Dugsi — Listen to the Quran",
+        album: "Dugsi",
       });
     } catch {
       // Some browsers restrict MediaMetadata — safe to skip.
     }
-  }, [perAyah, meta.transliteration, verse, ayahCount, reciter.name]);
+  }, [perAyah, meta.transliteration, verse, ayahCount, reciter.name, t]);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
@@ -186,139 +192,98 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
     navigator.mediaSession.playbackState = listen.playing ? "playing" : "paused";
   }, [listen.playing]);
 
-  // Per ayah we know exactly where we are; in one long file we follow the clock.
-  const [filePct, setFilePct] = useState(0);
-  useEffect(() => {
-    if (perAyah) return;
-    setFilePct(0);
-    const id = setInterval(() => {
-      const a = liveAudio();
-      const d = a?.duration ?? 0;
-      setFilePct(a && d > 0 && Number.isFinite(d) ? Math.min(100, (a.currentTime / d) * 100) : 0);
-    }, 500);
-    return () => clearInterval(id);
-  }, [perAyah, listen.at.surah]);
-
-  // Repeat: off → this verse (until stopped) → this surah → off.
-  const repeatMode: "off" | "verse" | "surah" = listen.loop ? "verse" : listen.repeat ? "surah" : "off";
-  const cycleRepeat = () => {
-    if (repeatMode === "off") {
-      const at = { surah: surahId, verse };
-      repeatRange(at, at, null);
-    } else if (repeatMode === "verse") {
-      clearLoop();
-      setRepeat(true);
-    } else {
-      setRepeat(false);
-    }
-  };
+  const loading = listen.status === "loading" && listen.playing;
   const loop = listen.loop;
-  const loopLabel = loop
-    ? loop.times === 1
-      ? ` · reading ${loop.from.verse === loop.to.verse ? "this verse" : `verses ${loop.from.verse}–${loop.to.verse}`}`
-      : loop.from.verse === loop.to.verse
-      ? ` · repeating this verse${loop.times ? ` (${loop.done + 1}/${loop.times})` : ""}`
-      : ` · repeating verses ${loop.from.verse}–${loop.to.verse}${loop.times ? ` (${loop.done + 1}/${loop.times})` : ""}`
-    : listen.repeat
-      ? " · repeating the surah"
-      : "";
-
-  const progress = perAyah ? (ayahCount > 1 ? ((verse - 1) / (ayahCount - 1)) * 100 : 0) : filePct;
-  const rates = [0.75, 1, 1.25];
-  const nextRate = () => setRate(rates[(rates.indexOf(listen.rate) + 1) % rates.length]);
+  const again = loop && loop.times !== 1 ? (loop.from.verse === loop.to.verse ? t(`Upprepar vers ${loop.from.verse}`, `Repeating verse ${loop.from.verse}`) : t(`Upprepar vers ${loop.from.verse} till ${loop.to.verse}`, `Repeating verses ${loop.from.verse} to ${loop.to.verse}`)) : listen.repeat ? t("Upprepar suran", "Repeating the surah") : null;
 
   return (
-    <div className="sticky bottom-[var(--dock)] z-30">
-      <div className="listen-card card p-3">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            onClick={cycleRepeat}
-            aria-pressed={repeatMode !== "off"}
-            aria-label={repeatMode === "verse" ? "Repeating this verse. Tap to repeat the surah" : repeatMode === "surah" ? "Repeating this surah. Tap to stop repeating" : "Repeat this verse"}
-            title={repeatMode === "verse" ? "Repeating this verse" : repeatMode === "surah" ? "Repeating this surah" : "Repeat"}
-            className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full border transition ${
-              repeatMode !== "off" ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/30"
-            }`}
-          >
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden>
-              <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" />
-            </svg>
-            {repeatMode !== "off" && (
-              <span className="absolute -bottom-1 -right-1 rounded-full bg-gold px-1 text-[10px] font-semibold leading-4 text-white">
-                {repeatMode === "verse" ? "1" : "S"}
-              </span>
-            )}
-          </button>
-
-          <div className="flex items-center gap-3 max-[374px]:gap-0">
-            <button onClick={enginePrev} aria-label={perAyah ? "Previous verse" : "Previous surah"} className="icon-btn h-14 w-14">
-              <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor" aria-hidden>
-                <path d="M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z" />
-              </svg>
-            </button>
-            <button
-              onClick={() => (listen.playing ? enginePause() : enginePlay())}
-              aria-label={listen.playing ? "Pause" : "Play"}
-              className="relative grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full bg-emerald text-white transition hover:brightness-105 active:scale-95"
-            >
-              {/* Loading shows as a ring around the button — the button itself
-                  always stays play/pause, so it never "disappears". */}
-              {listen.status === "loading" && listen.playing && (
-                <span className="pointer-events-none absolute -inset-1 animate-spin rounded-full border-4 border-emerald/20 border-t-emerald" aria-hidden />
-              )}
-              {listen.playing ? (
-                <svg viewBox="0 0 24 24" className="h-10 w-10" fill="currentColor" aria-hidden>
-                  <rect x="6" y="5" width="4" height="14" rx="1" />
-                  <rect x="14" y="5" width="4" height="14" rx="1" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" className="h-10 w-10" fill="currentColor" aria-hidden>
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              )}
-            </button>
-            <button onClick={engineNext} aria-label={perAyah ? "Next verse" : "Next surah"} className="icon-btn h-14 w-14">
-              <svg viewBox="0 0 24 24" className="h-8 w-8" fill="currentColor" aria-hidden>
-                <path d="M16 6h2v12h-2V6zM6 6l8.5 6L6 18V6z" />
-              </svg>
-            </button>
-          </div>
-
-          <button
-            onClick={nextRate}
-            aria-label={`Speed ${listen.rate}, tap to change`}
-            className={`h-12 w-14 shrink-0 rounded-full border text-sm font-semibold transition ${
-              listen.rate !== 1 ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/30"
-            }`}
-          >
-            {listen.rate}×
-          </button>
-        </div>
-
-        <p className="mt-2 text-center text-sm font-semibold text-ink/70">
-          {listen.status === "error"
-            ? "Couldn't load the audio. Tap play to try again, or pick another Sheikh."
-            : listen.playing
-              ? perAyah
-                ? `Verse ${verse} of ${ayahCount}${loopLabel}${listen.status === "loading" ? " · loading…" : ""}`
-                : `Reciting ${meta.transliteration}${listen.repeat ? " · repeating" : ""}${listen.status === "loading" ? " · loading…" : ""}`
-              : `Tap play to hear ${reciter.name} recite ${meta.transliteration}`}
+    <>
+      {listen.status === "error" ? (
+        <p role="alert" className="book-note text-bad">
+          {t("Ljudet gick inte att hämta. Tryck på Lyssna igen eller välj en annan röst.", "The sound could not be fetched. Press Listen again, or choose another voice.")}
         </p>
-        <div className="listen-bar mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
-          <div className="h-full rounded-full bg-emerald transition-[width] duration-300" style={{ width: `${progress}%` }} />
-        </div>
-
-        {/* The switch at the top of the page is far away in a long surah, and
-            going up there to press it would lose the place. */}
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <button onClick={() => switchMode("recite", true)} className="-my-2 py-2 text-sm font-semibold text-ink/70 underline underline-offset-2 hover:text-ink">
-            Recite from here
+      ) : again && listen.playing ? (
+        <p className="book-note">
+          {again}
+          {loop?.times ? ` (${loop.done + 1}/${loop.times})` : ""}
+          <button
+            onClick={() => {
+              clearLoop();
+              setRepeat(false);
+            }}
+            className="ml-3 min-h-12 px-2 text-emerald-bright underline underline-offset-4"
+          >
+            {t("Sluta", "Stop")}
           </button>
-          {perAyah && <RepeatPassage surahId={surahId} ayahCount={ayahCount} current={verse} />}
+        </p>
+      ) : null}
+      <button onClick={() => (listen.playing ? enginePause() : enginePlay())} className="btn-primary min-w-0 flex-1" aria-busy={loading}>
+        {loading ? <span aria-hidden className="h-6 w-6 shrink-0 animate-spin rounded-full border-[3px] border-white/40 border-t-white" /> : <Icon name={listen.playing ? "pause" : "play"} />}
+        {listen.playing ? t("Pausa", "Pause") : t("Lyssna", "Listen")}
+      </button>
+      <button onClick={() => switchMode("recite", true)} className="btn-outline min-w-0 flex-1">
+        <Icon name="mic" />
+        {t("Läs själv", "Recite")}
+      </button>
+    </>
+  );
+}
+
+/** The voice, the pace, repeating, and keeping the surah on the device. */
+export function ListenOptions({ surahId, onVoice }: { surahId: number; onVoice: () => void }) {
+  const t = useT();
+  const { reciter, reciterId } = useReciter();
+  const listen = useListen();
+  const ayahCount = surahMeta(surahId)!.ayahCount;
+  const verse = listen.at.surah === surahId ? listen.at.verse : 1;
+  const byVerse = listen.mode !== "file" && (listen.mode === "surah" || hasPerAyahAudio(reciter));
+  const repeating = listen.loop && listen.loop.times === null ? "verse" : listen.repeat ? "surah" : "off";
+  const setRepeating = (to: "off" | "verse" | "surah") => {
+    if (to !== "verse") clearLoop();
+    setRepeat(to === "surah");
+    if (to === "verse") repeatRange({ surah: surahId, verse }, { surah: surahId, verse }, null);
+  };
+  return (
+    <Group title={t("Lyssna", "Listen")}>
+      <button onClick={onVoice} className="flex min-h-[72px] w-full items-center gap-4 py-2 text-left">
+        <ReciterAvatar reciter={reciter} size={52} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm text-ink/70">{t("Röst", "Voice")}</span>
+          <span className="block truncate text-lg text-ink">{reciter.name}</span>
+        </span>
+        <Icon name="chevron" />
+      </button>
+      <Row>
+        <div className="flex gap-2">
+          <button onClick={enginePrev} className="btn-quiet flex-1 text-base">
+            <Icon name="prevTrack" />
+            {byVerse ? t("Förra versen", "Last verse") : t("Förra suran", "Last surah")}
+          </button>
+          <button onClick={engineNext} className="btn-quiet flex-1 text-base">
+            {byVerse ? t("Nästa vers", "Next verse") : t("Nästa sura", "Next surah")}
+            <Icon name="nextTrack" />
+          </button>
         </div>
-        <SaveSurah surahId={surahId} reciterId={reciterId} />
-      </div>
-    </div>
+      </Row>
+      <Choices
+        legend={t("Hastighet", "Speed")}
+        value={listen.rate}
+        options={[
+          { id: 0.75, label: t("Långsam", "Slow") },
+          { id: 1, label: t("Vanlig", "Normal") },
+          { id: 1.25, label: t("Snabb", "Fast") },
+        ]}
+        onChange={setRate}
+      />
+      <Choices
+        legend={t("Upprepa", "Repeat")}
+        value={repeating}
+        options={[{ id: "off", label: t("Nej", "No") }, ...(byVerse ? [{ id: "verse" as const, label: t(`Vers ${verse}`, `Verse ${verse}`) }] : []), { id: "surah", label: t("Suran", "The surah") }] as { id: "off" | "verse" | "surah"; label: string }[]}
+        onChange={setRepeating}
+      />
+      {byVerse && <RepeatPassage key={surahId} surahId={surahId} ayahCount={ayahCount} current={verse} />}
+      <SaveSurah surahId={surahId} reciterId={reciterId} />
+    </Group>
   );
 }
 
@@ -330,6 +295,7 @@ export default function ListenPlayer({ surahId, onSurahChange, onWordChange, sta
  * counts files rather than verses.
  */
 function SaveSurah({ surahId, reciterId }: { surahId: number; reciterId: string }) {
+  const t = useT();
   const [saved, setSaved] = useState<{ done: number; total: number } | null>(null);
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const [refused, setRefused] = useState(false);
@@ -375,36 +341,34 @@ function SaveSurah({ surahId, reciterId }: { surahId: number; reciterId: string 
   };
 
   if (progress) {
-    // One long file gives no honest percentage — only a spinner.
-    const pct = progress.total > 1 ? `${Math.round((progress.done / progress.total) * 100)}%` : "";
+    // One long file gives no honest percentage, only that it is under way.
+    const pct = progress.total > 1 ? ` ${Math.round((progress.done / progress.total) * 100)} %` : "";
     return (
-      <div className="mt-2 flex items-center justify-center gap-2 text-sm font-semibold text-ink/70">
-        <span className="h-4 w-4 animate-spin rounded-full border border-emerald-bright border-t-transparent" />
-        Saving to this device… {pct}
-        <button onClick={() => abort.current?.abort()} className="underline underline-offset-2 hover:text-ink">
-          Stop
-        </button>
-      </div>
+      <Row>
+        <div className="flex items-center gap-3 text-lg">
+          <span aria-hidden className="h-6 w-6 shrink-0 animate-spin rounded-full border-[3px] border-ink/15 border-t-emerald-bright" />
+          <span className="flex-1">{t(`Sparar suran${pct}`, `Saving the surah${pct}`)}</span>
+          <button onClick={() => abort.current?.abort()} className="min-h-12 px-3 text-emerald-bright underline underline-offset-4">
+            {t("Avbryt", "Cancel")}
+          </button>
+        </div>
+      </Row>
     );
   }
-
+  if (refused)
+    return (
+      <Row>
+        <p>{t("Den här inspelningen går bara att lyssna på med internet.", "This recording can only be heard with internet.")}</p>
+      </Row>
+    );
   return (
-    <div className="mt-2 text-center text-sm font-semibold text-ink/70">
-      {done ? (
-        <>
-          <span className="text-emerald-bright">✓ Saved on this device</span>{" "}
-          <button onClick={remove} className="underline underline-offset-2 hover:text-ink">
-            Remove
-          </button>
-        </>
-      ) : refused ? (
-        <span>This recording can only be streamed — it cannot be saved for offline use.</span>
-      ) : (
-        <button onClick={start} className="underline underline-offset-2 hover:text-ink">
-          Save this surah to listen without internet
-        </button>
-      )}
-    </div>
+    <button onClick={done ? remove : start} className="flex min-h-[64px] w-full items-center gap-4 py-3 text-left">
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg text-ink">{done ? t("Sparad på enheten", "Saved on this device") : t("Spara suran på enheten", "Save the surah on this device")}</span>
+        <span className="block text-sm text-ink/70">{done ? t("Tryck för att ta bort den", "Press to remove it") : t("Då går den att lyssna på utan internet", "So it can be heard without internet")}</span>
+      </span>
+      {done && <Icon name="check" className="h-7 w-7 text-emerald-bright" />}
+    </button>
   );
 }
 
@@ -413,63 +377,46 @@ function SaveSurah({ surahId, reciterId }: { surahId: number; reciterId: string 
  * reads just that stretch, then carries on. One verse = from and to the same.
  */
 function RepeatPassage({ surahId, ayahCount, current }: { surahId: number; ayahCount: number; current: number }) {
-  const [open, setOpen] = useState(false);
+  const t = useT();
   const [from, setFrom] = useState(current);
-  const [to, setTo] = useState(current);
-  const [times, setTimes] = useState<number | null>(3);
-  useEffect(() => {
-    if (!open) {
-      setFrom(current);
-      setTo(current);
-    }
-  }, [current, open]);
+  const [to, setTo] = useState(Math.min(ayahCount, current + 2));
+  const [times, setTimes] = useState(3);
   const verses = Array.from({ length: ayahCount }, (_, i) => i + 1);
-  if (!open) {
-    return (
-      <button onClick={() => setOpen(true)} className="-my-2 py-2 text-sm font-semibold text-ink/70 underline underline-offset-2 hover:text-ink">
-        Repeat a passage…
-      </button>
-    );
-  }
-  const sel = "rounded-lg border border-ink/15 bg-surface px-2 py-1 text-sm font-semibold text-ink";
+  const box = "mt-1 h-[58px] w-full rounded-2xl border border-ink/40 bg-surface px-3 text-lg text-ink";
+  const pick = (label: string, value: number, set: (n: number) => void, options: [number, string][]) => (
+    <label className="min-w-0 text-sm text-ink/70">
+      {label}
+      <select className={box} value={value} onChange={(e) => set(Number(e.target.value))}>
+        {options.map(([v, text]) => (
+          <option key={v} value={v}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const numbered = verses.map((v): [number, string] => [v, String(v)]);
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-ink/70">
-      <span>Verses</span>
-      <select aria-label="From verse" className={sel} value={from} onChange={(e) => setFrom(Number(e.target.value))}>
-        {verses.map((v) => (
-          <option key={v} value={v}>
-            {v}
-          </option>
-        ))}
-      </select>
-      <span>to</span>
-      <select aria-label="To verse" className={sel} value={to} onChange={(e) => setTo(Number(e.target.value))}>
-        {verses.map((v) => (
-          <option key={v} value={v}>
-            {v}
-          </option>
-        ))}
-      </select>
-      <select aria-label="How many times" className={sel} value={times ?? 0} onChange={(e) => setTimes(Number(e.target.value) || null)}>
-        {[1, 3, 5, 7, 0].map((n) => (
-          <option key={n} value={n}>
-            {n === 0 ? "until I stop" : `${n}×`}
-          </option>
-        ))}
-      </select>
-      <button
-        onClick={() => {
-          repeatRange({ surah: surahId, verse: Math.min(from, to) }, { surah: surahId, verse: Math.max(from, to) }, times);
-          setOpen(false);
-        }}
-        className="rounded-full bg-emerald px-3 py-1 text-white"
-      >
-        Play
-      </button>
-      <button onClick={() => setOpen(false)} className="px-1 text-ink/70 hover:text-ink">
-        Cancel
-      </button>
-    </div>
+    <details className="group">
+      <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 text-lg text-ink [&::-webkit-details-marker]:hidden">
+        {t("Upprepa några verser", "Repeat a few verses")}
+        <Icon name="down" className="h-7 w-7 transition-transform duration-200 group-open:rotate-180" />
+      </summary>
+      <div className="grid grid-cols-3 gap-2 pb-4">
+        {pick(t("Från vers", "From verse"), from, setFrom, numbered)}
+        {pick(t("Till vers", "To verse"), to, setTo, numbered)}
+        {pick(t("Gånger", "Times"), times, setTimes, [
+          [1, "1"],
+          [3, "3"],
+          [5, "5"],
+          [7, "7"],
+          [0, t("Tills jag slutar", "Until I stop")],
+        ])}
+        <button onClick={() => repeatRange({ surah: surahId, verse: Math.min(from, to) }, { surah: surahId, verse: Math.max(from, to) }, times || null)} className="btn-outline col-span-3">
+          <Icon name="play" />
+          {t("Lyssna på dem", "Hear them")}
+        </button>
+      </div>
+    </details>
   );
 }
-

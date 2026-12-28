@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import type { WordStatus } from "@/lib/align";
 
 /** A word's mark on the page: a judgement, or "reading" (passed while
@@ -38,7 +39,7 @@ export function WordSpan({ text, translit, masked, onReveal, colorClass, status,
   const sp = space ? " " : "";
   if (masked) {
     return (
-      <span className="word word-mask" data-sv={sv} onClick={onReveal} role="button" tabIndex={0} aria-label="Hidden word — tap to reveal">
+      <span className="word word-mask" data-sv={sv} onClick={onReveal} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onReveal?.())} role="button" tabIndex={0} aria-label={t("Gömt ord, tryck för att visa", "Hidden word, tap to show")}>
         {text}
         {sp}
       </span>
@@ -47,7 +48,7 @@ export function WordSpan({ text, translit, masked, onReveal, colorClass, status,
   return (
     <span className={`word ${colorClass ?? ""} ${status ? classOf(status) : ""} ${active ? "word-active" : ""} ${remark ? "word-remark" : ""}`} title={translit} data-sv={sv}>
       {text}
-      {remark && <span className="sr-only"> (tajweed remark)</span>}
+      {remark && <span className="sr-only"> ({t("anmärkning om tajwid", "tajweed remark")})</span>}
       {sp}
     </span>
   );

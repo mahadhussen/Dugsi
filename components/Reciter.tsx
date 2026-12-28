@@ -9,7 +9,11 @@
 // pass over the recording.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import SurahView, { isMaskedSlot } from "./SurahView";
+import BookView from "./BookView";
+import { Choices, Group, Row } from "./SettingsParts";
+import { isMaskedSlot } from "@/lib/hifz";
+import { useT } from "@/lib/i18n";
+import { useReciter } from "@/lib/reciter-store";
 import { isSpeechSupported } from "@/lib/speech/recognizer";
 import type { WordStatus } from "@/lib/align";
 import type { ViewStatus } from "./WordSpan";
@@ -51,9 +55,9 @@ import { tajweedLine, type TajweedMissed } from "@/lib/tajweed/remark";
 import type { SoundWord } from "@/lib/tajweed/sound-text";
 import { pause as pauseListening } from "@/lib/listen-engine";
 import { getReaderPosition } from "@/lib/reader-store";
-import { switchMode } from "@/lib/switch-mode";
+import { listenHere } from "@/lib/switch-mode";
 import { stopVerse } from "@/lib/verse-player";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 import MistakeReview, { HearYourselfButton, type Mistake } from "./MistakeReview";
 import TajweedReview, { type TajweedNote } from "./TajweedReview";
 
@@ -61,21 +65,13 @@ type Phase = "idle" | "recording" | "processing" | "done" | "error" | "unsupport
 
 const AUTO_STOP_MS = 6000;
 
-function MicIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
-      <path d="M12 15a3 3 0 0 0 3-3V7a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Z" fill="currentColor" />
-      <path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export default function Reciter({
   ayat,
   surahNumber,
   trackProgress = false,
   wordOffset = 0,
   onRecordingChange,
+  sheet,
 }: {
   ayat: Ayah[];
   surahNumber: number;
@@ -86,7 +82,11 @@ export default function Reciter({
   wordOffset?: number;
   /** Told when the microphone is on, so nothing else opens or plays over it. */
   onRecordingChange?: (on: boolean) => void;
+  /** Draws the sheet of options, when it is open, with these at the top. */
+  sheet?: (extra: React.ReactNode) => React.ReactNode;
 }) {
+  const t = useT();
+  const { reciterId } = useReciter();
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const settings = useSettings();
@@ -104,9 +104,6 @@ export default function Reciter({
   const [hesitations, setHesitations] = useState<Hesitation[]>([]);
   const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
   const [hifz, setHifz] = useState(0); // 0 = off, 1 some, 2 most, 3 all
-  // The dock's options (hide words, the live line, what is listening) open
-  // on request; the page itself stays free while reciting.
-  const [dockOpen, setDockOpen] = useState(false);
   const [engineTick, setEngineTick] = useState(0);
   const engineRef = useRef<ReciteEngine | null>(null);
   const loggedRef = useRef(false);
@@ -140,7 +137,6 @@ export default function Reciter({
 
   const flatWords = useMemo(() => flattenAyat(ayat), [ayat]);
   const ref = useMemo(() => buildRef(ayat), [ayat]);
-  const textWords = useMemo(() => flatWords.map((f) => f.word), [flatWords]);
 
   const clearRecording = useCallback(() => {
     setRecordingUrl((prev) => {
@@ -291,9 +287,9 @@ export default function Reciter({
     const engine = engineRef.current;
     if (!engine) return;
     setPhase("processing");
-    setProgress("Checking the last verse…");
+    setProgress(t("Lyssnar på det sista", "Checking the last verse"));
     const result = await engine.stop((waiting) =>
-      setProgress(waiting > 1 ? `Checking the last ${waiting} pieces…` : "Checking the last verse…"),
+      setProgress(waiting > 1 ? t(`${waiting} delar kvar`, `${waiting} pieces left`) : t("Lyssnar på det sista", "Checking the last verse")),
     );
     markWhisperFinished();
     setProgress(null);
@@ -316,8 +312,8 @@ export default function Reciter({
     if (!heardSomething) {
       setError(
         result.modelPending
-          ? `The Quran listening model is still downloading (${asr.percent}%). Please recite again in a moment — it only downloads once.`
-          : "We couldn't hear any recitation. Please try again a little closer to the microphone.",
+          ? t(`Koranmodellen hämtas fortfarande (${asr.percent} %). Läs igen om en liten stund. Den hämtas bara en gång.`, `The Quran listening model is still downloading (${asr.percent}%). Recite again in a moment. It only downloads once.`)
+          : t("Vi hörde ingen läsning. Försök igen lite närmare mikrofonen.", "We could not hear any recitation. Try again a little closer to the microphone."),
       );
       setPhase("error");
       return;
@@ -327,7 +323,7 @@ export default function Reciter({
     setTajweed({ report: result.tajweed, missed: ear.allowed ? result.tajweedMissed ?? "sounds" : ear.missed });
     setFeedback(result.verdict);
     setPhase("done");
-  }, [surahNumber, wordOffset, ear.allowed, ear.missed]);
+  }, [surahNumber, wordOffset, ear.allowed, ear.missed, t]);
   const stopRef = useRef(stop);
   stopRef.current = stop;
 
@@ -375,8 +371,8 @@ export default function Reciter({
       markWhisperFinished();
       setError(
         why === "mic-denied"
-          ? "Microphone access was denied. Please allow the mic and try again."
-          : "The microphone could not be started in this browser. Try reloading the page, or another browser.",
+          ? t("Dugsi får inte använda mikrofonen. Tillåt den och försök igen.", "Dugsi may not use the microphone. Allow it and try again.")
+          : t("Mikrofonen gick inte att starta här. Ladda om sidan eller prova en annan webbläsare.", "The microphone could not be started here. Reload the page, or try another browser."),
       );
       setPhase("error");
     }
@@ -393,7 +389,7 @@ export default function Reciter({
       cancelled = true;
     };
   }, [trackProgress, surahNumber, userId]);
-  const handleTopVerseChange = useCallback(
+  const handleTurn = useCallback(
     (verse: number) => {
       if (trackProgress) saveFurthest(userId, surahNumber, verse);
     },
@@ -475,13 +471,13 @@ export default function Reciter({
     const said = new Set(feedback.alignment.words.filter((w) => w.status === "correct" || w.status === "close").map((w) => w.refIndex));
     const report = tajweed.report && onWords(tajweed.report, said);
     return {
-      tajweedSays: tajweedLine(report, tajweed.missed),
+      tajweedSays: tajweedLine(report, tajweed.missed, settings.lang),
       tajweedNotes: (report?.remarks ?? []).map((r) => {
         const fw = flatWords[r.refIndex];
         return { refIndex: r.refIndex, rule: r.rule, counts: r.counts, uthmani: fw?.word.uthmani ?? "", verse: fw?.ayah ?? 1, indexInAyah: fw?.indexInAyah, time: feedback.clips[r.refIndex] };
       }),
     };
-  }, [feedback, tajweed, flatWords]);
+  }, [feedback, tajweed, flatWords, settings.lang]);
   const remarks = useMemo(() => (tajweedNotes.length ? new Set(tajweedNotes.map((n) => n.refIndex)) : undefined), [tajweedNotes]);
 
   // Per-mistake review: "You" replays the reciter's own word from the recording
@@ -599,223 +595,161 @@ export default function Reciter({
     });
   };
 
-  const surahEl = useMemo(
-    () => (
-      <SurahView
+  // The result stands above the page on a phone: bring it into view.
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (phase === "done" && feedback) resultsRef.current?.scrollIntoView({ block: "start" });
+  }, [phase, feedback]);
+
+  const seconds = Math.floor(snap?.seconds ?? 0);
+  const judged = showingLive ? liveStatuses : scored ? statuses : undefined;
+
+  const mine = (
+    <Group title={t("Lära sig utantill", "Learning by heart")}>
+      <Choices
+        legend={t("Göm ord", "Hide words")}
+        hint={t("Tryck på ett gömt ord för att se det", "Press a hidden word to see it")}
+        value={hifz}
+        options={[
+          { id: 0, label: t("Inga", "None") },
+          { id: 1, label: t("Några", "Some") },
+          { id: 2, label: t("Många", "Most") },
+          { id: 3, label: t("Alla", "All") },
+        ]}
+        onChange={setHifz}
+      />
+      {hifz > 0 && (
+        <Row>
+          <div className="flex gap-2">
+            <button onClick={peekWord} className="btn-quiet flex-1 text-base">
+              {t("Visa ett ord", "Show a word")}
+            </button>
+            <button onClick={peekVerse} className="btn-quiet flex-1 text-base">
+              {t("Visa versen", "Show the verse")}
+            </button>
+          </div>
+        </Row>
+      )}
+      {recording && (
+        <Row>
+          <p className="text-lg text-ink">{t("Det här hörs nu", "What is heard now")}</p>
+          <p className="ayah mt-1 text-2xl text-ink" dir="rtl" lang="ar">
+            {snap?.heard || "…"}
+          </p>
+          <LiveTally correct={liveCounts.correct} missing={liveCounts.missing} wrong={liveCounts.wrong} extra={snap?.extras ?? 0} detecting={settings.liveMistakes} />
+        </Row>
+      )}
+      <Row>
+        <EngineStatus
+          model={model}
+          vowelModel={vowelsAllowed ? vowelModel : null}
+          vowelsCrashed={vowelsCrashed && !vowelsAllowed}
+          onRetryVowels={() => {
+            retryVowelsOnPhone();
+            setVowelsCrashed(false);
+            setVowelsAllowed(modelAllowed && vowels.supported());
+          }}
+          ear={ear.allowed ? earModel : null}
+          earCrashed={ear.crashed}
+          onRetryEar={() => {
+            retryOnPhone("tajweed");
+            setEar({ allowed: modelAllowed && settings.checkTajweed && tajweedEar.supported(), eager: false, crashed: false, missed: null });
+          }}
+          allowed={modelAllowed}
+          noGpu={iosNoGpu && settings.quranModel}
+          disabledByCrash={whisperDisabledByCrashes()}
+          onReEnable={() => {
+            reEnableWhisper();
+            setEngineTick((n) => n + 1);
+          }}
+        />
+      </Row>
+    </Group>
+  );
+
+  const note = error ?? (phase === "unsupported" ? t("Mikrofonen går inte att använda här. Öppna Dugsi i Chrome eller Safari för att läsa själv.", "The microphone cannot be used here. Open Dugsi in Chrome or Safari to recite.") : null);
+
+  return (
+    <>
+      <BookView
         ayat={ayat}
         surahNumber={surahNumber}
-        statuses={showingLive ? liveStatuses : scored ? statuses : undefined}
+        statuses={judged}
         remarks={remarks}
         activeIndex={recording ? livePointer : undefined}
-        showTajweed={!showingLive && !scored && settings.showTajweed}
+        strict
+        live={busy}
         maskLevel={hifz}
         initialTopVerse={initialTopVerse}
         resultFrom={phase === "done" && feedback ? startedAt : undefined}
-        onTopVerseChange={handleTopVerseChange}
+        onTurn={handleTurn}
         revealed={revealed}
         onReveal={reveal}
-        bookmarks
-        showTranslation={settings.showTranslation}
-        showTranslit={settings.showTranslit}
-      />
-    ),
-    [
-      revealed,
-      reveal,
-      settings.showTranslation,
-      settings.showTranslit,
-      settings.showTajweed,
-      ayat,
-      surahNumber,
-      showingLive,
-      liveStatuses,
-      statuses,
-      remarks,
-      recording,
-      livePointer,
-      scored,
-      hifz,
-      initialTopVerse,
-      handleTopVerseChange,
-      phase,
-      feedback,
-      startedAt,
-    ],
-  );
-
-  // Results appear above the page: bring them into view when they land. Not
-  // smoothly: the long list measures itself on the way and stops the glide
-  // halfway, with neither the result nor the verse on screen.
-  const resultsRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    if (phase !== "done" || !feedback) return;
-    let ticks = 0;
-    let calm = 0;
-    const show = () => {
-      const el = resultsRef.current;
-      const before = el?.getBoundingClientRect().top;
-      el?.scrollIntoView({ behavior: "auto", block: "start" });
-      calm = before !== undefined && Math.abs(el!.getBoundingClientRect().top - before) < 2 ? calm + 1 : 0;
-      if (calm >= 5 || ++ticks > 40) end();
-    };
-    const timer = window.setInterval(show, 80);
-    const hands = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
-    const end = () => {
-      window.clearInterval(timer);
-      for (const e of hands) window.removeEventListener(e, end);
-    };
-    for (const e of hands) window.addEventListener(e, end, { passive: true });
-    show();
-    return end;
-  }, [phase, feedback]);
-
-  if (phase === "unsupported") {
-    return (
-      <div>
-        <div className="rounded-2xl border border-amber-400/30 bg-amber-400/15 p-4 text-sm text-ink">
-          Your browser can&apos;t use the microphone here. Open Dugsi in <strong>Chrome</strong> or <strong>Safari</strong>{" "}
-          to recite — you can still read the surah below.
-        </div>
-        <div className="mt-4">
-          <SurahView ayat={ayat} surahNumber={surahNumber} showTajweed />
-        </div>
-      </div>
-    );
-  }
-
-  const seconds = Math.floor(snap?.seconds ?? 0);
-
-  return (
-    <div className="space-y-4">
-      {error && <div className="animate-in rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-base font-normal text-ink">{error}</div>}
-
-      {feedback && phase === "done" && (
-        <div ref={resultsRef} data-results className="scroll-mt-20">
-          <ResultsPanel
-            feedback={feedback}
-            onReset={reset}
-            mistakes={mistakes}
-            surahNumber={surahNumber}
-            recordingUrl={recordingUrl ?? undefined}
-            vowelDevice={vowelDevice}
-            tajweedSays={tajweedSays}
-            tajweedNotes={tajweedNotes}
-            hesitations={hesitations.map((h) => ({
-              ...h,
-              word: flatWords[h.beforeRefIndex]?.word.uthmani ?? "",
-              verse: flatWords[h.beforeRefIndex]?.ayah ?? 0,
-            }))}
-          />
-        </div>
-      )}
-
-      {/* The mushaf page */}
-      {surahEl}
-
-      {/* Control dock — a small pill above the tab bar, so the page stays free
-          while reciting; everything else opens from "more". */}
-      <div className="pointer-events-none sticky bottom-[var(--dock)] z-30 flex flex-col items-center gap-2">
-        {dockOpen && (
-          <div className="card animate-in pointer-events-auto w-full max-w-xl p-3">
-            {recording && (
-              <div className="mb-2 px-1 text-center">
-                <p className="ayah truncate text-2xl text-ink/80" dir="rtl">
-                  {snap?.heard || "…"}
-                </p>
-                <LiveTally correct={liveCounts.correct} missing={liveCounts.missing} wrong={liveCounts.wrong} extra={snap?.extras ?? 0} detecting={settings.liveMistakes} />
-              </div>
-            )}
-            <div className="flex items-center justify-between gap-3">
-              <HifzToggle level={hifz} onSelect={setHifz} onPeekWord={peekWord} onPeekVerse={peekVerse} />
+        beside={
+          feedback && phase === "done" ? (
+            <div ref={resultsRef} data-results className="scroll-mt-20">
+              <ResultsPanel
+                feedback={feedback}
+                onReset={reset}
+                mistakes={mistakes}
+                surahNumber={surahNumber}
+                recordingUrl={recordingUrl ?? undefined}
+                vowelDevice={vowelDevice}
+                tajweedSays={tajweedSays}
+                tajweedNotes={tajweedNotes}
+                hesitations={hesitations.map((h) => ({
+                  ...h,
+                  word: flatWords[h.beforeRefIndex]?.word.uthmani ?? "",
+                  verse: flatWords[h.beforeRefIndex]?.ayah ?? 0,
+                }))}
+              />
             </div>
-            <EngineStatus
-              model={model}
-              vowelModel={vowelsAllowed ? vowelModel : null}
-              vowelsCrashed={vowelsCrashed && !vowelsAllowed}
-              onRetryVowels={() => {
-                retryVowelsOnPhone();
-                setVowelsCrashed(false);
-                setVowelsAllowed(modelAllowed && vowels.supported());
-              }}
-              ear={ear.allowed ? earModel : null}
-              earCrashed={ear.crashed}
-              onRetryEar={() => {
-                retryOnPhone("tajweed");
-                setEar({ allowed: modelAllowed && settings.checkTajweed && tajweedEar.supported(), eager: false, crashed: false, missed: null });
-              }}
-              allowed={modelAllowed}
-              noGpu={iosNoGpu && settings.quranModel}
-              disabledByCrash={whisperDisabledByCrashes()}
-              onReEnable={() => {
-                reEnableWhisper();
-                setEngineTick((t) => t + 1);
-              }}
-            />
-          </div>
-        )}
-        <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-surface/90 py-1.5 pl-1.5 pr-2 ring-1 ring-ink/10 backdrop-blur">
-          {recording ? (
-            <button onClick={() => void stop()} className="relative grid h-14 w-14 shrink-0 place-items-center" aria-label="Stop reciting">
+          ) : undefined
+        }
+      >
+        {note ? (
+          <p role="alert" className="book-note">
+            {note}
+          </p>
+        ) : phase === "idle" && modelAllowed && model.status === "loading" ? (
+          <p className="book-note">{t(`Gör sig redo att lyssna, ${model.percent} %`, `Getting ready to listen, ${model.percent}%`)}</p>
+        ) : null}
+        {recording ? (
+          <>
+            <button onClick={() => void stop()} className="btn relative min-w-0 flex-[2] bg-[#b3261e] text-white">
               <VoiceRing engineRef={engineRef} />
-              <span className="relative grid h-12 w-12 place-items-center rounded-full bg-red-600 text-white transition active:scale-95">
-                <span className="h-5 w-5 rounded-md bg-white" />
-              </span>
+              <span aria-hidden className="relative h-5 w-5 rounded bg-white" />
+              <span className="relative">{t("Klar", "Done")}</span>
+              <span className="relative tabular-nums">{formatTime(seconds)}</span>
             </button>
-          ) : (
-            <button
-              onClick={() => void start()}
-              disabled={phase === "processing"}
-              className="group relative grid h-14 w-14 shrink-0 place-items-center disabled:opacity-60"
-              aria-label="Start reciting"
-            >
-              <span className="relative grid h-12 w-12 place-items-center rounded-full bg-emerald text-white transition group-active:scale-95">
-                {phase === "processing" ? (
-                  <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-white/40 border-t-white" />
-                ) : (
-                  <MicIcon className="h-7 w-7" />
-                )}
-              </span>
-            </button>
-          )}
-          <span className="min-w-[4.5rem] text-sm font-semibold text-ink/70">
-            {recording ? (
-              <span className="inline-flex items-center gap-1.5 text-ink">
-                <span className="rec-dot h-2 w-2 rounded-full bg-red-500" />
-                {formatTime(seconds)}
-              </span>
-            ) : phase === "processing" ? (
-              (progress ?? "Checking…")
-            ) : model.status === "loading" && modelAllowed ? (
-              `Model ${model.percent}%`
-            ) : phase === "done" || phase === "error" ? (
-              "Recite again"
-            ) : (
-              "Recite"
+            {hifz > 0 && (
+              <button onClick={peekWord} className="btn-quiet min-w-0 flex-1">
+                {t("Visa ord", "Show word")}
+              </button>
             )}
-          </span>
-          {!recording && phase !== "processing" && (
-            <button
-              onClick={() => switchMode("listen", true)}
-              className="grid h-11 w-11 place-items-center rounded-full text-ink/70 transition hover:bg-ink/5"
-              aria-label="Switch to listening"
-              title="Switch to listening"
-            >
-              <Icon name="play" className="h-6 w-6" />
-            </button>
-          )}
-          <button
-            onClick={() => setDockOpen((o) => !o)}
-            className="grid h-9 w-9 place-items-center rounded-full text-ink/70 transition hover:bg-ink/5"
-            aria-label={dockOpen ? "Hide options" : "More options"}
-            aria-expanded={dockOpen}
-          >
-            <svg viewBox="0 0 24 24" className={`h-5 w-5 transition-transform ${dockOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-              <path d="M6 15l6-6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+          </>
+        ) : phase === "processing" ? (
+          <button disabled className="btn-primary min-w-0 flex-1 !opacity-100">
+            <span aria-hidden className="h-6 w-6 shrink-0 animate-spin rounded-full border-[3px] border-white/40 border-t-white" />
+            {progress ?? t("Lyssnar klart", "Checking")}
           </button>
-        </div>
-      </div>
-    </div>
+        ) : (
+          <>
+            <button onClick={() => listenHere(reciterId)} className="btn-outline min-w-0 flex-1">
+              <Icon name="play" />
+              {t("Lyssna", "Listen")}
+            </button>
+            {phase !== "unsupported" && (
+              <button onClick={() => void start()} className="btn-primary min-w-0 flex-1">
+                <Icon name="mic" />
+                {phase === "done" || phase === "error" ? t("Läs igen", "Again") : t("Börja läsa", "Start")}
+              </button>
+            )}
+          </>
+        )}
+      </BookView>
+      {sheet?.(mine)}
+    </>
   );
 }
 
@@ -849,66 +783,65 @@ function EngineStatus({
   disabledByCrash: boolean;
   onReEnable: () => void;
 }) {
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
-  if (!hydrated) return <p className="mt-2 h-4" />;
-  let text: React.ReactNode;
+  const t = useT();
+  const { lang } = useSettings();
+  let text: string;
   if (disabledByCrash) {
-    text = (
-      <>
-        Listening via your browser — the Quran model is off after a crash on this device.{" "}
-        <button onClick={onReEnable} className="font-normal text-emerald-bright underline underline-offset-2">
-          Try it again
-        </button>
-      </>
-    );
+    text = t("Webbläsaren lyssnar. Koranmodellen stängdes av efter en krasch på den här enheten.", "Your browser listens. The Quran model is off after a crash on this device.");
   } else if (noGpu) {
-    text = "This iPhone's browser can't run the Quran model yet (it needs WebGPU, in iOS 26 and later), so its speech service listens instead and may send audio to Apple.";
+    text = t(
+      "Webbläsaren på den här telefonen klarar inte Koranmodellen än (den behöver WebGPU, som finns från iOS 26). Dess taltjänst lyssnar i stället och kan skicka ljud till Apple.",
+      "This iPhone's browser can't run the Quran model yet (it needs WebGPU, in iOS 26 and later), so its speech service listens instead and may send audio to Apple.",
+    );
   } else if (!allowed) {
-    text = "Listening via your browser's speech service (the Quran model is off in Options; in Chrome the service sends audio to Google).";
+    text = t("Webbläsarens taltjänst lyssnar, för Koranmodellen är av. I Chrome skickar den ljud till Google.", "Your browser's speech service listens, because the Quran model is off. In Chrome it sends audio to Google.");
   } else if (model.status === "ready") {
-    text = `Listening with Tarteel's Quran model on your device${model.device === "webgpu" ? " (graphics chip)" : ""} — your voice stays here.`;
+    text = t("Tarteels Koranmodell lyssnar här på din enhet. Din röst stannar här.", "Tarteel's Quran model listens on your device. Your voice stays here.");
   } else if (model.status === "loading") {
-    text = `Getting the Quran listening model ready… ${model.percent}% (about ${ASR_MODEL.approxMb} MB, only once). Until then your browser's speech service listens — in Chrome it sends audio to Google.`;
+    text = t(
+      `Koranmodellen hämtas, ${model.percent} % (ungefär ${ASR_MODEL.approxMb} MB, bara en gång). Tills dess lyssnar webbläsarens taltjänst, och i Chrome skickar den ljud till Google.`,
+      `Getting the Quran model, ${model.percent}% (about ${ASR_MODEL.approxMb} MB, only once). Until then your browser's speech service listens, and in Chrome it sends audio to Google.`,
+    );
   } else if (model.status === "failed") {
-    text = "The Quran model could not load here, so your browser's speech service listens instead (in Chrome it sends audio to Google).";
+    text = t("Koranmodellen gick inte att hämta här, så webbläsarens taltjänst lyssnar i stället. I Chrome skickar den ljud till Google.", "The Quran model could not load here, so your browser's speech service listens instead. In Chrome it sends audio to Google.");
   } else {
-    text = "Tap the mic to start.";
+    text = t("Koranmodellen hämtas när du börjar läsa.", "The Quran model is fetched when you start.");
   }
   // While the Quran model downloads the browser's speech service listens.
   const quranModel = allowed && !noGpu && !disabledByCrash && model.status === "ready";
-  const vowelText = allowed && model.status === "idle" ? null : vowelStatusLine(quranModel, vowelModel);
+  const vowelText = allowed && model.status === "idle" ? null : vowelStatusLine(quranModel, vowelModel, lang);
+  const again = (onClick: () => void) => (
+    <button onClick={onClick} className="block min-h-12 text-emerald-bright underline underline-offset-4">
+      {t("Prova igen", "Try it again")}
+    </button>
+  );
   return (
-    <>
-      <p className="mt-2 text-center text-xs font-normal text-ink/70">{text}</p>
+    <div className="space-y-2 text-sm text-ink/70">
+      <h3 className="text-lg text-ink">{t("Vem lyssnar?", "Who is listening?")}</h3>
+      <p>{text}</p>
+      {disabledByCrash && again(onReEnable)}
       {vowelsCrashed && (
-        <p className="mt-1 text-center text-xs font-normal text-ink/70">
-          The vowel checker was switched off on this phone: the page reloaded while it ran (too little memory).{" "}
-          <button onClick={onRetryVowels} className="font-normal text-emerald-bright underline underline-offset-2">
-            Try it again
-          </button>
-        </p>
+        <div>
+          <p>{t("Vokalerna kontrolleras inte på den här telefonen: sidan laddades om när det prövades, för minnet tog slut.", "The vowel checker was switched off on this phone: the page reloaded while it ran (too little memory).")}</p>
+          {again(onRetryVowels)}
+        </div>
       )}
-      {vowelText && <p className="mt-1 text-center text-xs font-normal text-ink/70">{vowelText}</p>}
+      {vowelText && <p>{vowelText}</p>}
       {earCrashed && (
-        <p className="mt-1 text-center text-xs font-normal text-ink/70">
-          The tajweed ear was switched off on this phone: the page reloaded while it ran (too little memory).{" "}
-          <button onClick={onRetryEar} className="font-normal text-emerald-bright underline underline-offset-2">
-            Try it again
-          </button>
-        </p>
+        <div>
+          <p>{t("Tajwid kontrolleras inte på den här telefonen: sidan laddades om när det prövades, för minnet tog slut.", "The tajweed ear was switched off on this phone: the page reloaded while it ran (too little memory).")}</p>
+          {again(onRetryEar)}
+        </div>
       )}
-      {quranModel && ear?.status === "ready" && <p className="mt-1 text-center text-xs font-normal text-ink/70">Tajweed is listened for too, and shown after you finish.</p>}
+      {quranModel && ear?.status === "ready" && <p>{t("Tajwid lyssnas också efter och visas när du är klar.", "Tajweed is listened for too, and shown after you finish.")}</p>}
       {quranModel && ear?.status === "loading" && (
-        <p className="mt-1 text-center text-xs font-normal text-ink/70">
-          Getting the tajweed ear ready… {ear.percent}% (about {TAJWEED_MODEL.approxMb} MB, only once).
-        </p>
+        <p>{t(`Tajwidmodellen hämtas, ${ear.percent} % (ungefär ${TAJWEED_MODEL.approxMb} MB, bara en gång).`, `Getting the tajweed model, ${ear.percent}% (about ${TAJWEED_MODEL.approxMb} MB, only once).`)}</p>
       )}
-    </>
+    </div>
   );
 }
 
-/** A ring round the mic that swells with the reciter's voice: seen at once
+/** Light behind the button that grows with the reciter's voice: seen at once
  *  that the voice is heard (and that the microphone is not picking up
  *  anything, when it stays still). Read every frame, outside React state. */
 function VoiceRing({ engineRef }: { engineRef: React.MutableRefObject<ReciteEngine | null> }) {
@@ -918,15 +851,14 @@ function VoiceRing({ engineRef }: { engineRef: React.MutableRefObject<ReciteEngi
     const frame = () => {
       const level = engineRef.current?.level ?? 0;
       if (el.current) {
-        el.current.style.transform = `scale(${1 + level * 0.45})`;
-        el.current.style.opacity = String(0.25 + level * 0.6);
+        el.current.style.transform = `scaleX(${Math.min(1, level * 1.4)})`;
       }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
   }, [engineRef]);
-  return <span ref={el} className="absolute inset-0 rounded-full bg-red-500/50 transition-transform duration-75" aria-hidden />;
+  return <span ref={el} className="absolute inset-0 origin-left rounded-2xl bg-black/25" style={{ transform: "scaleX(0)" }} aria-hidden />;
 }
 
 /** The running tally shown under the live transcript while reciting. */
@@ -943,56 +875,13 @@ function LiveTally({
   extra: number;
   detecting: boolean;
 }) {
+  const t = useT();
   return (
-    <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-semibold">
-      <span className="text-emerald-bright">✓ {correct}</span>
-      {detecting ? (
-        <>
-          <span className={wrong > 0 ? "font-semibold text-gold-soft" : "text-ink/70"}>✗ {wrong} wrong</span>
-          <span className={missing > 0 ? "font-semibold text-ink" : "text-ink/70"}>↷ {missing} skipped</span>
-          <span className={extra > 0 ? "font-semibold text-gold-soft" : "text-ink/70"}>+ {extra} added</span>
-        </>
-      ) : (
-        <span className="text-ink/70">Recite at your own pace.</span>
-      )}
-    </div>
-  );
-}
-
-function HifzToggle({
-  level,
-  onSelect,
-  onPeekWord,
-  onPeekVerse,
-}: {
-  level: number;
-  onSelect: (l: number) => void;
-  onPeekWord: () => void;
-  onPeekVerse: () => void;
-}) {
-  const labels = ["Off", "Some", "Most", "All"];
-  return (
-    <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-      <button
-        onClick={() => onSelect((level + 1) % 4)}
-        className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${
-          level > 0 ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/30"
-        }`}
-        title="Memorise: hide words and reveal them as you recite"
-      >
-        Hide words · {labels[level]}
-      </button>
-      {level > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button onClick={onPeekWord} className="whitespace-nowrap rounded-lg border border-gold/40 px-2 py-1 text-xs font-semibold text-gold-soft hover:bg-gold/10">
-            Show word
-          </button>
-          <button onClick={onPeekVerse} className="whitespace-nowrap rounded-lg border border-gold/40 px-2 py-1 text-xs font-semibold text-gold-soft hover:bg-gold/10">
-            Show verse
-          </button>
-        </div>
-      )}
-    </div>
+    <p className="mt-2 text-sm text-ink/70">
+      {detecting
+        ? t(`${correct} rätt, ${wrong} fel, ${missing} överhoppade, ${extra} extra`, `${correct} right, ${wrong} wrong, ${missing} skipped, ${extra} added`)
+        : t(`${correct} rätt. Läs i din egen takt.`, `${correct} right. Recite at your own pace.`)}
+    </p>
   );
 }
 
@@ -1019,173 +908,130 @@ function ResultsPanel({
   recordingUrl?: string;
   hesitations: (Hesitation & { word: string; verse: number })[];
 }) {
+  const t = useT();
+  const { lang } = useSettings();
   const count = (st: WordStatus) => feedback.alignment.words.filter((w) => w.status === st).length;
-  const vowelLine = vowelResultLine(feedback.vowels, vowelDevice);
+  const vowelLine = vowelResultLine(feedback.vowels, vowelDevice, lang);
 
   // Confidence gate: if we could not hear clearly, never show a score or red
-  // marks — that would tell a correct reciter she failed. Show an honest state.
+  // marks: that would tell a correct reciter they failed. Show an honest state.
   if (!feedback.reliable) {
     return (
-      <div className="animate-in rounded-2xl border border-amber-400/40 bg-amber-400/15 p-5">
-        <h2 className="text-2xl font-semibold text-ink">We could not hear you clearly</h2>
-        <p className="mt-2 text-base font-normal text-ink/70">
-          To avoid marking your recitation wrong by mistake, we are not scoring this attempt. Try again a little closer to
-          the microphone, in a quieter place, and recite at a steady pace.
+      <div className="enter pb-6">
+        <h2 className="font-serif text-3xl text-ink">{t("Vi hörde dig inte tydligt", "We could not hear you clearly")}</h2>
+        <p className="mt-2 text-lg text-ink">
+          {t(
+            "Därför bedömer vi inte den här läsningen, så att inget rätt blir kallat fel. Läs igen lite närmare mikrofonen, där det är tyst, i lugn takt.",
+            "So we are not judging this attempt, rather than call something right wrong. Recite again a little closer to the microphone, where it is quiet, at a steady pace.",
+          )}
         </p>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button onClick={onReset} className="btn-primary">
-            Try again
-          </button>
+        <div className="mt-4 flex flex-wrap gap-3">
           <HearYourselfButton recordingUrl={recordingUrl} />
+          <button onClick={onReset} className="btn-quiet">
+            {t("Stäng", "Close")}
+          </button>
         </div>
-        <details className="mt-4 text-xs text-ink/70">
-          <summary className="cursor-pointer">What we heard</summary>
-          <p className="ayah mt-1 text-lg" dir="rtl">
-            {feedback.transcript || "—"}
-          </p>
-        </details>
+        <Heard text={feedback.transcript || "…"} />
       </div>
     );
   }
 
+  const right = count("correct");
+  const judged = feedback.alignment.words.length - feedback.unclear;
+  const lines: [string, number, string][] = [
+    [t("Rätt", "Right"), right, "text-[color:var(--good)]"],
+    [t("Nästan rätt", "Nearly right"), count("close"), "text-ink"],
+    [t("Öva mer på", "Needs work"), count("wrong"), "text-[color:var(--wrong)]"],
+    [t("Överhoppade", "Skipped"), count("missing"), "text-ink"],
+    [t("Hördes inte", "Not heard"), feedback.unclear, "text-ink"],
+  ];
   return (
-    <div className="animate-in card p-5">
-      <div className="flex items-center gap-4">
-        <ScoreRing score={feedback.score} />
-        <div className="min-w-0">
-          <h2 className="text-2xl font-semibold text-ink">Your recitation</h2>
-          <p className="text-base font-normal text-ink/70">{feedback.summary}</p>
-        </div>
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button onClick={onReset} className="btn-primary">
-          Try again
-        </button>
+    <div className="enter pb-6">
+      <h2 className="font-serif text-3xl text-ink">{t("Din läsning", "Your recitation")}</h2>
+      <p className="mt-1 text-lg text-ink">
+        {judged > 0
+          ? t(`${right} av ${judged} ord är rätt.`, `${right} of ${judged} words are right.`)
+          : t("Det du läste gick inte att hitta i de här verserna. Läs något som syns på sidan.", "What you read could not be found in these verses. Recite something you can see on the page.")}
+      </p>
+      <dl className="mt-3 divide-y divide-ink/10 border-y border-ink/10">
+        {lines.filter(([, n], i) => i === 0 || n > 0).map(([label, n, colour]) => (
+          <div key={label} className="flex min-h-12 items-baseline justify-between gap-4 py-2">
+            <dt className="text-lg text-ink">
+              {label}
+            </dt>
+            <dd className={`font-serif text-2xl ${colour}`}>{n}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 flex flex-wrap gap-3">
         <HearYourselfButton recordingUrl={recordingUrl} />
-      </div>
-
-      <div className="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-        <Stat
-          label="Correct words"
-          value={count("correct")}
-          tone="good"
-          note={count("close") > 0 ? `+ ${count("close")} nearly right` : undefined}
-        />
-        <Stat label="Needs work" value={count("wrong")} tone="warn" />
-        <Stat label="Skipped" value={count("missing")} tone="muted" />
-        <Stat label="Not heard" value={feedback.unclear} tone="muted" />
+        <button onClick={onReset} className="btn-quiet">
+          {t("Stäng", "Close")}
+        </button>
       </div>
 
       {feedback.unclear > 0 && (
-        <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-normal text-ink/70">
-          The grey words with a dashed line are ones we could not hear clearly — noise, a quiet stretch, or the model missing
-          them. They are not counted against you. Recite them again if you like.
+        <p className="mt-4 text-base text-ink/70">
+          {t("Orden med streckad linje hördes inte tydligt. De räknas inte emot dig.", "The words with a dashed line could not be heard clearly. They are not counted against you.")}
         </p>
       )}
-
-      {vowelLine?.short && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm font-normal text-ink/70">{vowelLine.text}</p>}
-
+      {vowelLine?.short && <p className="mt-3 text-base text-ink/70">{vowelLine.text}</p>}
       {feedback.extras.length > 0 && (
-        <p className="mt-2 text-sm font-normal text-ink/70">
-          Words heard that are not in the text:{" "}
-          <span className="font-arabic text-sm text-ink/70" dir="rtl">
-            {feedback.extras.slice(0, 12).join(" · ")}
+        <p className="mt-3 text-base text-ink/70">
+          {t("Ord som hördes men inte står i texten:", "Words heard that are not in the text:")}{" "}
+          <span className="font-arabic text-xl text-ink" dir="rtl" lang="ar">
+            {feedback.extras.slice(0, 12).join("، ")}
           </span>
         </p>
-      )}
-
-      {hesitations.length > 0 && (
-        <div className="mt-4 rounded-xl border border-ink/10 bg-surface p-3 text-sm">
-          <p className="text-xs font-semibold text-ink/70">Hesitations ({hesitations.length})</p>
-          <p className="mt-1 text-sm font-normal text-ink/70">
-            You paused for a while before these words — the places memory is still thin.
-          </p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {hesitations.slice(0, 12).map((h, i) => (
-              <li key={i} className="rounded-lg bg-surface-2 px-2.5 py-1 ring-1 ring-ink/5">
-                <span className="ayah text-lg" dir="rtl">
-                  {h.word}
-                </span>
-                <span className="ml-2 text-xs text-ink/70">
-                  verse {h.verse} · {h.seconds.toFixed(1)} s
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
       )}
 
       <MistakeReview mistakes={mistakes} surahNumber={surahNumber} recordingUrl={recordingUrl} />
 
       {tajweedSays && <TajweedReview line={tajweedSays} notes={tajweedNotes} surahNumber={surahNumber} recordingUrl={recordingUrl} />}
 
-      <details className="mt-4 text-base">
-        <summary className="cursor-pointer font-semibold text-ink/70 transition hover:text-ink/80">What we heard (transcript)</summary>
-        <p className="ayah mt-2 text-xl" dir="rtl">
-          {feedback.transcript}
-        </p>
-        <p className="mt-1 text-xs text-ink/70">
-          Heard by {feedback.engine}. {vowelLine && !vowelLine.short ? `${vowelLine.text} ` : ""}The ending of a word you paused on is
-          not judged. Recognition can still slip — if a word is marked wrong but you said it right, it may
-          be the recogniser, not you. Tap “You” to hear yourself.
-        </p>
-      </details>
+      {hesitations.length > 0 && (
+        <section className="mt-6">
+          <h3 className="font-serif text-2xl text-ink">{t("Här stannade du till", "Where you paused")}</h3>
+          <p className="text-base text-ink/70">{t("Före de här orden var det tyst en stund. Där kan minnet behöva mer övning.", "It was quiet for a while before these words. Memory may need more practice there.")}</p>
+          <ul className="mt-2 divide-y divide-ink/10">
+            {hesitations.slice(0, 12).map((h, i) => (
+              <li key={i} className="flex items-center justify-between gap-4 py-1">
+                <span className="text-base text-ink/70">
+                  {t(`Vers ${h.verse}, ${h.seconds.toFixed(1).replace(".", ",")} sekunder`, `Verse ${h.verse}, ${h.seconds.toFixed(1)} seconds`)}
+                </span>
+                <span className="font-quran text-2xl leading-loose text-ink" dir="rtl" lang="ar">
+                  {h.word}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <Heard text={feedback.transcript}>
+        {t(`Lyssnade: ${feedback.engine}. `, `Heard by ${feedback.engine}. `)}
+        {vowelLine && !vowelLine.short ? `${vowelLine.text} ` : ""}
+        {t(
+          "Slutet på ett ord du stannade på bedöms inte. Lyssnaren kan höra fel. Sa du ett ord rätt och det ändå är markerat, lyssna på dig själv.",
+          "The ending of a word you paused on is not judged. Recognition can still slip: if a word is marked wrong but you said it right, hear yourself.",
+        )}
+      </Heard>
     </div>
   );
 }
 
-function ScoreRing({ score }: { score: number }) {
-  const color = score >= 85 ? "var(--good)" : score >= 60 ? "var(--warn)" : "var(--bad)";
-  const r = 26;
-  const c = 2 * Math.PI * r;
-  const offset = c * (1 - Math.max(0, Math.min(100, score)) / 100);
+function Heard({ text, children }: { text: string; children?: React.ReactNode }) {
+  const t = useT();
   return (
-    <div className="relative h-24 w-24 shrink-0">
-      <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
-        <circle cx="32" cy="32" r={r} fill="none" stroke="var(--track)" strokeWidth="6" />
-        <circle
-          cx="32"
-          cy="32"
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <span className="absolute inset-0 grid place-items-center text-3xl font-semibold" style={{ color: score >= 60 && score < 85 ? "rgb(var(--c-gold-soft))" : color }}>
-        {score}
-      </span>
-    </div>
+    <details className="mt-4">
+      <summary className="flex min-h-12 cursor-pointer items-center text-lg text-emerald-bright">{t("Det här hördes", "What was heard")}</summary>
+      <p className="ayah text-xl text-ink" dir="rtl" lang="ar">
+        {text}
+      </p>
+      {children && <p className="mt-2 text-sm text-ink/70">{children}</p>}
+    </details>
   );
 }
-
-function Stat({
-  label,
-  value,
-  tone,
-  note,
-}: {
-  label: string;
-  value: number;
-  tone: "good" | "bad" | "warn" | "muted";
-  /** A second, smaller line (words that were nearly right). */
-  note?: string;
-}) {
-  const color = tone === "good" ? "var(--good)" : tone === "bad" ? "var(--bad)" : tone === "warn" ? "rgb(var(--c-gold-soft))" : "rgb(var(--c-ink) / 0.7)";
-  return (
-    <div className="rounded-2xl border border-ink/10 bg-surface-2 p-3 text-center">
-      <div className="text-3xl font-semibold" style={{ color }}>
-        {value}
-      </div>
-      <div className="text-sm font-semibold text-ink/70">{label}</div>
-      {note && <div className="mt-0.5 text-xs font-normal text-ink/70">{note}</div>}
-    </div>
-  );
-}
-
 
 function formatTime(s: number): string {
   const mm = Math.floor(s / 60);

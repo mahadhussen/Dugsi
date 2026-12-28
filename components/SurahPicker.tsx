@@ -2,7 +2,9 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useBookmarks } from "@/lib/bookmarks";
+import { useT, type T } from "@/lib/i18n";
 import { SURAHS } from "@/lib/quran";
+import { pageOf } from "@/lib/quran/layout";
 import { JUZ } from "@/lib/quran/juz";
 import type { Goto, Range, SearchIndex } from "@/lib/quran/search";
 import { TRANSLATIONS, translationOf, type Lang } from "@/lib/quran/translations";
@@ -13,15 +15,10 @@ import Sheet from "./Sheet";
 const PAGE_SIZE = 30;
 const SURAHS_SHOWN = 8;
 type Tab = "surah" | "juz" | "saved";
-const TABS: { id: Tab; label: string }[] = [
-  { id: "surah", label: "Surah" },
-  { id: "juz", label: "Juz" },
-  { id: "saved", label: "Saved" },
-];
 type Open = (surah: number, verse?: number) => void;
 
 const nameOf = (surah: number) => SURAHS[surah - 1].transliteration;
-const ROW = "flex min-h-14 focus-visible:-outline-offset-4 w-full items-center gap-3 border-b border-ink/5 px-4 py-3 text-left transition-colors hover:bg-paper-deep";
+const ROW = "press flex min-h-[64px] w-full items-center gap-4 border-b border-ink/10 py-2 text-left focus-visible:-outline-offset-2";
 
 /** Find anything in the Quran: a surah, a verse, a page, a juz or remembered
  *  words. Opened by the `dugsi:open-picker` event from wherever the surah is
@@ -34,10 +31,11 @@ export default function SurahPicker({ current, onSelect }: { current: number; on
     return () => window.removeEventListener("dugsi:open-picker", onOpen);
   }, []);
 
+  const t = useT();
   if (!open) return null;
   const close = () => setOpen(false);
   return (
-    <Sheet title="Find in the Quran" onClose={close} wide>
+    <Sheet title={t("Sök i Koranen", "Search the Quran")} onClose={close} wide>
       <Finder
         current={current}
         onOpen={(surah, verse) => {
@@ -81,12 +79,21 @@ function useSearch(lang: Lang, wanted: boolean) {
   return { search: engine?.[0] ?? null, index: loaded?.lang === lang ? loaded.index : null, failed, retry: () => setAttempt((n) => n + 1) };
 }
 
-function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
+/** The list of surahs and the search over it: in a sheet while reading, or as
+ *  the page of contents (`page`). */
+export function Finder({ current, onOpen, page = false }: { current: number; onOpen: Open; page?: boolean }) {
+  const t = useT();
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "surah", label: t("Suror", "Surahs") },
+    { id: "juz", label: "Juz" },
+    { id: "saved", label: t("Sparat", "Saved") },
+  ];
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<Tab>("surah");
   const [shown, setShown] = useState(PAGE_SIZE);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const toTop = () => (page ? window.scrollTo({ top: 0 }) : list.current?.scrollTo({ top: 0 }));
   // Which translation is searched; the one being read, until another is picked.
   const reading = useSettings().translationLang;
   const [picked, setPicked] = useState<Lang | null>(null);
@@ -127,10 +134,10 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
-      <div className="border-b border-ink/10 p-3">
-        <div className="relative">
-          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-6 w-6 -translate-y-1/2 text-ink/70" />
+    <div className={page ? "" : "flex min-h-0 flex-1 flex-col"} onKeyDown={onKeyDown}>
+      <div className={page ? "sticky top-[64px] z-20 bg-shell px-[var(--gutter)] pb-2 lg:top-[77px] lg:flex lg:items-start lg:gap-6 lg:pt-5 [@media(max-height:480px)]:static" : "border-b border-ink/10 p-4"}>
+        <div className="relative lg:flex-1">
+          <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2 text-ink/70" />
           <input
             ref={input}
             value={query}
@@ -138,68 +145,68 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
               setQuery(e.target.value);
               setEnter(null);
               setShown(PAGE_SIZE);
-              list.current?.scrollTo({ top: 0 });
+              toTop();
             }}
-            placeholder="Surah, verse, page or words"
-            aria-label="Search the Quran"
+            placeholder={t("Sura, vers, sida eller ord", "Surah, verse, page or words")}
+            aria-label={t("Sök i Koranen", "Search the Quran")}
             enterKeyHint="search"
             autoComplete="off"
-            autoFocus
-            className="h-12 w-full rounded-xl border border-ink/15 bg-surface pl-12 pr-3 text-lg font-normal text-ink outline-none placeholder:text-ink/70 focus:border-emerald"
+            autoFocus={!page}
+            className="h-14 w-full rounded-2xl border border-ink/40 bg-surface pl-[52px] pr-4 text-lg text-ink outline-none placeholder:text-ink/70 focus:border-emerald-bright focus:ring-2 focus:ring-emerald-bright"
           />
         </div>
         {asked === "" && (
-          <div role="tablist" aria-label="Browse" className="mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-ink/10 p-1">
-            {TABS.map((t) => (
+          <div role="tablist" aria-label={t("Visa", "Browse")} className="mt-2 flex gap-7 border-b border-ink/10 lg:mt-0">
+            {tabs.map((x) => (
               <button
-                key={t.id}
+                key={x.id}
                 role="tab"
-                aria-selected={tab === t.id}
+                aria-selected={tab === x.id}
                 onClick={() => {
-                  setTab(t.id);
-                  list.current?.scrollTo({ top: 0 });
+                  setTab(x.id);
+                  toTop();
                 }}
-                className={`h-11 rounded-xl text-lg font-semibold transition-colors ${tab === t.id ? "bg-emerald text-white" : "text-ink/70 hover:bg-ink/5"}`}
+                className={`-mb-px min-h-[54px] min-w-12 border-b-[3px] px-1 text-lg ${tab === x.id ? "border-emerald-bright font-semibold text-emerald-bright" : "border-transparent text-ink/70"}`}
               >
-                {t.label}
+                {x.label}
               </button>
             ))}
           </div>
         )}
         {words && (
-          <div role="group" aria-label="Search the translation in" className="mt-3 grid grid-cols-3 gap-2">
-            {TRANSLATIONS.map((t) => (
+          <div role="group" aria-label={t("Sök i betydelsen på", "Search the meaning in")} className={`mt-2.5 grid grid-cols-3 gap-2 ${page ? "lg:mt-0 lg:min-w-[420px]" : ""}`}>
+            {TRANSLATIONS.map((x) => (
               <button
-                key={t.id}
-                lang={t.id}
-                aria-pressed={lang === t.id}
+                key={x.id}
+                lang={x.id}
+                aria-pressed={lang === x.id}
                 onClick={() => {
-                  setPicked(t.id);
+                  setPicked(x.id);
                   setShown(PAGE_SIZE);
-                  list.current?.scrollTo({ top: 0 });
+                  toTop();
                 }}
-                className={`h-11 rounded-xl border px-2 text-base font-semibold transition-colors ${lang === t.id ? "border-emerald-bright bg-paper-deep text-emerald-bright" : "border-ink/15 text-ink/70 hover:border-ink/30"}`}
+                className="choice min-h-14"
               >
-                {t.label}
+                {x.label}
               </button>
             ))}
           </div>
         )}
       </div>
 
-      <div ref={list} className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={list} className={page ? "px-[var(--gutter)] pb-10" : "min-h-0 flex-1 overflow-y-auto px-4"}>
         {asked === "" ? (
           tab === "surah" ? (
-            <ul className="lg:grid lg:grid-cols-2">
+            <ul className="rows">
               {SURAHS.map((s) => (
                 <SurahRow key={s.id} id={s.id} on={s.id === current} onOpen={onOpen} />
               ))}
             </ul>
           ) : tab === "juz" ? (
-            <ul className="lg:grid lg:grid-cols-2">
+            <ul className="rows">
               {JUZ.map(([surah, ayah], i) => (
                 <li key={i}>
-                  <PlaceRow title={`Juz ${i + 1}`} sub={`Starts at ${nameOf(surah)} ${surah}:${ayah}`} onClick={() => onOpen(surah, ayah)} />
+                  <PlaceRow title={`Juz ${i + 1}`} sub={t(`${nameOf(surah)}, vers ${ayah}`, `${nameOf(surah)}, verse ${ayah}`)} place={pageOf(surah, ayah)} onClick={() => onOpen(surah, ayah)} />
                 </li>
               ))}
             </ul>
@@ -209,46 +216,46 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
         ) : (
           <>
             {(places.length > 0 || named.length > 0) && (
-              <Group title="Go to">
+              <Group title={t("Gå till", "Go to")}>
                 {places.map((g) => (
                   <li key={g.type}>
-                    <PlaceRow {...describe(g)} onClick={() => onOpen(g.surah, g.type === "surah" ? undefined : g.ayah)} />
+                    <PlaceRow {...describe(g, t)} onClick={() => onOpen(g.surah, g.type === "surah" ? undefined : g.ayah)} />
                   </li>
                 ))}
                 {named.map((n) => (
                   <li key={n.title}>
-                    <PlaceRow title={n.title} sub={`${nameOf(n.surah)} ${n.surah}:${n.ayah}`} onClick={() => onOpen(n.surah, n.ayah)} />
+                    <PlaceRow title={n.title} sub={t(`${nameOf(n.surah)}, vers ${n.ayah}`, `${nameOf(n.surah)}, verse ${n.ayah}`)} onClick={() => onOpen(n.surah, n.ayah)} />
                   </li>
                 ))}
               </Group>
             )}
             {surahs.length > 0 && (
-              <Group title="Surahs">
+              <Group title={t("Suror", "Surahs")}>
                 {surahs.slice(0, SURAHS_SHOWN).map((s) => (
                   <SurahRow key={s.id} id={s.id} on={s.id === current} onOpen={onOpen} />
                 ))}
               </Group>
             )}
-            {words && !index && !failed && <Note>Loading the Quran text…</Note>}
+            {words && !index && !failed && <Note>{t("Hämtar Korantexten", "Fetching the Quran text")}</Note>}
             {words && !index && failed && (
               <div role="alert" className="p-6 text-center">
-                <p className="text-base font-normal text-ink">Could not load the Quran text. Check your connection.</p>
+                <p className="text-base font-normal text-ink">{t("Korantexten gick inte att hämta. Kontrollera internet.", "The Quran text could not be fetched. Check the internet.")}</p>
                 <button onClick={retry} className="btn-outline mt-3">
-                  Try again
+                  {t("Försök igen", "Try again")}
                 </button>
               </div>
             )}
             {verses && verses.total > 0 && (
-              <Group title={`${verses.total} ${verses.total === 1 ? "verse" : "verses"}`} live>
+              <Group title={verses.total === 1 ? t("1 vers", "1 verse") : t(`${verses.total} verser`, `${verses.total} verses`)} live>
                 {verses.hits.map(({ row, arabic, translit, translation }) => (
                   <li key={`${row.surah}:${row.ayah}`}>
                     <button
                       data-hit
                       onClick={() => onOpen(row.surah, row.ayah)}
-                      className="block w-full border-b border-ink/5 px-4 py-3 text-left transition-colors hover:bg-paper-deep focus-visible:-outline-offset-4"
+                      className="block w-full border-b border-ink/10 py-4 text-left focus-visible:-outline-offset-2"
                     >
                       <span className="block text-base font-semibold text-emerald-bright">
-                        {nameOf(row.surah)} {row.surah}:{row.ayah}
+                        {nameOf(row.surah)}, {t("vers", "verse")} {row.ayah}
                       </span>
                       <span className="ayah mt-1 block text-right !font-quran text-2xl text-ink" dir="rtl" lang="ar">
                         <Marked text={row.arabic} ranges={arabic} />
@@ -275,98 +282,108 @@ function Finder({ current, onOpen }: { current: number; onOpen: Open }) {
             {verses && verses.total > verses.hits.length && (
               <div className="p-3">
                 <button onClick={() => setShown((n) => n + PAGE_SIZE)} className="btn-quiet w-full">
-                  Show more
+                  {t("Visa fler", "Show more")}
                 </button>
               </div>
             )}
             {nothing && (
               <Note>
-                Nothing found for “{asked}” in the Arabic or in {translationOf(lang).label}. Try another language above.
+                {t(`Inget hittades för ”${asked}” på arabiska eller ${translationOf(lang).label}. Prova ett annat språk ovanför.`, `Nothing found for “${asked}” in the Arabic or in ${translationOf(lang).label}. Try another language above.`)}
               </Note>
             )}
           </>
         )}
       </div>
       {lang !== "en" && asked !== "" && verses && verses.total > 0 && (
-        <p className="border-t border-ink/10 px-4 py-2 text-sm font-normal text-ink/70">Translation: {translationOf(lang).by}</p>
+        <p className="border-t border-ink/10 px-4 py-3 text-sm text-ink/70">{t("Översättning", "Translation")}: {translationOf(lang).by}</p>
       )}
     </div>
   );
 }
 
-function describe(g: Goto): { title: string; sub: string } {
-  const at = `${nameOf(g.surah)} ${g.surah}:${g.ayah}`;
+function describe(g: Goto, t: T): { title: string; sub: string } {
+  const at = t(`${nameOf(g.surah)}, vers ${g.ayah}`, `${nameOf(g.surah)}, verse ${g.ayah}`);
   switch (g.type) {
     case "surah":
-      return { title: `Surah ${g.surah}`, sub: nameOf(g.surah) };
+      return { title: t(`Sura ${g.surah}`, `Surah ${g.surah}`), sub: nameOf(g.surah) };
     case "verse":
-      return { title: `Verse ${g.surah}:${g.ayah}`, sub: nameOf(g.surah) };
+      return { title: t(`Vers ${g.surah}:${g.ayah}`, `Verse ${g.surah}:${g.ayah}`), sub: nameOf(g.surah) };
     case "page":
-      return { title: `Page ${g.page}`, sub: `Starts at ${at}` };
+      return { title: t(`Sida ${g.page}`, `Page ${g.page}`), sub: at };
     case "juz":
-      return { title: `Juz ${g.juz}`, sub: `Starts at ${at}` };
+      return { title: `Juz ${g.juz}`, sub: at };
   }
 }
 
 function Group({ title, live, children }: { title: string; live?: boolean; children: React.ReactNode }) {
   return (
-    <section>
-      <h3 aria-live={live ? "polite" : undefined} className="bg-surface-2 px-4 py-2 text-sm font-semibold text-ink/70">
+    <section className="pt-4">
+      <h2 aria-live={live ? "polite" : undefined} className="font-serif text-2xl text-ink">
         {title}
-      </h3>
-      <ul>{children}</ul>
+      </h2>
+      <ul className="rows">{children}</ul>
     </section>
   );
 }
 
 function Note({ children }: { children: React.ReactNode }) {
   return (
-    <p role="status" className="p-6 text-center text-base font-normal text-ink/70">
+    <p role="status" className="py-10 text-center text-lg text-ink/70">
       {children}
     </p>
   );
 }
 
-function PlaceRow({ title, sub, onClick }: { title: string; sub: string; onClick: () => void }) {
+/** The line of dots that leads the eye to the page number, as in a book. */
+const Dots = () => <span aria-hidden className="mb-1.5 hidden min-w-4 flex-1 self-end border-b-2 border-dotted border-ink/25 min-[375px]:block" />;
+
+function PlaceRow({ title, sub, place, onClick }: { title: string; sub: string; place?: number; onClick: () => void }) {
   return (
     <button data-hit onClick={onClick} className={ROW}>
-      <span className="min-w-0 flex-1">
-        <span className="block text-lg font-semibold text-ink">{title}</span>
-        <span className="block text-sm font-normal text-ink/70">{sub}</span>
+      <span className="min-w-0">
+        <span className="block font-serif text-[1.3rem] leading-snug text-ink">{title}</span>
+        <span className="block truncate text-sm text-ink/70">{sub}</span>
       </span>
-      <Icon name="chevron" className="h-6 w-6 shrink-0 text-ink/70" />
+      {place ? (
+        <>
+          <Dots />
+          <span className="ml-auto shrink-0 font-serif text-xl text-ink min-[375px]:ml-0">{place}</span>
+        </>
+      ) : (
+        <Icon name="chevron" className="ml-auto h-6 w-6 shrink-0 text-ink/70" />
+      )}
     </button>
   );
 }
 
 function SurahRow({ id, on, onOpen }: { id: number; on: boolean; onOpen: Open }) {
+  const t = useT();
   const s = SURAHS[id - 1];
+  const page = pageOf(id, 1);
   return (
     <li>
-      <button data-hit onClick={() => onOpen(s.id)} aria-current={on || undefined} className={`${ROW} ${on ? "bg-paper-deep" : ""}`}>
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-base font-semibold ${on ? "bg-emerald text-white" : "bg-gold/15 text-gold-soft"}`}>
-          {s.id}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-lg font-semibold text-ink">{s.transliteration}</span>
-          <span className="text-sm font-normal text-ink/70">{s.ayahCount} verses</span>
-        </span>
-        <span className="ayah text-2xl text-emerald-bright" dir="rtl" lang="ar">
+      <button data-hit onClick={() => onOpen(s.id)} aria-current={on || undefined} aria-label={t(`Sura ${id}, ${s.transliteration}, sida ${page}`, `Surah ${id}, ${s.transliteration}, page ${page}`)} className={ROW}>
+        <span className="w-8 shrink-0 text-base tabular-nums text-ink/70">{s.id}</span>
+        <span className={`min-w-0 truncate font-serif text-[1.3rem] leading-snug ${on ? "text-emerald-bright underline decoration-1 underline-offset-[6px]" : "text-ink"}`}>{s.transliteration}</span>
+        <Dots />
+        <span className="ml-auto shrink-0 font-arabic text-[1.35rem] leading-none text-ink min-[375px]:ml-0" dir="rtl" lang="ar">
           {s.nameArabic}
         </span>
+        <span className="w-9 shrink-0 text-right font-serif text-xl tabular-nums text-ink">{page}</span>
       </button>
     </li>
   );
 }
 
 function Saved({ onOpen }: { onOpen: Open }) {
+  const t = useT();
   const bookmarks = useBookmarks();
-  if (bookmarks.length === 0) return <Note>No saved verses yet. While reading, tap a verse and choose Save.</Note>;
+  if (bookmarks.length === 0) return <Note>{t("Inget sparat än. Tryck på en vers när du läser och välj Spara.", "Nothing saved yet. Press a verse while reading and choose Save.")}</Note>;
   return (
-    <ul>
+    <ul className="rows">
       {bookmarks.map((b) => (
         <li key={`${b.surah}:${b.verse}`}>
-          <PlaceRow title={`${nameOf(b.surah)} ${b.surah}:${b.verse}`} sub="Saved verse" onClick={() => onOpen(b.surah, b.verse)} />
+          <PlaceRow title={nameOf(b.surah)} sub={t(`Vers ${b.verse}`, `Verse ${b.verse}`)} place={pageOf(b.surah, b.verse)} onClick={() => onOpen(b.surah, b.verse)} />
         </li>
       ))}
     </ul>
@@ -380,7 +397,7 @@ function Marked({ text, ranges }: { text: string; ranges: Range[] }) {
   for (const [start, end] of ranges) {
     out.push(
       text.slice(done, start),
-      <mark key={start} className="rounded bg-gold/30 text-inherit">
+      <mark key={start} className="rounded bg-paper-deep font-semibold text-inherit">
         {text.slice(start, end)}
       </mark>,
     );

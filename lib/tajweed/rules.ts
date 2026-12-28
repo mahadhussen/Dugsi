@@ -8,36 +8,38 @@ export interface RuleMeta {
   /** The same colour for the legend swatch and label. */
   swatch: string;
   description: string;
+  /** The same two texts in Swedish. */
+  sv: { label: string; description: string };
 }
 
 // The colours live in app/globals.css (one set for light, one for dark), so
 // their contrast can be checked from one place (scripts/tajweed-contrast.ts).
-const rule = (id: RuleId, label: string, description: string): RuleMeta => {
+const rule = (id: RuleId, label: string, description: string, svLabel: string, svDescription: string): RuleMeta => {
   const name = `tj-${id.replace(/_/g, "-")}`;
-  return { id, label, color: name, swatch: `rgb(var(--${name}))`, description };
+  return { id, label, color: name, swatch: `rgb(var(--${name}))`, description, sv: { label: svLabel, description: svDescription } };
 };
 
 // Colours loosely follow colour-coded tajweed Mushafs: madd red to rose by
 // length, the nasal family green, qalqalah blue, silent letters grey.
 export const RULES: Record<RuleId, RuleMeta> = {
-  madd_lazim: rule("madd_lazim", "Madd Lāzim", "Obligatory long madd held for 6 counts — as in 'aḍ-ḍāāāllīn' or 'Alif Lām Mīm'."),
-  madd_muttasil: rule("madd_muttasil", "Madd Muttaṣil", "A long vowel before a hamza in the same word (e.g. as-samā’): 4 to 5 counts."),
-  madd_munfasil: rule("madd_munfasil", "Madd Munfaṣil", "A long vowel at the end of a word before a hamza that starts the next (e.g. yā ayyuhā): 4 to 5 counts; two is also a known way of reading."),
-  madd_aarid: rule("madd_aarid", "Madd ‘Āriḍ", "A long vowel before the last letter of a word: 2, 4 or 6 counts when you stop."),
-  madd_natural: rule("madd_natural", "Madd (natural)", "A long vowel held for 2 counts, here where it is written as a small letter. Coloured in Al-Fatiha only."),
-  ghunnah: rule("ghunnah", "Ghunnah", "Nasal sound (~2 counts) on a doubled noon or meem."),
-  ikhfa: rule("ikhfa", "Ikhfā’", "Noon sākin or tanwīn before one of fifteen letters: the noon is hidden, with a nasal sound."),
-  iqlab: rule("iqlab", "Iqlāb", "Noon sākin or tanwīn before bā’ turns into a hidden meem, with a nasal sound."),
-  idgham_ghunnah: rule("idgham_ghunnah", "Idghām with ghunnah", "Noon sākin or tanwīn merges into a following yā’, noon, meem or wāw, with a nasal sound."),
-  idgham: rule("idgham", "Idghām", "A letter merges into the next: noon sākin or tanwīn before lām or rā’ with no nasal sound, and some pairs of close letters (e.g. qad tabayyana)."),
-  ikhfa_shafawi: rule("ikhfa_shafawi", "Ikhfā’ shafawī", "Meem sākin before bā’: hidden on the lips, with a nasal sound."),
-  idgham_shafawi: rule("idgham_shafawi", "Idghām shafawī", "Meem sākin merges into a following meem, with a nasal sound."),
-  lam_jalalah: rule("lam_jalalah", "Lām of Allah", "The lām in the name 'Allah' — heavy after a fatḥa or ḍamma, light after a kasra."),
-  sun_letter: rule("sun_letter", "Sun letter (lām shamsiyya)", "The 'al-' lām is silent; the following letter is doubled (e.g. ar-Raḥmān)."),
-  moon_letter: rule("moon_letter", "Moon letter (lām qamariyya)", "The 'al-' lām is clearly pronounced (e.g. al-Ḥamd)."),
-  qalqalah: rule("qalqalah", "Qalqalah", "A slight echo/bounce on ق\u00a0ط\u00a0ب\u00a0ج\u00a0د when they carry a sukūn or you stop on them."),
-  tafkheem: rule("tafkheem", "Tafkhīm (heavy)", "Emphatic letters (ṣ, ḍ, ṭ, ...) recited full and heavy. Marked in Al-Fatiha."),
-  shaddah: rule("shaddah", "Shaddah", "A doubled consonant — pronounced with stress."),
+  madd_lazim: rule("madd_lazim", "Madd Lāzim", "Obligatory long madd held for 6 counts — as in 'aḍ-ḍāāāllīn' or 'Alif Lām Mīm'.", "Madd Lāzim", "Lång madd som alltid hålls i 6 takter, som i 'aḍ-ḍāāāllīn' eller 'Alif Lām Mīm'."),
+  madd_muttasil: rule("madd_muttasil", "Madd Muttaṣil", "A long vowel before a hamza in the same word (e.g. as-samā’): 4 to 5 counts.", "Madd Muttaṣil", "En lång vokal före en hamza i samma ord (till exempel as-samā’): 4 till 5 takter."),
+  madd_munfasil: rule("madd_munfasil", "Madd Munfaṣil", "A long vowel at the end of a word before a hamza that starts the next (e.g. yā ayyuhā): 4 to 5 counts; two is also a known way of reading.", "Madd Munfaṣil", "En lång vokal sist i ett ord före en hamza som börjar nästa ord (till exempel yā ayyuhā): 4 till 5 takter. Att läsa med två är också ett känt sätt."),
+  madd_aarid: rule("madd_aarid", "Madd ‘Āriḍ", "A long vowel before the last letter of a word: 2, 4 or 6 counts when you stop.", "Madd ‘Āriḍ", "En lång vokal före sista bokstaven i ett ord: 2, 4 eller 6 takter när du stannar."),
+  madd_natural: rule("madd_natural", "Madd (natural)", "A long vowel held for 2 counts, here where it is written as a small letter. Coloured in Al-Fatiha only.", "Madd (naturlig)", "En lång vokal som hålls i 2 takter, här när den skrivs som en liten bokstav. Färgad bara i Al-Fatiha."),
+  ghunnah: rule("ghunnah", "Ghunnah", "Nasal sound (~2 counts) on a doubled noon or meem.", "Ghunnah", "Näsljud (ungefär 2 takter) på ett dubbelt noon eller meem."),
+  ikhfa: rule("ikhfa", "Ikhfā’", "Noon sākin or tanwīn before one of fifteen letters: the noon is hidden, with a nasal sound.", "Ikhfā’", "Noon sākin eller tanwīn före en av femton bokstäver: noon göms, med näsljud."),
+  iqlab: rule("iqlab", "Iqlāb", "Noon sākin or tanwīn before bā’ turns into a hidden meem, with a nasal sound.", "Iqlāb", "Noon sākin eller tanwīn före bā’ blir ett gömt meem, med näsljud."),
+  idgham_ghunnah: rule("idgham_ghunnah", "Idghām with ghunnah", "Noon sākin or tanwīn merges into a following yā’, noon, meem or wāw, with a nasal sound.", "Idghām med ghunnah", "Noon sākin eller tanwīn smälter in i yā’, noon, meem eller wāw efteråt, med näsljud."),
+  idgham: rule("idgham", "Idghām", "A letter merges into the next: noon sākin or tanwīn before lām or rā’ with no nasal sound, and some pairs of close letters (e.g. qad tabayyana).", "Idghām", "En bokstav smälter in i nästa: noon sākin eller tanwīn före lām eller rā’ utan näsljud, och vissa par av närliggande bokstäver (till exempel qad tabayyana)."),
+  ikhfa_shafawi: rule("ikhfa_shafawi", "Ikhfā’ shafawī", "Meem sākin before bā’: hidden on the lips, with a nasal sound.", "Ikhfā’ shafawī", "Meem sākin före bā’: göms på läpparna, med näsljud."),
+  idgham_shafawi: rule("idgham_shafawi", "Idghām shafawī", "Meem sākin merges into a following meem, with a nasal sound.", "Idghām shafawī", "Meem sākin smälter in i ett meem efteråt, med näsljud."),
+  lam_jalalah: rule("lam_jalalah", "Lām of Allah", "The lām in the name 'Allah' — heavy after a fatḥa or ḍamma, light after a kasra.", "Lām i Allah", "Lām i namnet 'Allah': tungt efter fatḥa eller ḍamma, lätt efter kasra."),
+  sun_letter: rule("sun_letter", "Sun letter (lām shamsiyya)", "The 'al-' lām is silent; the following letter is doubled (e.g. ar-Raḥmān).", "Solbokstav (lām shamsiyya)", "Lām i 'al-' är tyst och bokstaven efter dubblas (till exempel ar-Raḥmān)."),
+  moon_letter: rule("moon_letter", "Moon letter (lām qamariyya)", "The 'al-' lām is clearly pronounced (e.g. al-Ḥamd).", "Månbokstav (lām qamariyya)", "Lām i 'al-' uttalas tydligt (till exempel al-Ḥamd)."),
+  qalqalah: rule("qalqalah", "Qalqalah", "A slight echo/bounce on ق\u00a0ط\u00a0ب\u00a0ج\u00a0د when they carry a sukūn or you stop on them.", "Qalqalah", "Ett litet eko eller studs på ق\u00a0ط\u00a0ب\u00a0ج\u00a0د när de har sukūn eller när du stannar på dem."),
+  tafkheem: rule("tafkheem", "Tafkhīm (heavy)", "Emphatic letters (ṣ, ḍ, ṭ, ...) recited full and heavy. Marked in Al-Fatiha.", "Tafkhīm (tung)", "Tunga bokstäver (ṣ, ḍ, ṭ, ...) läses fylligt och tungt. Markerade i Al-Fatiha."),
+  shaddah: rule("shaddah", "Shaddah", "A doubled consonant — pronounced with stress.", "Shaddah", "En dubbel konsonant som uttalas med tryck."),
 };
 
 /** A word takes one colour: that of its first rule in this order. */

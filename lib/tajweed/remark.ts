@@ -1,5 +1,6 @@
 // What the reciter is told about a rule, in words. Pure.
 
+import type { AppLang } from "@/lib/i18n";
 import type { SoundRule } from "./limits";
 import { HELD_BACK } from "./limits";
 import type { TajweedReport } from "./piece";
@@ -21,16 +22,35 @@ export const SOUND_RULES: Record<SoundRule, { label: string; advice: string; lea
   idgham: { label: "Idghām without ghunnah", advice: "let the noon at the end of the word before disappear into this doubled letter" },
 };
 
+const SOUND_RULES_SV: Record<SoundRule, { label: string; advice: string }> = {
+  madd_natural: { label: "Naturlig madd", advice: "håll den långa vokalen i 2 takter" },
+  madd_munfasil: { label: "Madd munfaṣil", advice: "du har valt att hålla den i 4 till 5 takter före hamzan i nästa ord" },
+  madd_muttasil: { label: "Madd muttaṣil", advice: "håll den i 4 till 5 takter före hamzan i samma ord" },
+  madd_lazim: { label: "Madd lāzim", advice: "håll den i 6 takter" },
+  ghunnah: { label: "Ghunnah", advice: "håll näsljudet i ungefär 2 takter" },
+  idgham_ghunnah: { label: "Idghām med ghunnah", advice: "låt noon smälta in i nästa bokstav, med ett näsljud i ungefär 2 takter" },
+  ikhfa: { label: "Ikhfā’", advice: "göm noon och håll näsljudet i ungefär 2 takter" },
+  iqlab: { label: "Iqlāb", advice: "gör noon till ett gömt meem och håll näsljudet i ungefär 2 takter" },
+  ikhfa_shafawi: { label: "Ikhfā’ shafawī", advice: "göm meem lätt på läpparna och håll näsljudet i ungefär 2 takter" },
+  qalqalah: { label: "Qalqalah", advice: "låt bokstaven studsa med ett kort eko" },
+  shaddah: { label: "Shaddah", advice: "tryck på den dubbla bokstaven, den är två bokstäver i en" },
+  idgham: { label: "Idghām utan ghunnah", advice: "låt noon sist i ordet före försvinna in i den här dubbla bokstaven" },
+};
+
+export const soundRuleLabel = (rule: SoundRule, lang: AppLang = "en"): string => (lang === "sv" ? SOUND_RULES_SV : SOUND_RULES)[rule].label;
+
 /** "Madd muttaṣil: hold it for 4 to 5 counts … You held it for about 2."
  *  The number is left out when, rounded, it would satisfy the advice: the
  *  remark then rests on how it sounded, not on the count. */
-export function remarkText(rule: SoundRule, counts: number | null): string {
-  const { advice, least } = SOUND_RULES[rule];
+export function remarkText(rule: SoundRule, counts: number | null, lang: AppLang = "en"): string {
+  const { least } = SOUND_RULES[rule];
+  const { advice } = (lang === "sv" ? SOUND_RULES_SV : SOUND_RULES)[rule];
   const sentence = `${advice[0].toUpperCase()}${advice.slice(1)}.`;
   // Under one count a number says nothing.
   if (counts === null || counts < 0.75 || least === undefined) return sentence;
   const about = Math.max(1, Math.round(counts));
-  return about < least ? `${sentence} You held it for about ${about}.` : sentence;
+  if (about >= least) return sentence;
+  return `${sentence} ${lang === "sv" ? `Du höll den i ungefär ${about}.` : `You held it for about ${about}.`}`;
 }
 
 /** Why nothing was checked, in words the reciter can act on. */
@@ -57,15 +77,29 @@ const MISSED: Record<TajweedMissed, string> = {
   unclear: "Tajweed was not checked in this recitation: it was too short, or not clear enough to judge.",
 };
 
+const MISSED_SV: Record<TajweedMissed, string> = {
+  off: "Tajwid kontrollerades inte: det kräver Koranmodellen som lyssnar, och den är avstängd i inställningarna.",
+  saver: "Tajwid kontrollerades inte: din enhet vill spara data, så modellen laddades inte ner.",
+  sounds: "Tajwid kontrollerades inte den här gången: ljuden för den här suran hade inte hämtats.",
+  browser: "Tajwid kontrollerades inte den här gången: webbläsarens taltjänst lyssnade, och tajwid kräver Koranmodellen.",
+  loading: "Tajwid kontrollerades inte den här gången: modellen laddas fortfarande ner. Det görs bara en gång.",
+  failed: "Tajwid kontrollerades inte: modellen gick inte att hämta eller starta.",
+  late: "Tajwid kontrollerades inte den här gången: kontrollen hann inte klart på den här enheten.",
+  verse: "Tajwid kontrollerades inte: Dugsi kan inte kontrollera den här versen än.",
+  unclear: "Tajwid kontrollerades inte den här gången: det var för kort eller för otydligt för att bedöma.",
+};
+
 /**
  * The line over the remarks. `missed`: why nothing was checked, null when the
  * ear was not asked for. Says in the open when nothing was checked, so silence
  * is never taken for "all right".
  */
-export function tajweedLine(report: TajweedReport | null, missed: TajweedMissed | null): string | null {
+export function tajweedLine(report: TajweedReport | null, missed: TajweedMissed | null, lang: AppLang = "en"): string | null {
   const places = report?.places.length ?? 0;
-  if (!places) return missed && MISSED[missed];
+  if (!places) return missed && (lang === "sv" ? MISSED_SV : MISSED)[missed];
   const n = report!.remarks.length;
+  if (lang === "sv")
+    return `${places} ${places === 1 ? "ställe" : "ställen"} med en tajwidregel kontrollerades. ${n === 0 ? "Inget att anmärka på." : n === 1 ? "Ett att titta på." : `${n} att titta på.`}`;
   return `${places} place${places === 1 ? "" : "s"} with a tajweed rule checked. ${n === 0 ? "Nothing to remark on." : n === 1 ? "One to look at." : `${n} to look at.`}`;
 }
 
