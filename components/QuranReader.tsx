@@ -16,7 +16,7 @@ import { seek, useListen } from "@/lib/listen-engine";
 import { loadSurah, surahMeta, type Surah } from "@/lib/quran";
 import { PAGE_COUNT, pageOf, pageStart, surahStartingOn } from "@/lib/quran/layout";
 import { useReaderPosition } from "@/lib/reader-store";
-import { setReading, useReading, type Reading } from "@/lib/reading-store";
+import { getReading, setReading, useReading, type Reading } from "@/lib/reading-store";
 
 /** The page before its text has come: the same frame, empty, so nothing jumps. */
 const Waiting = () => (
@@ -65,7 +65,7 @@ function applyUrl(): void {
     patch.surah = surah;
     patch.range = from && to && to >= from && m.ayahCount > 10 ? { from, to } : null;
     // Listening has no range of its own: it opens where the range begins.
-    patch.verse = clamp(verse) ?? (mode === "listen" ? patch.range?.from : undefined);
+    patch.verse = clamp(verse) ?? ((patch.mode ?? getReading().mode) === "listen" ? patch.range?.from : undefined);
   }
   if (Object.keys(patch).length) setReading(patch);
 }
@@ -131,10 +131,7 @@ export default function QuranReader() {
     return surah.ayat.filter((a) => a.number >= range.from && a.number <= range.to);
   }, [surah, range, reading.surah]);
 
-  const open = (id: number, verse?: number) => {
-    if (verse) return setReading({ surah: id, verse, range: null });
-    if (id !== reading.surah) setReading({ surah: id, verse: 1 });
-  };
+  const open = (id: number, verse?: number) => setReading({ surah: id, verse: verse ?? 1, range: null });
   // The recitation flowing into the next surah moves the reader with it.
   const followSurah = useCallback((id: number) => setReading({ surah: id, verse: undefined }), []);
 
@@ -155,7 +152,7 @@ export default function QuranReader() {
         sub={
           <>
             {t("Sida", "Page")} {pageNow}
-            {range && reciting && <span>{t(`, övar vers ${range.from} till ${range.to}`, `, practising verses ${range.from} to ${range.to}`)}</span>}
+            {range && reciting && <span>{range.from === range.to ? t(`, övar vers ${range.from}`, `, practising verse ${range.from}`) : t(`, övar vers ${range.from} till ${range.to}`, `, practising verses ${range.from} to ${range.to}`)}</span>}
           </>
         }
         right={

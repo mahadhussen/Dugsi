@@ -1,7 +1,8 @@
+import { titleOf } from "@/lib/titles";
 import SettingsView from "@/components/SettingsView";
 
 export const metadata = {
-  title: "Inställningar | Dugsi",
+  title: titleOf("/settings"),
   description: "Språk, textstorlek, betydelse, röst, påminnelser, framsteg och konto.",
 };
 

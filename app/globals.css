@@ -485,6 +485,16 @@ body {
   width: 1.62em;
   height: 1.7em;
   vertical-align: middle;
+  position: relative;
+}
+/* the ring is as small as the letters ask; what the finger can hit is not */
+.ayah-marker::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - 44px) / 2);
+}
+.mline:last-child .ayah-marker::after {
+  inset-block: min(0px, 100% - 44px) 0;
 }
 .ayah-marker svg {
   width: 1.56em;
@@ -605,15 +615,34 @@ body {
   .book-bar .btn-outline {
     font-size: 17px;
     gap: 5px;
-    padding-inline: 5px;
+    padding-inline: 7px;
+    flex-basis: auto; /* each as wide as its words need */
   }
 }
-@media (max-width: 379px) {
+/* the narrowest phones: everything stays on one line, also while reciting */
+@media (max-width: 350px) {
+  .book-bar {
+    gap: 5px;
+  }
+  .book-bar .btn,
+  .book-bar .btn-primary,
+  .book-bar .btn-outline,
+  .book-bar .btn-quiet {
+    font-size: 16px;
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  .book-bar .btn,
+  .book-bar .btn-quiet {
+    flex-basis: 0;
+  }
+}
+@media (max-width: 389px) {
   .book-bar svg {
     display: none;
   }
   .book-bar .page-btn {
-    width: 48px;
+    width: clamp(44px, 13vw, 48px);
   }
   .book-bar .page-btn svg {
     display: block;

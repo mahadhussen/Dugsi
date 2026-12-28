@@ -20,3 +20,6 @@ export const t: T = (sv, en) => tFor(readSettings().lang)(sv, en);
 
 /** For dates and numbers. */
 export const localeOf = (lang: AppLang): string => (lang === "en" ? "en-GB" : "sv-SE");
+
+/** Quotation marks of the language: ”så” and “so”. */
+export const quoted = (lang: AppLang, s: string): string => (lang === "en" ? `“${s}”` : `”${s}”`);

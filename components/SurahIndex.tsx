@@ -19,7 +19,7 @@ export default function SurahIndex() {
   const [place, setPlace] = useState<Place | null>(null);
   useEffect(() => setPlace(getPlace()), []);
   const go = (id: number, verse?: number) => {
-    setReading({ surah: id, verse: verse ?? (id === place?.surah ? undefined : 1), range: null });
+    setReading({ surah: id, verse: verse ?? 1, range: null });
     router.push("/quran/");
   };
   return (

@@ -54,7 +54,9 @@ import { onWords, type TajweedReport } from "@/lib/tajweed/piece";
 import { tajweedLine, type TajweedMissed } from "@/lib/tajweed/remark";
 import type { SoundWord } from "@/lib/tajweed/sound-text";
 import { pause as pauseListening } from "@/lib/listen-engine";
+import { pageOf } from "@/lib/quran/layout";
 import { getReaderPosition } from "@/lib/reader-store";
+import { setReading } from "@/lib/reading-store";
 import { listenHere } from "@/lib/switch-mode";
 import { stopVerse } from "@/lib/verse-player";
 import { Icon } from "./Icon";
@@ -563,29 +565,45 @@ export default function Reciter({
     return c;
   }, [liveStatuses]);
 
-  // Memorisation peeking from where the reciter is.
+  // Memorisation peeking from where the reciter is, or from the open page.
+  const opened = useRef({ first: 1, last: 1 });
+  const handleOpen = useCallback((first: number, last: number) => {
+    opened.current = { first, last };
+  }, []);
   const nextHidden = (): number | null => {
     if (hifz <= 0) return null;
-    const from = recording ? livePointer : 0;
     const visible = showingLive ? liveStatuses : scored ? statuses : undefined;
-    for (let idx = from; idx < flatWords.length; idx++) {
+    const hidden = (idx: number) => {
       const st = visible?.[idx];
-      if (st === "correct" || st === "close") continue;
-      if (isMaskedSlot(idx, hifz) && !revealed.has(idx)) return idx;
-    }
-    return null;
+      return st !== "correct" && st !== "close" && isMaskedSlot(idx, hifz) && !revealed.has(idx);
+    };
+    const after = (from: number) => {
+      for (let idx = Math.max(0, from); idx < flatWords.length; idx++) if (hidden(idx)) return idx;
+      return null;
+    };
+    if (recording) return after(livePointer);
+    // On the page that lies open, then onwards, then whatever is left before it.
+    return after(flatWords.findIndex((w) => pageOf(surahNumber, w.ayah) >= opened.current.first)) ?? after(0);
+  };
+  // What is shown must be seen: on another page, the book turns to it.
+  const showPageOf = (idx: number) => {
+    const { ayah } = flatWords[idx];
+    const page = pageOf(surahNumber, ayah);
+    if (!recording && (page < opened.current.first || page > opened.current.last)) setReading({ surah: surahNumber, verse: ayah });
   };
   const peekWord = () => {
     const idx = nextHidden();
     if (idx === null) return;
     peeksRef.current++;
     reveal(idx);
+    showPageOf(idx);
   };
   const peekVerse = () => {
     const idx = nextHidden();
     if (idx === null) return;
     peeksRef.current++;
     const verse = flatWords[idx].ayah;
+    showPageOf(idx);
     setRevealed((prev) => {
       const next = new Set(prev);
       flatWords.forEach((fw, i) => {
@@ -683,6 +701,7 @@ export default function Reciter({
         initialTopVerse={initialTopVerse}
         resultFrom={phase === "done" && feedback ? startedAt : undefined}
         onTurn={handleTurn}
+        onOpen={handleOpen}
         revealed={revealed}
         onReveal={reveal}
         beside={

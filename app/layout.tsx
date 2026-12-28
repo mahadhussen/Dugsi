@@ -1,3 +1,4 @@
+import { titleOf } from "@/lib/titles";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -83,7 +84,7 @@ const hafs = localFont({
 const FONTS = [amiri, amiriLatin, amiriExt, amiriQuran, amiriQuranLatin, hafs].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
-  title: "Dugsi, läs och lär dig Koranen",
+  title: titleOf("/"),
   description:
     "Läs och lyssna på Koranen, läs själv och se varje ord bli rätt, bönetider för Göteborg och duor för varje stund. Gratis, utan reklam.",
   applicationName: "Dugsi",

@@ -14,7 +14,7 @@ import { duaNow } from "@/lib/dua/now";
 import { searchMoments } from "@/lib/dua/search";
 import { countKey, useDuaCounts } from "@/lib/dua/counts";
 import { chapterName, momentName, topicName } from "@/lib/dua/names";
-import { useT } from "@/lib/i18n";
+import { quoted, useT } from "@/lib/i18n";
 import { getDuaPlayer, playDuas, stopDua, useDuaPlayer } from "@/lib/dua/player";
 import { formatTime } from "@/lib/prayer-times";
 import { updateSettings, useSettings } from "@/lib/settings";
@@ -117,7 +117,7 @@ export default function DuaView() {
   const title = browsing
     ? t("Alla duor", "All duas")
     : searching
-      ? `“${filter.q.trim()}”`
+      ? quoted(lang, filter.q.trim())
       : m
         ? momentName(m, lang)
         : waiting
@@ -346,7 +346,7 @@ function SaidToday({ moment }: { moment: MomentId }) {
   if (done === 0) return null;
   return (
     <div className="mb-3">
-      <p className="text-base text-emerald-bright">{done === say.length ? t("Du har läst alla idag", "All said today") : t(`${done} av ${say.length} lästa idag`, `${done} of ${say.length} said today`)}</p>
+      <p className="text-base text-emerald-bright">{done === say.length ? t("Du har läst alla i dag", "All said today") : t(`${done} av ${say.length} lästa i dag`, `${done} of ${say.length} said today`)}</p>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/10">
         <div className="h-full origin-left rounded-full bg-emerald-bright transition-transform duration-[280ms] motion-reduce:transition-none" style={{ transform: `scaleX(${done / say.length})` }} />
       </div>

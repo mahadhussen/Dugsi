@@ -1,7 +1,8 @@
+import { titleOf } from "@/lib/titles";
 import ProgressDashboard from "@/components/ProgressDashboard";
 
 export const metadata = {
-  title: "Dugsi: framsteg",
+  title: titleOf("/progress"),
   description: "Minuter, verser, mål, ord att öva på och dina inspelningar.",
 };
 

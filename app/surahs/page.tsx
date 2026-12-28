@@ -1,7 +1,8 @@
+import { titleOf } from "@/lib/titles";
 import SurahIndex from "@/components/SurahIndex";
 
 export const metadata = {
-  title: "Koranen, alla suror | Dugsi",
+  title: titleOf("/surahs"),
   description: "Alla 114 suror med sidnummer. Sök på sura, vers, sida, juz eller ord.",
 };
 

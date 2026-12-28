@@ -154,8 +154,8 @@ export function ReciteSettings() {
           }
           value={s.munfasil}
           options={[
-            { id: 2 as const, label: t("2 slag", "2 counts") },
-            { id: 4 as const, label: t("4 till 5 slag", "4 to 5 counts") },
+            { id: 2 as const, label: t("2 takter", "2 counts") },
+            { id: 4 as const, label: t("4 till 5 takter", "4 to 5 counts") },
           ]}
           onChange={(v) => set({ munfasil: v })}
         />

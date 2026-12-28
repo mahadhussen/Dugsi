@@ -46,6 +46,8 @@ interface Props {
   initialTopVerse?: number;
   /** The reader turned to this verse. */
   onTurn?: (verse: number) => void;
+  /** These pages lie open now. */
+  onOpen?: (first: number, last: number) => void;
   /** Shown beside the page on a wide screen and above it on a phone. */
   beside?: React.ReactNode;
   /** What stands in the bar between the two arrows. */
@@ -159,6 +161,7 @@ export default function BookView({
   resultFrom,
   initialTopVerse,
   onTurn,
+  onOpen,
   beside,
   children,
 }: Props) {
@@ -198,6 +201,10 @@ export default function BookView({
   const [at, setAt] = useState(() => ({ surah: surahNumber, verse: landing() }));
   /** A page looked ahead to while somebody is reading. */
   const [peek, setPeek] = useState<number | null>(null);
+  const peeked = useRef(peek);
+  peeked.current = peek;
+  /** The page being turned to, until it lies open: quick turns add up. */
+  const aim = useRef<number | null>(null);
   if (at.surah !== surahNumber || !offsets.has(at.verse)) {
     setAt({ surah: surahNumber, verse: landing() });
     setPeek(null);
@@ -206,11 +213,11 @@ export default function BookView({
   const [found, setFound] = useState<number | null>(null);
   const fresh = useRef(false);
   const stand = useCallback(
-    (verse: number, remember: boolean) => {
+    (verse: number, remember: boolean, named = true) => {
       const page = pageOf(surahNumber, verse);
       fresh.current = false;
       setAt((was) => (was.surah === surahNumber && was.verse === verse ? was : { surah: surahNumber, verse }));
-      setReaderPosition(surahNumber, verse, page);
+      if (named) setReaderPosition(surahNumber, verse, page);
       if (remember) rememberPlace(surahNumber, verse, page);
       movedOn(surahNumber, verse);
     },
@@ -224,6 +231,7 @@ export default function BookView({
       // Marked, except at the beginning, where there is nothing to look for.
       stand(wanted, wanted > 1);
       setPeek(null);
+      aim.current = null;
       setFound(wanted > 1 ? wanted : null);
       jumpLanded();
     } else if (first) {
@@ -241,6 +249,7 @@ export default function BookView({
   useIsoLayoutEffect(() => {
     if (resultFrom === undefined || !offsets.has(resultFrom)) return;
     setPeek(null);
+    aim.current = null;
     stand(resultFrom, false);
   }, [resultFrom, offsets, stand]);
   useEffect(() => {
@@ -270,9 +279,10 @@ export default function BookView({
   }, [activeIndex, lit, offsets, ayat]);
   useEffect(() => {
     if (activeVerse === undefined) return;
-    stand(activeVerse, true);
-    // Someone who turned ahead of their own voice keeps that page.
-    setPeek((p) => (p !== null && openAt(pageOf(surahNumber, activeVerse), across) < p ? p : null));
+    // Someone who turned ahead of the voice keeps that page, and its name in the bar.
+    const ahead = peeked.current !== null && openAt(pageOf(surahNumber, activeVerse), across) < peeked.current;
+    stand(activeVerse, true, !ahead);
+    if (!ahead) setPeek(null);
   }, [activeVerse, surahNumber, across, stand]);
 
   // Turning. Within the passage while something is being recited or shown
@@ -286,19 +296,19 @@ export default function BookView({
     const hi = openAt(pageOf(surahNumber, ayat[ayat.length - 1].number), across);
     return next < lo || next > hi ? null : next;
   };
-  const aim = useRef<number | null>(null);
-  const turn = (way: 1 | -1) => {
-    const next = target(aim.current ?? first, way);
-    if (next === null) return;
+  const lies = useRef(first);
+  lies.current = first;
+  const land = (next: number) => {
     aim.current = next;
-    if (live) return setPeek(next);
     void loadPages(next, Math.min(PAGE_COUNT, next + across - 1))
       .catch(() => [] as Page[])
       .then((pages) => {
         if (aim.current !== next) return;
         const own = bound ? versesOn(pages).find((v) => v.surah === surahNumber && offsets.has(v.verse)) : undefined;
         const to = own ?? arriveAt(next, pages, surahNumber);
+        setPeek(null);
         if (to.surah === surahNumber) {
+          if (lies.current === next) aim.current = null;
           onTurn?.(to.verse);
           return stand(to.verse, resultFrom === undefined);
         }
@@ -306,6 +316,20 @@ export default function BookView({
         setReading({ surah: to.surah, verse: undefined });
       });
   };
+  const turn = (way: 1 | -1) => {
+    const next = target(live ? first : (aim.current ?? first), way);
+    if (next === null) return;
+    if (live) setPeek(next);
+    else land(next);
+  };
+  // The voice stops while another page is open: that page is where the reader is.
+  const wasLive = useRef(live);
+  useIsoLayoutEffect(() => {
+    if (wasLive.current === live) return;
+    wasLive.current = live;
+    if (live) aim.current = null;
+    else if (peek !== null && resultFrom === undefined) land(peek);
+  });
   const turnRef = useRef(turn);
   turnRef.current = turn;
 
@@ -322,6 +346,7 @@ export default function BookView({
     const before = shown.current;
     shown.current = open.first;
     if (aim.current === open.first) aim.current = null;
+    onOpen?.(open.first, open.first + open.pages.length - 1);
     if (before === null || before === open.first) return;
     // The new page comes from the side the old one was turned from.
     el.scrollTop = 0;
@@ -332,7 +357,14 @@ export default function BookView({
     if (calm()) return;
     const from = open.first > before ? -1 : 1;
     for (const s of sheets) s.animate([{ transform: `translateX(${from * 8}%)`, opacity: 0.2 }, { transform: "none", opacity: 1 }], { duration: 280, easing: "cubic-bezier(.23,1,.32,1)" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, settings.largeText]);
+  // The bar names the page that is looked at, not the one being read.
+  useIsoLayoutEffect(() => {
+    if (peek === null || !open || open.first !== peek) return;
+    const own = versesOn(open.pages).find((v) => v.surah === surahNumber && offsets.has(v.verse));
+    if (own) setReaderPosition(surahNumber, own.verse, pageOf(surahNumber, own.verse));
+  }, [peek, open, surahNumber, offsets]);
   useEffect(() => {
     const el = box.current;
     if (!el || settings.largeText) return;

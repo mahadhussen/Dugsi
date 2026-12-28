@@ -19,7 +19,7 @@ const HOW_SV: Record<string, string> = {
   "Subhanallah 33, alhamdulillah 33, Allahu akbar 34 times": "Subhanallah 33, alhamdulillah 33, Allahu akbar 34 gånger",
   "The first sentence 3 times, then the rest once": "Första meningen 3 gånger, sedan resten en gång",
   "The first sentence 33 times, then the rest once": "Första meningen 33 gånger, sedan resten en gång",
-  "The last tasbih (“subhanal-lahi bukratan wa-aseela”) 3 times": "Sista tasbih (“subhanal-lahi bukratan wa-aseela”) 3 gånger",
+  "The last tasbih (“subhanal-lahi bukratan wa-aseela”) 3 times": "Sista tasbih (”subhanal-lahi bukratan wa-aseela”) 3 gånger",
 };
 
 /** One dua: hear it, read it, count it, keep it. */

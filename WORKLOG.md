@@ -106,6 +106,23 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-28 — Naadirs NOT CLEAN på PR 19: sidan man bläddrat till
+
+Fem fel, alla rättade. Det tyngsta: den som bläddrade medan Sheikhen läste (eller
+under egen läsning) och sedan stoppade fick en bok som stod still medan rubriken
+gick vidare. Nu gäller en regel: **den sida som ligger uppe är där läsaren är**,
+också när rösten tystnar, och rubriken säger alltid den sidans nummer.
+
+- En rad med sidnummer öppnar den sidan, också för suran man redan är i.
+- Visa ord och Visa versen utgår från sidan som ligger uppe, och vänder blad om
+  nästa gömda ord står på en annan.
+- Bladen tar fokus när de öppnas och lämnar tillbaka det när de stängs.
+- Egen sida för adresser som inte finns, och fliktitlar på båda språken
+  (`lib/titles.ts` äger dem).
+- Versringarna går att träffa i 44 px, knappraden får plats ner till 320 px.
+- Första versionen av provet för bläddringen gick igenom även utan rättningen.
+  Det skärptes tills det föll utan den och höll med den.
+
 ## 2026-12-28 — Himlen och Boken
 
 Mahad var besviken på hela utseendet. Han valde bland tre färdiga versioner:

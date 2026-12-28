@@ -1,3 +1,4 @@
+import { titleOf } from "@/lib/titles";
 import { translationOf } from "@/lib/quran/translations";
 import { BUILD_VERSION } from "@/lib/version";
 import AboutView, { type Source } from "@/components/AboutView";
@@ -5,7 +6,7 @@ import { VOWELS_MEASURED, VOWELS_MEASURED_SV } from "@/lib/listen/vowel-measured
 import { TAJWEED_EDGES, TAJWEED_EDGES_SV, TAJWEED_MEASURED, TAJWEED_MEASURED_SV } from "@/lib/tajweed/measured";
 
 export const metadata = {
-  title: "Om Dugsi: källor och licenser",
+  title: titleOf("/about"),
   description: "Det Dugsi bygger på: korantexten, översättningarna, ljudet, ordens tider, talmodellerna och biblioteken med öppen källkod, med deras licenser.",
 };
 

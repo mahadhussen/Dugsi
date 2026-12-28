@@ -53,7 +53,7 @@ export default function PrayerView() {
                 <Icon name="back" />
               </button>
               <p aria-live="polite" className="lg:min-w-[17rem]">
-                {!shown ? " " : away ? dayText(shown, lang) : `${t("Idag", "Today")}, ${lang === "en" ? dayText(shown, lang) : dayText(shown, lang).toLowerCase()}`}
+                {!shown ? " " : away ? dayText(shown, lang) : `${t("I dag", "Today")}, ${lang === "en" ? dayText(shown, lang) : dayText(shown, lang).toLowerCase()}`}
               </p>
               <button onClick={() => setAway(away + 1)} aria-label={t("Dagen efter", "Day after")} className="icon-btn">
                 <Icon name="chevron" />
@@ -93,10 +93,10 @@ export default function PrayerView() {
             </Link>
             <p className="mt-4 text-sm text-ink/70">
               {t(
-                "Tiderna gäller Göteborg. De räknas ut i din telefon med Muslim World Leagues metod och regeln om en sjundedel av natten, samma metod som ",
+                "Tiderna gäller Göteborg. De räknas ut på din enhet med Muslim World Leagues metod och regeln om en sjundedel av natten, samma metod som ",
                 "The times are for Gothenburg. They are worked out on your device with the Muslim World League method and the one-seventh of the night rule, the same method as ",
               )}
-              <a href="https://salatgbg.se" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+              <a href="https://salatgbg.se" target="_blank" rel="noopener noreferrer" className="-my-3 inline-block py-3 underline underline-offset-2 hover:text-ink">
                 salatgbg.se
               </a>
               {t(". Det kan skilja någon minut.", ". Expect a minute or so of difference.")}

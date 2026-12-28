@@ -37,7 +37,7 @@ function howItWent(t: T, s: WeakSpot): string {
     if (!top) parts.push(`${t("sagt fel", "said wrong")} ${times(s.wrong)}`);
     else
       parts.push(
-        `${t("du sa", "you said")} “\u2068${top.text}\u2069”${top.n > 1 ? ` ${times(top.n)}` : ""}${s.wrong > top.n ? ` (${t("fel", "wrong")} ${times(s.wrong)} ${t("sammanlagt", "in all")})` : ""}`,
+        `${t("du sa", "you said")} ${t("”", "“")}\u2068${top.text}\u2069”${top.n > 1 ? ` ${times(top.n)}` : ""}${s.wrong > top.n ? ` (${t("fel", "wrong")} ${times(s.wrong)} ${t("sammanlagt", "in all")})` : ""}`,
       );
   }
   return parts.join(" · ");
