@@ -107,7 +107,7 @@ function MushafPageInner(p: MushafPageProps) {
         );
       })}
       </div>
-      {p.showTajweed && !p.tajweedAll && !p.strict && p.maskLevel === 0 ? (
+      {p.showTajweed && !p.tajweedAll ? (
         <div className="mpage-foot">
           <ColourKey />
           <p className="mpage-num">{p.page}</p>

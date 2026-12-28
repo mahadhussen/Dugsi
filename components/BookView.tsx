@@ -110,6 +110,15 @@ function useOpenPages(first: number, across: Across, lang: Lang, before: () => v
   return { open, failed, retry: () => setAttempt((n) => n + 1) };
 }
 
+/** A finger on the leaf: where it took hold, which way, how far, and the page it was let go to. */
+interface Grip {
+  x: number;
+  way: 1 | -1;
+  by: number;
+  to: number;
+  done: boolean;
+}
+
 /** Only to look at (React 18 passes the attribute on, but does not know it). */
 const INERT = { inert: "" as unknown as boolean, "aria-hidden": true } as const;
 
@@ -198,7 +207,8 @@ export default function BookView({
   const settings = useSettings();
   const meaning = (settings.showTranslation && maskLevel < 2) || (settings.showTranslit && maskLevel === 0);
   const solo = !meaning && !beside;
-  // A colour is explained where it is seen, and gives no hidden word away.
+  // A colour is only shown where it is explained. Reciting, green means right;
+  // memorising, neither colour nor note may give a hidden word away.
   const coloured = settings.showTajweed && !statuses && !strict && maskLevel === 0;
   const across: Across = useTwoPages(solo) ? 2 : 1;
   const lang = settings.showTranslation ? settings.translationLang : "en";
@@ -302,9 +312,17 @@ export default function BookView({
   const stage = useRef<HTMLDivElement>(null);
   const leaf = useRef<Turning | null>(null);
   const old = useRef<{ first: number; pages: Still[] } | null>(null);
-  const [held, setHeld] = useState<Open | null>(null);
+  const [held, setHeld] = useState<{ open: Open; by: Grip } | null>(null);
   const holding = useRef<HTMLDivElement>(null);
-  const finger = useRef<{ x: number; y: number; way: 0 | 1 | -1; by: number; to: number } | null>(null);
+  const touch = useRef<[number, number] | null>(null);
+  /** Lay everything down at once: the leaf, and the finger's hold on it. */
+  const drop = () => {
+    leaf.current?.end();
+    finger.current = null;
+    touch.current = null;
+    setHeld(null);
+  };
+  const finger = useRef<Grip | null>(null);
   const { open, failed, retry } = useOpenPages(first, across, lang, () => {
     if (box.current && shown.current !== null && shown.current !== first && finger.current?.to !== first && !calm()) old.current = { first: shown.current, pages: stills(box.current) };
   });
@@ -391,6 +409,8 @@ export default function BookView({
     if (aim.current === open.first) aim.current = null;
     onOpen?.(open.first, open.first + open.pages.length - 1);
     if (before === null || before === open.first) return;
+    // Turned by somebody else (the Sheikh, a key): the finger holds a page that is gone.
+    if (finger.current && finger.current.to !== open.first) drop();
     el.scrollTop = 0;
     followed.current = null;
     const bar = document.querySelector(".page-header")?.getBoundingClientRect().bottom ?? 0;
@@ -494,25 +514,25 @@ export default function BookView({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const touch = useRef<[number, number] | null>(null);
   // The leaf follows the finger. The page beneath has to be there to be seen,
   // so it is laid out unseen first; without it the turn waits for the release.
   const letGo = (turnIt: boolean) => {
     const f = finger.current;
     const paper = leaf.current;
-    if (!f || !held || !paper) {
-      finger.current = null;
-      setHeld(null);
+    if (!f || f.done) return false;
+    if (held?.by !== f || !paper) {
+      drop();
       return false;
     }
+    f.done = true;
     const over = () => {
       paper.end();
       if (finger.current === f) finger.current = null;
-      setHeld((h) => (h === held ? null : h));
+      setHeld((h) => (h?.by === f ? null : h));
     };
     if (turnIt) {
-      f.to = held.first;
-      turn(f.way as 1 | -1);
+      f.to = held.open.first;
+      turn(f.way);
     }
     // The real page is there long before the leaf has come down.
     void paper.run(turnIt ? 1 : 0, "release").then(over);
@@ -524,34 +544,49 @@ export default function BookView({
     const dx = e.touches[0].clientX - from[0];
     const dy = e.touches[0].clientY - from[1];
     let f = finger.current;
-    if (!f) {
+    // A leaf that is coming down is no longer held: this is a new grip.
+    if (!f || f.done) {
       const sel = document.getSelection();
       if (Math.abs(dx) < 10 || Math.abs(dx) < 1.5 * Math.abs(dy) || (sel && !sel.isCollapsed)) return;
       const way = dx > 0 ? 1 : -1;
       const next = target(live ? first : (aim.current ?? first), way);
       if (next === null || shown.current !== first) return;
-      leaf.current?.end();
-      f = finger.current = { x: e.touches[0].clientX, y: from[1], way, by: 0, to: 0 };
+      drop();
+      touch.current = from;
+      f = finger.current = { x: e.touches[0].clientX, way, by: 0, to: 0, done: false };
       const mine = f;
       openPages(next, across, lang)
-        .then((o) => finger.current === mine && setHeld(o))
+        .then((o) => finger.current === mine && !mine.done && setHeld({ open: o, by: mine }))
         .catch(() => {});
     }
     f.by = Math.max(0, (f.way * (e.touches[0].clientX - f.x)) / (0.9 * (box.current?.clientWidth ?? 360)));
-    if (held && f.to === 0) leaf.current?.at(f.by);
+    if (held?.by === f) leaf.current?.at(f.by);
   };
   useIsoLayoutEffect(() => {
     const el = holding.current;
     const f = finger.current;
-    if (!held || !el || !f || !box.current || !stage.current) return;
+    if (!held || !el || held.by !== f || !box.current || !stage.current) return;
     const r = box.current.getBoundingClientRect();
     const v = view();
     Object.assign(el.style, { left: `${r.left}px`, top: `${Math.max(r.top, v.top)}px`, width: `${r.width}px`, height: getComputedStyle(box.current).overflowY === "auto" ? `${r.height}px` : "auto" });
     if (settings.largeText === false) fit(el);
-    leaf.current = turning(stage.current, stills(box.current), stills(el), f.way as 1 | -1, v);
+    leaf.current = turning(stage.current, stills(box.current), stills(el), f.way, v);
     leaf.current.at(f.by);
   }, [held]);
-  useEffect(() => () => leaf.current?.end(), []);
+  // A leaf is cut to the size the screen had.
+  useEffect(() => {
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      drop();
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      leaf.current?.end();
+    };
+  }, []);
   const onTouchStart = (e: React.TouchEvent) => {
     const p = e.touches[0];
     // The outermost edge belongs to the phone's own way back.
@@ -564,7 +599,8 @@ export default function BookView({
     if (!from || (sel && !sel.isCollapsed)) return void letGo(false);
     const dx = e.changedTouches[0].clientX - from[0];
     const dy = e.changedTouches[0].clientY - from[1];
-    const far = Math.abs(dx) > 50 && (finger.current ? Math.sign(dx) === finger.current.way : Math.abs(dx) > 2 * Math.abs(dy));
+    const grip = finger.current?.done ? null : finger.current;
+    const far = Math.abs(dx) > 50 && (grip ? Math.sign(dx) === grip.way : Math.abs(dx) > 2 * Math.abs(dy));
     if (!letGo(far) && far) turn(dx > 0 ? 1 : -1);
   };
 
@@ -582,7 +618,7 @@ export default function BookView({
         refIndex={refIndex}
         statuses={statuses}
         remarks={remarks}
-        showTajweed={settings.showTajweed && !statuses}
+        showTajweed={coloured}
         tajweedAll={settings.tajweedAll}
         activeIndex={activeIndex}
         maskLevel={maskLevel}
@@ -612,7 +648,7 @@ export default function BookView({
       </div>
       {held && (
         <div ref={holding} {...INERT} className="book-pages mushaf book-held">
-          {sheets(held)}
+          {sheets(held.open)}
         </div>
       )}
       <div ref={stage} {...INERT} className="book-stage" />

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tajweedContrasts } from "../scripts/tajweed-contrast";
 import type { RuleId } from "../lib/quran/types";
-import { FAMILIES, RULES, coloursIn, familiesIn, wordColour } from "../lib/tajweed/rules";
+import { FAMILIES, RULES, coloursIn, familiesIn, notesIn, wordColour } from "../lib/tajweed/rules";
 
 test("every tajweed colour reads on paper and card, light and dark (4.5:1)", () => {
   const all = tajweedContrasts();
@@ -38,12 +38,17 @@ test("the page has three colours, and leaves the rest of the words black", () =>
 test("the notes explain exactly the colours that are seen", () => {
   const words = [word("a", "ikhfa"), word("b", "madd_lazim", "ghunnah"), word("a", "ikhfa"), word("c", "shaddah"), word("d", "ghunnah")];
   assert.deepEqual(
-    familiesIn(words).map((f) => [f.id, f.rules]),
+    notesIn(words).map((f) => [f.id, f.rules.map((r) => [r.id, r.words.map((w) => `${w.text} ${w.color}`)])]),
     [
-      ["long", [{ id: "madd_lazim", words: ["b"] }]],
-      ["nose", [{ id: "ikhfa", words: ["a"] }, { id: "ghunnah", words: ["d"] }]],
+      ["long", [["madd_lazim", ["b tj-madd-muttasil"]]]],
+      // b is hummed too: it stands here as well, in the red it has on the page.
+      ["nose", [["ikhfa", ["a tj-ghunnah"]], ["ghunnah", ["b tj-madd-muttasil", "d tj-ghunnah"]]]],
     ],
   );
+  assert.deepEqual(familiesIn(words), ["long", "nose"]);
+  assert.deepEqual(familiesIn([words[1]]), ["long"], "the page explains the colour that is seen");
   assert.deepEqual(coloursIn(words).map((c) => c.id), ["madd_lazim", "ikhfa", "ghunnah", "shaddah"]);
+  assert.deepEqual(coloursIn([words[1]]).map((c) => c.id), ["madd_lazim"]);
+  assert.deepEqual(coloursIn([words[1]], true).map((c) => c.id), ["madd_lazim", "ghunnah"]);
   assert.deepEqual(familiesIn([word("c", "shaddah")]), []);
 });

@@ -86,8 +86,8 @@ export const FAMILIES: Family[] = [
     "long",
     ["madd_lazim", "madd_muttasil", "madd_munfasil"],
     "madd_muttasil",
-    { label: "Röd: dra ut", key: "dra ut", description: "Vokalen hålls längre än vanligt." },
-    { label: "Red: make it long", key: "long", description: "The vowel is held longer than usual." },
+    { label: "Röd: dra ut", key: "dra ut", description: "Håll kvar vokalen, oftast 4 till 6 takter." },
+    { label: "Red: make it long", key: "long", description: "Hold the vowel, most often for 4 to 6 counts." },
   ),
   family(
     "nose",
@@ -117,27 +117,36 @@ export function primaryRuleColor(rules: RuleId[]): string | null {
 /** The colour of a word on the page: one of three, or one for each rule. */
 export const wordColour = (rules: RuleId[], all: boolean): string | null => (all ? primaryRuleColor(rules) : (familyOf(rules)?.color ?? null));
 
+/** A word as it is shown on the page. */
+export interface Coloured {
+  text: string;
+  color: string | null;
+}
+export interface RuleWords {
+  id: RuleId;
+  words: Coloured[];
+}
+
 /** Words by rule, in the order of PRIORITY, no word twice under one. */
-function byRule(words: Word[], ruleOf: (rules: RuleId[]) => RuleId | undefined): { id: RuleId; words: string[] }[] {
-  const by = new Map<RuleId, Set<string>>();
-  for (const w of words) {
-    const id = ruleOf(w.rules ?? []);
-    if (id) by.set(id, (by.get(id) ?? new Set()).add(w.uthmani));
-  }
-  return PRIORITY.filter((id) => by.has(id)).map((id) => ({ id, words: [...by.get(id)!] }));
+function byRule(words: Word[], all: boolean, rulesOf: (rules: RuleId[]) => RuleId[]): RuleWords[] {
+  const by = new Map<RuleId, Map<string, string | null>>();
+  for (const { uthmani, rules = [] } of words)
+    for (const id of rulesOf(rules)) {
+      if (!by.has(id)) by.set(id, new Map());
+      if (!by.get(id)!.has(uthmani)) by.get(id)!.set(uthmani, wordColour(rules, all));
+    }
+  return PRIORITY.filter((id) => by.has(id)).map((id) => ({ id, words: [...by.get(id)!].map(([text, color]) => ({ text, color })) }));
 }
 
-/** The colours these words have when every rule has its own. */
-export const coloursIn = (words: Word[]) => byRule(words, primaryRule);
+/** The colours these words have when every rule has its own; `every` also
+ *  counts a word to the rules it does not have the colour of. */
+export const coloursIn = (words: Word[], every = false): RuleWords[] =>
+  byRule(words, true, (rules) => (every ? rules : PRIORITY.filter((r) => r === primaryRule(rules))));
 
-/** Which of the three colours these words have, and for which rules. */
-export function familiesIn(words: Word[]): (Pick<Family, "id" | "color"> & { rules: { id: RuleId; words: string[] }[] })[] {
-  return FAMILIES.map((f) => ({
-    id: f.id,
-    color: f.color,
-    rules: byRule(
-      words.filter((w) => familyOf(w.rules ?? []) === f),
-      (rules) => PRIORITY.find((r) => f.rules.includes(r) && rules.includes(r)),
-    ),
-  })).filter((f) => f.rules.length > 0);
-}
+/** Which of the three colours are seen on these words. */
+export const familiesIn = (words: Word[]): Family["id"][] => FAMILIES.filter((f) => words.some((w) => familyOf(w.rules ?? []) === f)).map((f) => f.id);
+
+/** Under each of the three colours, every word that is read that way, by rule:
+ *  a word that is both held and hummed stands under both, in the colour it has. */
+export const notesIn = (words: Word[]): { id: Family["id"]; rules: RuleWords[] }[] =>
+  FAMILIES.map((f) => ({ id: f.id, rules: byRule(words, false, (rules) => rules.filter((r) => f.rules.includes(r))) })).filter((f) => f.rules.length > 0);

@@ -488,6 +488,56 @@ async def paper(br):
     check(not p.errors, "no script errors under the finger", p.errors)
     await p.context.close()
 
+    # Straight back again, while the leaf is still coming down.
+    for size, open_, x in (("390x844", [441], (90, 200)), ("1440x900", [441, 442], (800, 1200))):
+        there = open_[0]
+        p = await page_at(br, size, f"/quran/?page={there}", reduced_motion="no-preference")
+        await is_page(p, there, f"{size}: page {there}, there and back")
+        await p.wait_for_timeout(500)
+        for wait in (0, 50, 120, 200, 300, 450):
+            for a, b in (x, x[::-1]):
+                await p.evaluate(TOUCH, ["touchstart", a, 400])
+                for k in (0.2, 0.6, 1):
+                    await p.evaluate(TOUCH, ["touchmove", a + (b - a) * k, 401])
+                    await p.wait_for_timeout(16)
+                await p.evaluate(TOUCH, ["touchend", b, 401])
+                if (a, b) == x:
+                    await p.wait_for_timeout(wait)
+            await p.wait_for_timeout(900)
+            check(await p.evaluate(real) == open_ and await p.evaluate(STAGE) == 0, f"there and back within {wait} ms is where it began", await p.evaluate(real))
+            if await p.evaluate(real) != open_:
+                await p.goto(BASE + f"/quran/?page={there}")
+                await is_page(p, there, "again")
+        await p.context.close()
+
+    # The page is turned by somebody else (the Sheikh, a key) under the finger.
+    p = await page_at(br, "390x844", "/quran/?page=441", reduced_motion="no-preference")
+    await is_page(p, 441, "page 441 under a finger that holds")
+    await p.wait_for_timeout(500)
+    await p.evaluate(TOUCH, ["touchstart", 90, 400])
+    await p.evaluate(TOUCH, ["touchmove", 110, 400])
+    await p.wait_for_function(STAGE + " > 0", timeout=2000)
+    await p.evaluate(TOUCH, ["touchmove", 180, 400])
+    await p.keyboard.press("ArrowLeft")
+    await p.wait_for_timeout(900)
+    await p.evaluate(TOUCH, ["touchmove", 190, 400])
+    await p.evaluate(TOUCH, ["touchend", 190, 400])
+    check(await p.evaluate(real) == [442] and await p.locator(".book-held").count() == 0 and await p.evaluate(STAGE) == 0, "the leaf that was held is let go", await p.evaluate(real))
+    await p.evaluate(TOUCH, ["touchstart", 290, 400])
+    for x in (270, 200, 100):
+        await p.evaluate(TOUCH, ["touchmove", x, 402])
+        await p.wait_for_timeout(30)
+    await p.evaluate(TOUCH, ["touchend", 100, 402])
+    await p.wait_for_timeout(900)
+    check(await p.evaluate(real) == [441], "and the next stroke turns", await p.evaluate(real))
+    await p.evaluate(TOUCH, ["touchstart", 90, 400])
+    await p.evaluate(TOUCH, ["touchmove", 110, 400])
+    await p.wait_for_function(STAGE + " > 0", timeout=2000)
+    await p.set_viewport_size({"width": 844, "height": 390})
+    await p.wait_for_timeout(300)
+    check(await p.evaluate(STAGE) == 0, "nor does it stay in the old size when the phone is turned")
+    await p.context.close()
+
     p = await page_at(br, "390x844", "/quran/?page=441")
     await is_page(p, 441, "page 441 for who wants no motion")
     await p.evaluate("window.lifted = 0; new MutationObserver(() => window.lifted++).observe(document.querySelector('.book-stage'), { childList: true })")
@@ -507,11 +557,22 @@ async def colours(br):
     check(await p.evaluate(INKS) == THREE, "the page has three colours from the start", await p.evaluate(INKS))
     check((await p.locator(".mpage-foot li").all_inner_texts()) == ["dra ut", "i näsan", "studsa"], "their key is at the foot of the page")
     notes = p.get_by_role("region", name="Färgerna på sidan")
-    check(await notes.locator("li").count() == 3 and "Vokalen hålls längre" in await notes.inner_text(), "and what they mean under it", await notes.inner_text())
-    gap = await p.evaluate("""() => { const out = [];
-      for (const l of document.querySelectorAll('.mline-t:not(.mline-c)')) { const w = [...l.querySelectorAll('.word, .ayah-marker')].map((e) => e.getBoundingClientRect()); for (let i = 1; i < w.length; i++) out.push((w[i - 1].left - w[i].right) / parseFloat(getComputedStyle(l).fontSize)); }
-      return out.sort((a, b) => a - b)[out.length >> 1]; }""")
-    check(gap < 0.3, "the words of a line stand together", gap)
+    check(await notes.locator("li").count() == 3 and "Håll kvar vokalen" in await notes.inner_text(), "and what they mean under it", await notes.inner_text())
+    # Measured on the letters: the words' own boxes always fill the line.
+    gap = """() => { const out = [];
+      for (const l of document.querySelectorAll('.mline-t:not(.mline-c)')) {
+        const w = [...l.querySelectorAll('.word')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); });
+        for (let i = 1; i < w.length; i++) { const d = (w[i - 1].left - w[i].right) / parseFloat(getComputedStyle(l).fontSize); if (d < 1.3) out.push(d); }
+      }
+      return out.sort((a, b) => a - b)[out.length >> 1]; }"""
+    await p.goto(BASE + "/quran/?page=440")
+    await is_page(p, 440, "a page with short lines")
+    near = await p.evaluate(gap)
+    await p.add_style_tag(content=".mline-t { --fill: 1 !important }")
+    wide = await p.evaluate(gap)
+    check(near < 0.3 and wide > near * 1.4, "the words of a line stand together", [near, wide])
+    await p.goto(BASE + "/quran/?page=441")
+    await is_page(p, 441, "back on page 441")
     await p.locator('[data-sv="36:14"]').first.click()
     sheet = p.get_by_role("dialog").get_by_role("region", name="Så läser du orden")
     await sheet.wait_for(timeout=5000)
@@ -532,6 +593,12 @@ async def colours(br):
     row = p.get_by_role("button", name="Sura 2, Al-Baqarah")
     check([x for x in ("286 verser", "sida 2") if x in await row.inner_text()] == ["286 verser", "sida 2"], "the list tells verses from pages", await row.inner_text())
     await p.context.close()
+    for size in ("390x844", "1440x900"):
+        p = await page_at(br, size, "/quran/?page=441&mode=recite")
+        await p.get_by_role("button", name="Börja läsa").wait_for()
+        await is_page(p, 441, f"{size}: ready to recite")
+        check(await p.evaluate(INKS) == [] and await p.locator(".colour-notes:visible, .mpage-foot").count() == 0, "no colour of a rule where green means right", await p.evaluate(INKS))
+        await p.context.close()
     p = await page_at(br, "390x844", "/quran/?page=441", {"showTajweed": True})
     await is_page(p, 441, "page 441 for who had turned the colours on")
     check(len(await p.evaluate(INKS)) > 8, "keeps them all", await p.evaluate(INKS))

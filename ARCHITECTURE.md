@@ -128,7 +128,9 @@ för att dra ut, grön för näsljud, blå för studs. En färg per regel målar
 av tre i så många toner att texten blir svårare att läsa; det finns kvar för den
 som väljer Alla regler, och då gäller den första regeln i `PRIORITY`. Inget rosa
 (Mahad 2026-12-28, provas i testet). `ColourNotes.tsx` förklarar just de färger
-som syns, vid sidan och i versens blad. Inställningar från före detta räknas om
+som syns, vid sidan och i versens blad (där står ett ord under alla sina regler).
+En färg visas bara där den förklaras: aldrig i Läs själv, där grönt betyder rätt,
+och aldrig när ord är dolda. Inställningar från före detta räknas om
 en gång (`edition` i `lib/settings.ts`).
 Färgerna är variabler i `app/globals.css`, en uppsättning per tema, med minst
 4,5:1 mot papper och kort (`test/tajweed-colours.test.ts`).
@@ -246,7 +248,8 @@ barn klarar det, inte barnsligt. Inga levande varelser, inga poäng, ingen rekla
   testad): hörnet lyfts, bladet viks, baksidan syns och nästa sida ligger under.
   Det är bara en bild ovanpå, gjord av kopior: läsarens plats är redan bytt, så
   inget väntar på rörelsen. Under fingret läggs nästa sida ut osynligt först
-  (`held`), bladet följer handen och faller tillbaka om man släpper tidigt.
+  (`held`), bladet följer handen och faller tillbaka om man släpper tidigt. Varje
+  nytt drag är ett nytt grepp (`Grip`); vänder någon annan sidan släpps det.
 - Fyra knappar under sidan och inget mer: bläddra, lyssna, läs själv, bläddra.
   Allt annat bor i ett blad (`OptionsSheet.tsx`) och på `/settings`, byggt av
   samma delar (`SettingsParts.tsx`).

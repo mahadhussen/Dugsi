@@ -106,6 +106,21 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-28 — Naadirs NOT CLEAN på PR 20: draget som åts upp
+
+- Ett drag tillbaka medan bladet ännu föll ärvde det förra greppet och räknades
+  som ångrat: boken stannade på fel sida, 10 av 10 inom 300 ms. Nu är varje drag
+  ett nytt grepp. Samma sak när Sheikhen vände under fingret eller skärmen vreds.
+- Läs själv hade färgade ord utan förklaring, och där betyder grönt rätt. Inga
+  regelfärger där nu, inte heller när ord är dolda. Alternativ: nyckel även där,
+  men då betyder grönt två saker.
+- Provet för ordavstånd mätte ordens rutor, som alltid fyller raden, och kunde
+  inte falla. Det mäter bokstäverna nu, med och utan fyllningen.
+- Röd säger "oftast 4 till 6 takter"; Madd Munfaṣil läses också med två.
+- Ett ord med flera regler står under alla i versens blad, och alla ord är med.
+
+Proven skrevs först och föll 15 gånger på koden utan rättningarna.
+
 ## 2026-12-28 — En riktig bok att läsa i
 
 Mahads fyra frågor efter publiceringen, och vad som låg bakom dem:
