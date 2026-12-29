@@ -126,6 +126,9 @@ Naadir fällde första försöket (`c5772d5`): valde man en ny sura och ljudet b
 den kommit började den på den gamla surans sekund, och efter att motorn gett upp kunde
 ett väntande ljudelement börja av sig självt. Sekunden hör nu till sin sura, och
 elementet pausas så fort avbrottet märkts. Även hopp och första start vaktas.
+Andra försöket (`9576c84`) gav upp på en långsam ledning vers för vers: vakten såg bara
+ljudelementet, inte filen som var på väg med `fetch`. Nu räknas den, och samma fil
+hämtas inte två gånger, vilket halverar väntan på långsamt nät.
 
 Dessutom: Förra sidan gäller medan nästa suras text hämtas, inställningen säger
 när färgerna syns, och inställningarna och versbladet ryms på 320 px.

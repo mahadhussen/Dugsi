@@ -238,6 +238,9 @@ function unlock(): void {
 // ── Fetching ahead (per-ayah) ──────────────────────────────────────────────
 
 const ahead = new Map<string, string>(); // url → blob url, a handful at most
+const coming = new Map<string, Promise<string>>(); // on their way: never asked for twice
+/** Bytes of verse files that have come: a slow line that is alive is waited for. */
+let received = 0;
 
 /** Fetch a verse file into memory so its deck can start instantly — iOS will
  *  not buffer an audio element before it plays, but a fetch it does run. */
@@ -246,10 +249,36 @@ async function fetchAhead(url: string): Promise<string> {
   if (saved !== url) return saved;
   const hit = ahead.get(url);
   if (hit) return hit;
+  let file = coming.get(url);
+  if (!file) {
+    file = fetchVerse(url).finally(() => coming.delete(url));
+    coming.set(url, file);
+  }
+  return file;
+}
+
+/** The verse file as a blob url, or its own address when it does not come. */
+async function fetchVerse(url: string): Promise<string> {
+  const line = new AbortController();
+  let still: ReturnType<typeof setTimeout> | undefined;
+  const alive = () => {
+    clearTimeout(still);
+    still = setTimeout(() => line.abort(), HANGS_AT_START_MS);
+  };
   try {
-    const res = await fetch(url);
-    if (!res.ok) return url;
-    const blobUrl = URL.createObjectURL(await res.blob());
+    alive();
+    const res = await fetch(url, { signal: line.signal });
+    if (!res.ok || !res.body) return url;
+    const parts: Uint8Array[] = [];
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      received += value.length;
+      alive();
+    }
+    const blobUrl = URL.createObjectURL(new Blob(parts as BlobPart[], { type: res.headers.get("content-type") ?? "audio/mpeg" }));
     ahead.set(url, blobUrl);
     while (ahead.size > 6) {
       const [oldUrl, oldBlob] = ahead.entries().next().value as [string, string];
@@ -259,6 +288,8 @@ async function fetchAhead(url: string): Promise<string> {
     return blobUrl;
   } catch {
     return url;
+  } finally {
+    clearTimeout(still);
   }
 }
 
@@ -436,7 +467,7 @@ const WAITS = [500, 1000, 2000, 4000, 8000, 15000];
 const TRIES_AT_START = 2;
 const GIVE_UP_MS = 30000;
 /** How long a silent, open line is waited for before it is given up: longer
- *  where nothing has come yet, for a line that is only slow to begin. */
+ *  until the file has begun to play, for a server that is only slow to answer. */
 const HANGS_MS = 12000;
 const HANGS_AT_START_MS = 20000;
 let tries = 0;
@@ -506,14 +537,15 @@ const reaches = (a: HTMLAudioElement): number => (a.buffered.length ? a.buffered
 function watch(a: HTMLAudioElement): void {
   if (hung !== null) clearTimeout(hung);
   const had = reaches(a);
+  const heard = received;
   const mine = token[live];
   hung = setTimeout(() => {
     hung = null;
     if (!state.playing || again !== null || decks?.[live] !== a || token[live] !== mine) return;
     if (armed[live] && a.readyState > 2) return; // it plays
-    if (reaches(a) > had) watch(a);
+    if (reaches(a) > had || (!armed[live] && received > heard)) watch(a);
     else recover();
-  }, sounded ? HANGS_MS : HANGS_AT_START_MS);
+  }, sounded && armed[live] ? HANGS_MS : HANGS_AT_START_MS);
 }
 
 /** The audio could not be loaded or played: stop, show it, and let one tap on

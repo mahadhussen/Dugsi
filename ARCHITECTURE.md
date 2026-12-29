@@ -195,8 +195,10 @@ Bryts ljudet mitt i en uppläsning hämtar motorn det igen av sig själv (`recov
 allt glesare i en halv minut, och fortsätter på sekunden där det bröts (`broke`, som
 bara gäller den suran). Ett element som fallerat är dött: `forget()` tömmer det så att
 filen laddas från början. Först därefter stannar det och säger till. En ledning som är
-öppen men tyst ges upp efter 12 sekunder utan nya data (`watch()`), 20 innan något hörts,
-och då tar det upp till ungefär en minut innan felet visas. Paus avbryter alltid
+öppen men tyst ges upp efter 12 sekunder utan nya data (`watch()`), 20 innan filen
+börjat spela, och då tar det upp till ungefär en minut innan felet visas. En långsam
+ledning där något kommer ges aldrig upp, och en versfil hämtas bara en gång åt gången
+(`coming`), hur många som än frågar. Paus avbryter alltid
 försöken, och ett ljudelement pausas så fort ett avbrott märkts, annars börjar det av
 sig självt när ledningen vaknar. Har inget hörts än sägs det redan efter ett par
 försök, för då är det oftast nätet eller filen som saknas.
