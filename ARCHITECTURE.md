@@ -192,10 +192,14 @@ En motor, `lib/listen-engine.ts`, två lägen som väljs per shejk:
   `fetch` till minnet i förväg, eftersom iPhone ignorerar förladdning.
 
 Bryts ljudet mitt i en uppläsning hämtar motorn det igen av sig själv (`recover()`),
-allt glesare i en halv minut, och fortsätter på sekunden där det bröts. Ett element som
-fallerat är dött: `forget()` tömmer det så att filen laddas från början. Först därefter
-stannar det och säger till. Paus avbryter alltid försöken. Har inget hörts än sägs det
-redan efter ett par försök, för då är det oftast nätet eller filen som saknas.
+allt glesare i en halv minut, och fortsätter på sekunden där det bröts (`broke`, som
+bara gäller den suran). Ett element som fallerat är dött: `forget()` tömmer det så att
+filen laddas från början. Först därefter stannar det och säger till. En ledning som är
+öppen men tyst ges upp efter 12 sekunder utan nya data (`watch()`), 20 innan något hörts,
+och då tar det upp till ungefär en minut innan felet visas. Paus avbryter alltid
+försöken, och ett ljudelement pausas så fort ett avbrott märkts, annars börjar det av
+sig självt när ledningen vaknar. Har inget hörts än sägs det redan efter ett par
+försök, för då är det oftast nätet eller filen som saknas.
 
 Spelknappen byts aldrig mot en snurra. Laddning visas bredvid.
 Vid surans slut värms nästa surafil upp i förväg och spelningen fortsätter själv.

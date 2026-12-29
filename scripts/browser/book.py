@@ -46,7 +46,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         if not self.path.startswith("/__ljud/"):
             return super().do_GET()
         net = Net.lines[int(self.path.split("/")[2])]
-        size = 44 + 83 * SPAN * RATE
+        size = 44 + 190 * SPAN * RATE
         head = b"RIFF" + struct.pack("<I", size - 8) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 2, 48000, RATE, 4, 16) + b"data" + struct.pack("<I", size - 44)
         at = int((re.match(r"bytes=(\d+)-", self.headers.get("Range") or "") or [0, 0])[1])
         if net.state == "down":
@@ -692,7 +692,7 @@ async def sound(br):
     """A recording that breaks off goes on by itself, from where it was."""
     api = re.compile(r"mp3quran\.net/api")
 
-    async def begin():
+    async def begin(verse=11, slow=None):
         net = Net()
         net.reach = 10 * SPAN + 4  # in the middle of verse 11
         c = await br.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
@@ -704,14 +704,16 @@ async def sound(br):
           Object.defineProperty(HTMLMediaElement.prototype,'src',{get(){return src.get.call(this)},set(v){src.set.call(this,v.replace('https://ljud.test/',location.origin+'NET'))}});
           const A=window.Audio;window.decks=[];window.Audio=function(...a){const e=new A(...a);decks.push(e);return e};
           window.heard=()=>Math.max(0,...decks.filter(d=>!d.paused&&d.duration>1).map(d=>d.currentTime));""".replace("NET", net.path))
-        rows = [{"ayah": i + 1, "start_time": i * SPAN * 1000, "end_time": (i + 1) * SPAN * 1000} for i in range(83)]
+        rows = [{"ayah": i + 1, "start_time": i * SPAN * 1000, "end_time": (i + 1) * SPAN * 1000} for i in range(182)]
 
         async def answer(r):
             reads = "/reads" in r.request.url
-            await r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=json.dumps([{"id": 123, "folder_url": "https://ljud.test/"}] if reads else rows))
+            if slow and f"surah={slow}&" in r.request.url:
+                await p.wait_for_timeout(2500)
+            await r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=json.dumps([{"id": 123, "folder_url": "https://ljud.test/"}] if reads else rows[: 182 if "surah=37&" in r.request.url else 83]))
 
         await p.route(api, answer)
-        await p.goto(BASE + "/quran/?surah=36&verse=11&mode=listen")
+        await p.goto(BASE + f"/quran/?surah=36&verse={verse}&mode=listen")
         await p.wait_for_selector(".mpage .word")
         return p, net
 
@@ -801,6 +803,51 @@ async def sound(br):
         check(await goes_on(p, 10 * SPAN + 6), "paused while the line is down: and plays when asked to")
         await p.context.close()
 
+    async def other():  # another surah is chosen, and the line breaks before it has come
+        p, net = await begin(slow=37)
+        await listen(p).click()
+        await goes_on(p, 10 * SPAN + 1)
+        await silent(p, 1)
+        await p.get_by_role("button", name="Sök i Koranen").click()
+        await p.get_by_role("button", name="Sura 37, As-Saffat").click()
+        await p.wait_for_timeout(200)
+        net.cut("refused")
+        await p.wait_for_timeout(1000)
+        net.mend()
+        await p.wait_for_function("()=>[...document.querySelectorAll('.book style')].some(s=>s.textContent.includes('37:'))", timeout=20000)
+        await goes_on(p, 1)
+        await p.wait_for_timeout(2000)
+        now = await p.evaluate("heard()")
+        check(0 < now < 15, "another surah, chosen while the line breaks: it begins at its beginning", now)
+        await p.context.close()
+
+    async def asleep():  # the line goes silent, and wakes when it has been given up
+        p, net = await begin()
+        await listen(p).click()
+        await goes_on(p, 10 * SPAN + 1)
+        await silent(p, 1)
+        since = time.time()
+        await p.get_by_text("Ljudet gick inte att hämta").wait_for(timeout=200000)
+        took = time.time() - since
+        check(took < 70, "asleep: it is given up within about a minute", took)
+        net.mend()
+        await p.wait_for_timeout(5000)
+        check(await p.evaluate("heard()") == 0 and await listen(p).count() == 1, "asleep: when the line wakes after that it stays silent", await p.evaluate("heard()"))
+        await listen(p).click()
+        check(await goes_on(p, 10 * SPAN + 6), "asleep: and plays when asked to")
+        await p.context.close()
+
+    async def never():  # nothing comes at all where one begins
+        p, net = await begin(verse=30)
+        await listen(p).click()
+        try:
+            await p.get_by_text("Ljudet gick inte att hämta").wait_for(timeout=90000)
+            said = True
+        except Exception:
+            said = False
+        check(said and await listen(p).count() == 1, "nothing comes at all: it says so")
+        await p.context.close()
+
     async def by_verse():  # verse by verse: one file does not come the first time
         p, net = await begin()
         await p.unroute(api)
@@ -825,7 +872,7 @@ async def sound(br):
         check(missed and on, "verse by verse: a file that fails is asked for again", len(missed))
         await p.context.close()
 
-    for x in await asyncio.gather(*map(moment, ("down", "refused", "hangs", "dead")), gone(), paused(), by_verse(), return_exceptions=True):
+    for x in await asyncio.gather(*map(moment, ("down", "refused", "hangs", "dead")), gone(), paused(), by_verse(), other(), asleep(), never(), return_exceptions=True):
         check(not isinstance(x, Exception), "sound", str(x)[:400])
 
 

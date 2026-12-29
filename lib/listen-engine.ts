@@ -277,6 +277,7 @@ async function load(deck: number, at: Ref, from?: number): Promise<boolean> {
   wanted[deck] = at;
   armed[deck] = null;
   seeking[deck] = false;
+  if (deck === live && state.playing) watch(d[deck]);
   void loadTimings(reciterId, at.surah); // word timings, per-ayah read-along
   const a = d[deck];
   const timing = hasSurahTiming(reciterId) ? await loadSurahTiming(reciterId, at.surah, ayatIn(at.surah)) : null;
@@ -382,7 +383,7 @@ function follow(a: HTMLAudioElement): void {
   const timing = deckTiming[live];
   const t = a.currentTime;
   if (!a.paused && a.readyState > 2) sounded = true;
-  if (tries && t > (broke ?? 0) + 2) settle();
+  if (tries && armed[live] && t > (broke?.t ?? 0) + 2) settle();
   if (timing && deckMode[live] === "surah") {
     const loop = state.loop;
     if (loop && loop.to.surah === timing.surah && state.playing && t >= loopEnd(timing, loop.to.verse, a) - 0.04) {
@@ -426,18 +427,24 @@ let raf = 0;
 //
 // A line that drops for a moment must not end the recitation: it is loaded
 // again, a little later each time, and goes on from the second it broke off.
-// Only when that has not helped for half a minute does it stop and say so.
+// Only when that has not helped for half a minute does it stop and say so. Once
+// a break is noticed nothing sounds but what is started here: an element left
+// waiting for its line would begin by itself when the line wakes.
 
 const WAITS = [500, 1000, 2000, 4000, 8000, 15000];
 /** Nothing heard yet since the listener asked: no line, or no such file. Say so soon. */
 const TRIES_AT_START = 2;
-/** How long a silent, open line is waited for before it is given up. */
+const GIVE_UP_MS = 30000;
+/** How long a silent, open line is waited for before it is given up: longer
+ *  where nothing has come yet, for a line that is only slow to begin. */
 const HANGS_MS = 12000;
+const HANGS_AT_START_MS = 20000;
 let tries = 0;
+let since = 0;
 let again: ReturnType<typeof setTimeout> | null = null;
 let hung: ReturnType<typeof setTimeout> | null = null;
-/** Seconds into the surah's file where it broke off. */
-let broke: number | null = null;
+/** Where in which surah's file it broke off, in seconds. */
+let broke: { surah: number; t: number } | null = null;
 let sounded = false;
 
 /** It plays: the next break is a new one. */
@@ -446,12 +453,13 @@ function settle(): void {
   broke = null;
 }
 
-/** The listener has asked for something: whatever was being mended is over. */
-function anew(): void {
+/** The listener has asked for something: whatever was being mended is over.
+ *  `on`: it goes on sounding, from another place. */
+function anew(on = false): void {
   if (again !== null) clearTimeout(again);
   if (hung !== null) clearTimeout(hung);
   again = hung = null;
-  sounded = false;
+  sounded = on && sounded;
   settle();
 }
 
@@ -469,9 +477,12 @@ function forget(deck: number): void {
 function recover(): void {
   if (again !== null) return;
   const a = decks?.[live];
-  if (a && deckMode[live] && deckMode[live] !== "ayah" && a.currentTime > 0) broke = a.currentTime;
+  // Not while another surah is on its way: the old one may still have been sounding.
+  if (a && armed[live]?.surah === state.at.surah && deckMode[live] !== "ayah" && a.currentTime > 0) broke = { surah: state.at.surah, t: a.currentTime };
+  a?.pause();
   forget(live);
-  if (tries >= (sounded ? WAITS.length : TRIES_AT_START)) return fail();
+  if (tries === 0) since = Date.now();
+  if (sounded ? tries >= WAITS.length || Date.now() - since > GIVE_UP_MS : tries >= TRIES_AT_START) return fail();
   cancelAnimationFrame(raf);
   set({ status: "loading" });
   again = setTimeout(retry, WAITS[tries++]);
@@ -481,7 +492,7 @@ function retry(): void {
   if (again !== null) clearTimeout(again);
   again = null;
   if (!state.playing) return;
-  void load(live, state.at, broke ?? undefined).then((ok) => {
+  void load(live, state.at, broke?.surah === state.at.surah ? broke.t : undefined).then((ok) => {
     if (!ok || !state.playing) return;
     playLive();
     primeNext();
@@ -494,16 +505,15 @@ const reaches = (a: HTMLAudioElement): number => (a.buffered.length ? a.buffered
  *  for a while it is given up; one that is only slow is left alone. */
 function watch(a: HTMLAudioElement): void {
   if (hung !== null) clearTimeout(hung);
-  hung = null;
-  if (!sounded) return;
   const had = reaches(a);
   const mine = token[live];
   hung = setTimeout(() => {
     hung = null;
-    if (!state.playing || again !== null || decks?.[live] !== a || token[live] !== mine || a.readyState > 2) return;
+    if (!state.playing || again !== null || decks?.[live] !== a || token[live] !== mine) return;
+    if (armed[live] && a.readyState > 2) return; // it plays
     if (reaches(a) > had) watch(a);
     else recover();
-  }, HANGS_MS);
+  }, sounded ? HANGS_MS : HANGS_AT_START_MS);
 }
 
 /** The audio could not be loaded or played: stop, show it, and let one tap on
@@ -511,6 +521,7 @@ function watch(a: HTMLAudioElement): void {
 function fail(): void {
   cancelAnimationFrame(raf);
   anew();
+  decks?.forEach((a) => a.pause());
   set({ playing: false, status: "error" });
 }
 
@@ -596,7 +607,7 @@ export function seek(at: Ref, alsoPlay?: boolean, keepLoop = false): void {
   const verse = liveMode() === "file" && !hasSurahTiming(reciterId) ? 1 : Math.max(1, Math.min(ayatIn(at.surah) || 1, at.verse));
   const target = { surah: at.surah, verse };
   if (sameRef(state.at, target) && !alsoPlay && wanted[live] && armed[live]) return;
-  anew();
+  anew(state.playing);
   const d = decksReady();
   // A jump inside the surah file already playing is just a seek: no reload.
   const timing = deckTiming[live];
