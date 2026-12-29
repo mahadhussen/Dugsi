@@ -35,7 +35,7 @@ export function Row({ children }: { children: React.ReactNode }) {
 export function Choices<V extends string | number>({ legend, hint, value, options, onChange }: { legend: string; hint?: React.ReactNode; value: V; options: { id: V; label: string; lang?: string }[]; onChange: (v: V) => void }) {
   return (
     <Row>
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="text-lg text-ink">{legend}</legend>
         {hint && <div className="mt-0.5 text-sm text-ink/70">{hint}</div>}
         <div className="mt-2.5 grid auto-cols-fr grid-flow-col gap-2">
@@ -91,7 +91,7 @@ export function PageSettings() {
       <Switch label={t("Uttal", "Pronunciation")} hint={t("Orden med våra bokstäver", "The words in Latin letters")} on={s.showTranslit} onChange={(v) => set({ showTranslit: v })} />
       <Choices
         legend={t("Färger i texten", "Colours in the text")}
-        hint={t("Färgen visar hur ordet läses", "The colour shows how the word is read")}
+        hint={t("Färgen visar hur ordet läses. Den syns när du lyssnar, inte när du läser själv.", "The colour shows how the word is read. It is seen while you listen, not while you recite.")}
         value={!s.showTajweed ? "none" : s.tajweedAll ? "all" : "three"}
         options={[
           { id: "three", label: t("Tre färger", "Three colours") },

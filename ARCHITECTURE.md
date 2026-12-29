@@ -191,6 +191,12 @@ En motor, `lib/listen-engine.ts`, två lägen som väljs per shejk:
   ord-för-ord-följning där quran-align-tider finns. Nästa aya hämtas med
   `fetch` till minnet i förväg, eftersom iPhone ignorerar förladdning.
 
+Bryts ljudet mitt i en uppläsning hämtar motorn det igen av sig själv (`recover()`),
+allt glesare i en halv minut, och fortsätter på sekunden där det bröts. Ett element som
+fallerat är dött: `forget()` tömmer det så att filen laddas från början. Först därefter
+stannar det och säger till. Paus avbryter alltid försöken. Har inget hörts än sägs det
+redan efter ett par försök, för då är det oftast nätet eller filen som saknas.
+
 Spelknappen byts aldrig mot en snurra. Laddning visas bredvid.
 Vid surans slut värms nästa surafil upp i förväg och spelningen fortsätter själv.
 
@@ -273,7 +279,8 @@ barn klarar det, inte barnsligt. Inga levande varelser, inga poäng, ingen rekla
 
 - `scripts/browser/book.py` läser den byggda appen i Chrome: alla 604 sidor mot
   datan, ord för ord, rad för rad, i rätt ordning och innanför ramen, och hur
-  boken bläddras, lyssnas och läses; `paper` provar bladet, `colours` färgerna. Kör den efter varje ändring av Boken.
+  boken bläddras, lyssnas och läses; `paper` provar bladet, `colours` färgerna
+  och `sound` en ljudfil som bryts, nekas eller tystnar. Kör den efter varje ändring av Boken.
 - Modellens riktiga utdata på 145 inspelningar (mästare, rätta läsningar, en
   vers överhoppad, ett ord utbytt) räknas i `test/corpus.verdict.test.ts`: falska
   anklagelser mot ett tak som bara får sänkas.

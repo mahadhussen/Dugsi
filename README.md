@@ -344,7 +344,7 @@ npm run build && python3 scripts/browser/book.py
 
 opens the built app in Chrome and holds all 604 pages against the data, word by
 word: the right line, the right order, inside the frame. It also turns pages,
-listens, opens a verse and recites.
+listens, opens a verse and recites, and breaks the sound off to see it go on.
 
 ### Database (accounts)
 

@@ -106,6 +106,25 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-29 — Uppläsningen går vidare av sig själv
+
+Vid provet av den riktiga sidan tystnade uppläsningen i 2 av 27 försök. En egen
+ljudserver som bryter mitt i en vers visade varför det kan hända och ett värre fel:
+
+- Ett enda felsvar från ljudservern stoppade uppläsningen direkt.
+- Efter ett avbrott hjälpte inte ett nytt tryck på Lyssna: motorn flyttade bara
+  fram i samma döda ljudelement.
+- En ledning som tystnar utan att brytas väntades på för evigt.
+
+Nu hämtas ljudet igen av sig självt i ungefär en halv minut, från sekunden där det
+bröts. Paus avbryter. Att de två avbrotten berodde på just ett felsvar är troligt,
+inte bevisat: de gick inte att återskapa med loggning på.
+Alternativ: visa felet direkt med en knapp. Förkastat, den som lyssnar utan att
+titta på skärmen ska inte behöva trycka.
+
+Dessutom: Förra sidan gäller medan nästa suras text hämtas, inställningen säger
+när färgerna syns, och inställningarna och versbladet ryms på 320 px.
+
 ## 2026-12-28 — Naadirs NOT CLEAN på PR 20: draget som åts upp
 
 - Ett drag tillbaka medan bladet ännu föll ärvde det förra greppet och räknades
