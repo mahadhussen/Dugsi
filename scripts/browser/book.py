@@ -8,15 +8,91 @@ Needs Playwright for Python and Chrome. Serves out/ by itself. Parts:
   pages[:WxH][:large]   every one of the 604 pages: the right words, on the right
                         line, from right to left, inside the frame
   use                   turning, places, listening, the verse sheet, reciting
+  sound                 a recording that breaks off goes on by itself
 """
-import asyncio, functools, http.server, io, json, pathlib, re, subprocess, sys, threading, wave
+import asyncio, functools, http.server, io, json, pathlib, re, struct, subprocess, sys, threading, time, wave
 from playwright.async_api import async_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
+class Net:
+    """The line one recording comes on: how far into the file it reaches, and
+    what it does there. "up", "down" (it is cut), "refused" (the server says no), "hangs" (nothing
+    more comes) or "dead" (nothing ever comes on the lines that were open)."""
+    lines = []
+
+    def __init__(self):
+        self.state, self.reach, self.age = "up", None, 0
+        self.asked, self.slow = [], {}  # verse files: which, and how many seconds one takes (None: it stops)
+        Net.lines.append(self)
+        self.path = f"/__ljud/{len(Net.lines) - 1}/"
+
+    def cut(self, how="down"):
+        self.state = how
+        self.age += 1
+
+    def mend(self):
+        self.state, self.reach = "up", None
+
+
+RATE = 192000  # bytes a second: 48 kHz, 16 bit, stereo
+SPAN = 10  # seconds a verse
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+
+    def do_GET(self):
+        if not self.path.startswith("/__ljud/"):
+            return super().do_GET()
+        net = Net.lines[int(self.path.split("/")[2])]
+        verse = re.search(r"/(\d{6})\.mp3", self.path)
+        if verse:
+            return self.one_verse(net, verse[1])
+        size = 44 + 190 * SPAN * RATE
+        head = b"RIFF" + struct.pack("<I", size - 8) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 2, 48000, RATE, 4, 16) + b"data" + struct.pack("<I", size - 44)
+        at = int((re.match(r"bytes=(\d+)-", self.headers.get("Range") or "") or [0, 0])[1])
+        if net.state == "down":
+            return self.connection.close()
+        if net.state == "refused":
+            return self.send_error(503)
+        age = net.age
+        self.send_response(206)
+        for k, v in {"Content-Type": "audio/wav", "Accept-Ranges": "bytes", "Content-Range": f"bytes {at}-{size - 1}/{size}", "Content-Length": size - at, "Cache-Control": "no-store"}.items():
+            self.send_header(k, str(v))
+        self.end_headers()
+        try:
+            while at < size:
+                while net.reach is not None and at >= 44 + net.reach * RATE:
+                    if net.state in ("down", "refused"):
+                        return self.connection.close()
+                    if net.state == "dead" and net.age != age:
+                        return time.sleep(60)
+                    time.sleep(0.1)
+                part = head[at:] if at < 44 else bytes(min(65536, size - at))
+                self.wfile.write(part)
+                at += len(part)
+        except OSError:
+            pass  # the player has asked for another part
+
+    def one_verse(self, net, verse):
+        """Two seconds of silence, all at once, or dripping, or never whole."""
+        net.asked.append(verse)
+        slow = net.slow.get(verse, 0)
+        self.send_response(200)
+        self.send_header("Content-Type", "audio/wav")
+        self.send_header("Content-Length", str(len(SILENCE)))
+        self.end_headers()
+        step = len(SILENCE) // 50 + 1
+        try:
+            for i in range(50):
+                if slow is None and i == 20:
+                    return time.sleep(120)
+                self.wfile.write(SILENCE[i * step:(i + 1) * step])
+                time.sleep((slow or 0) / 50)
+        except OSError:
+            pass
 
     def copyfile(self, *a):
         try:
@@ -356,6 +432,35 @@ async def use(br):
         check(not p.errors, f"{size}: no script errors", p.errors)
         await p.context.close()
 
+    # --- turned back before the next surah has come
+    for by in ("button", "finger"):
+        p = await page_at(br, "390x844", "/about/")
+        held, come = [], asyncio.Event()
+
+        async def later(r):
+            if await p.locator(".mpage .word").count():  # what page 445 does not need
+                held.append(r)
+                await come.wait()
+            await r.continue_()
+
+        await p.route(re.compile(r"/_next/static/chunks/"), later)
+        await p.goto(BASE + "/quran/?page=445&mode=listen")
+        await is_page(p, 445, "(page 445)")
+        await p.get_by_role("button", name="Nästa sida").click()
+        await p.wait_for_timeout(500)
+        if by == "button":
+            await p.get_by_role("button", name="Förra sidan").click()
+        else:
+            await p.evaluate(SWIPE, [260, 400, 100, 410])
+        await p.wait_for_timeout(500)
+        check(len(held) > 0, f"{by}: the next surah was on its way")
+        come.set()
+        await p.wait_for_timeout(1500)
+        await named(p, 445, f"{by}: turned back before the next surah has come, the page stays")
+        await p.get_by_role("button", name="Nästa sida").click()
+        await named(p, 446, f"{by}: and it turns when asked again")
+        await p.context.close()
+
     # --- learning by heart, and the microphone
     c = await br.new_context(viewport={"width": 390, "height": 844}, permissions=["microphone"], reduced_motion="reduce")
     p = await c.new_page()
@@ -605,8 +710,232 @@ async def colours(br):
     await p.context.close()
 
 
+async def sound(br):
+    """A recording that breaks off goes on by itself, from where it was."""
+    api = re.compile(r"mp3quran\.net/api")
+
+    async def begin(verse=11, slow=None, files=None):
+        net = Net()
+        net.reach = 10 * SPAN + 4  # in the middle of verse 11
+        net.slow = files or {}
+        c = await br.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+        p = await c.new_page()
+        p.errors = []
+        p.on("pageerror", lambda e: p.errors.append(str(e)[:200]))
+        await p.add_init_script("""localStorage.setItem('dugsi:settings:v1',JSON.stringify({lang:'sv'}));
+          const home=u=>u.replace(/https:\\/\\/(ljud\\.test|everyayah\\.com\\/data\\/[^/]+)\\//,location.origin+'NET');
+          const src=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
+          Object.defineProperty(HTMLMediaElement.prototype,'src',{get(){return src.get.call(this)},set(v){src.set.call(this,home(v))}});
+          const A=window.Audio;window.decks=[];window.Audio=function(...a){const e=new A(...a);decks.push(e);return e};
+          const F=window.fetch;window.fetch=(u,o)=>F(typeof u==='string'?home(u):u,o);
+          window.heard=()=>Math.max(0,...decks.filter(d=>!d.paused&&d.duration>1).map(d=>d.currentTime));""".replace("NET", net.path))
+        rows = [{"ayah": i + 1, "start_time": i * SPAN * 1000, "end_time": (i + 1) * SPAN * 1000} for i in range(182)]
+
+        async def answer(r):
+            if files is not None:
+                return await r.abort()  # no timings: he is heard verse by verse
+            reads = "/reads" in r.request.url
+            if slow and f"surah={slow}&" in r.request.url:
+                await p.wait_for_timeout(2500)
+            await r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=json.dumps([{"id": 123, "folder_url": "https://ljud.test/"}] if reads else rows[: 182 if "surah=37&" in r.request.url else 83]))
+
+        await p.route(api, answer)
+        await p.goto(BASE + f"/quran/?surah=36&verse={verse}&mode=listen")
+        await p.wait_for_selector(".mpage .word")
+        return p, net
+
+    lit = "v=>[...document.querySelectorAll('.book style')].some(s=>s.textContent.includes(`36:${v}`))"
+    listen = lambda p: p.get_by_role("button", name="Lyssna", exact=True)
+    pause = lambda p: p.get_by_role("button", name="Pausa")
+
+    async def silent(p, still=2.5, limit=30):
+        """Wait until the sound has stood still; where it stands."""
+        far, last, since, end = 0, -1, time.time(), time.time() + limit
+        while time.time() < end:
+            now = await p.evaluate("Math.max(0,...decks.map(d=>d.currentTime))")
+            if abs(now - last) > 0.05:
+                last, since = now, time.time()
+            far = max(far, now)
+            if time.time() - since > still:
+                return far
+            await p.wait_for_timeout(100)
+        return None
+
+    async def goes_on(p, past, limit=20):
+        try:
+            await p.wait_for_function("t=>heard()>t", arg=past, timeout=limit * 1000)
+            return True
+        except Exception:
+            return False
+
+    async def moment(how):  # the line is cut for a moment
+        p, net = await begin()
+        await listen(p).click()
+        check(await goes_on(p, 10 * SPAN + 1), f"{how}: it plays")
+        net.cut(how)
+        stood = await silent(p, 1)
+        check(stood is not None and stood > 10 * SPAN + 1, f"{how}: it breaks off in the middle of the verse", stood)
+        check(await pause(p).count() == 1, f"{how}: it is still listening, not stopped")
+        if how == "down":
+            await p.wait_for_timeout(34000)  # longer than the browser mends by itself
+        if how == "refused":
+            await p.wait_for_timeout(6000)
+        await p.evaluate("window.low=1e9;setInterval(()=>{const h=heard();if(h)low=Math.min(low,h)},30)")
+        if how == "dead":
+            net.reach = None  # only a new line will do
+        else:
+            net.mend()
+        check(await goes_on(p, 10 * SPAN + 6, 40), f"{how}: it goes on by itself when the line is back")
+        low = await p.evaluate("low")
+        check(stood is not None and low > stood - 1.5, f"{how}: from where it broke off, not from the start of the verse", (stood, low))
+        await p.wait_for_function(lit, arg=12, timeout=20000)
+        check(await pause(p).count() == 1 and await p.get_by_text("Ljudet gick inte att hämta").count() == 0, f"{how}: and reads on to the next verse")
+        check(not p.errors, f"{how}: no script errors", p.errors)
+        await p.context.close()
+
+    async def gone():  # it is gone for good: say so, and let one press begin again
+        p, net = await begin()
+        await listen(p).click()
+        await goes_on(p, 10 * SPAN + 1)
+        net.cut()
+        await silent(p, 1)
+        since = time.time()
+        try:
+            await p.get_by_text("Ljudet gick inte att hämta").wait_for(timeout=60000)
+            said = True
+            print(f"     (after {time.time() - since:.0f} s of silence)")
+        except Exception:
+            said = False
+        check(said and await listen(p).count() == 1, "gone for good: it says so and gives Listen back")
+        net.mend()
+        await p.wait_for_timeout(3000)
+        check(await listen(p).count() == 1, "gone for good: it does not begin by itself after that")
+        if await listen(p).count():
+            await listen(p).click()
+        check(await goes_on(p, 10 * SPAN + 6), "gone for good: one press plays it again")
+        await p.context.close()
+
+    async def paused():  # paused while the line is down: it stays paused
+        p, net = await begin()
+        await listen(p).click()
+        await goes_on(p, 10 * SPAN + 1)
+        net.cut()
+        await silent(p)
+        if await pause(p).count():
+            await pause(p).click()
+        net.mend()
+        await p.wait_for_timeout(9000)
+        check(await p.evaluate("heard()") == 0 and await listen(p).count() == 1, "paused while the line is down: it stays paused")
+        await listen(p).click()
+        check(await goes_on(p, 10 * SPAN + 6), "paused while the line is down: and plays when asked to")
+        await p.context.close()
+
+    async def other():  # another surah is chosen, and the line breaks before it has come
+        p, net = await begin(slow=37)
+        await listen(p).click()
+        await goes_on(p, 10 * SPAN + 1)
+        await silent(p, 1)
+        await p.get_by_role("button", name="Sök i Koranen").click()
+        await p.get_by_role("button", name="Sura 37, As-Saffat").click()
+        await p.wait_for_timeout(200)
+        net.cut("refused")
+        await p.wait_for_timeout(1000)
+        net.mend()
+        await p.wait_for_function("()=>[...document.querySelectorAll('.book style')].some(s=>s.textContent.includes('37:'))", timeout=20000)
+        await goes_on(p, 1)
+        await p.wait_for_timeout(2000)
+        now = await p.evaluate("heard()")
+        check(0 < now < 15, "another surah, chosen while the line breaks: it begins at its beginning", now)
+        await p.context.close()
+
+    async def asleep():  # the line goes silent, and wakes when it has been given up
+        p, net = await begin()
+        await listen(p).click()
+        await goes_on(p, 10 * SPAN + 1)
+        await silent(p, 1)
+        since = time.time()
+        await p.get_by_text("Ljudet gick inte att hämta").wait_for(timeout=200000)
+        took = time.time() - since
+        check(took < 70, "asleep: it is given up within about a minute", took)
+        net.mend()
+        await p.wait_for_timeout(5000)
+        check(await p.evaluate("heard()") == 0 and await listen(p).count() == 1, "asleep: when the line wakes after that it stays silent", await p.evaluate("heard()"))
+        await listen(p).click()
+        check(await goes_on(p, 10 * SPAN + 6), "asleep: and plays when asked to")
+        await p.context.close()
+
+    async def never():  # nothing comes at all where one begins
+        p, net = await begin(verse=30)
+        await listen(p).click()
+        try:
+            await p.get_by_text("Ljudet gick inte att hämta").wait_for(timeout=90000)
+            said = True
+        except Exception:
+            said = False
+        check(said and await listen(p).count() == 1, "nothing comes at all: it says so")
+        await p.context.close()
+
+    async def slowly(where, verse):  # a verse file that is long on its way, but comes
+        p, net = await begin(files={f"0360{verse}": 28})
+        await listen(p).click()
+        try:
+            await p.wait_for_function(lit, arg=13, timeout=60000)
+            on = True
+        except Exception:
+            on = False
+        check(on, f"slowly, {where}: it is waited for")
+        check(net.asked.count(f"0360{verse}") == 1, f"slowly, {where}: and asked for once", net.asked)
+        await p.context.close()
+
+    async def stops():  # a verse file that begins to come and then stops
+        p, net = await begin(files={"036012": None})
+        await listen(p).click()
+        try:
+            await p.get_by_text("Ljudet gick inte att hämta").wait_for(timeout=100000)
+            said = True
+        except Exception:
+            said = False
+        check(said and await listen(p).count() == 1, "a verse file that stops: it says so", net.asked)
+        net.slow = {}
+        await listen(p).click()
+        try:
+            await p.wait_for_function(lit, arg=13, timeout=20000)
+            on = True
+        except Exception:
+            on = False
+        check(on, "a verse file that stops: one press plays it again", net.asked)
+        await p.context.close()
+
+    async def by_verse():  # verse by verse: one file does not come the first time
+        p, net = await begin()
+        await p.unroute(api)
+        await p.route(api, lambda r: r.abort())
+        await p.evaluate("localStorage.clear()")
+        missed = []
+
+        async def verse(r):
+            if "036012" in r.request.url and (not missed or time.time() - missed[0] < 5):
+                missed.append(time.time())
+                return await r.abort()
+            await r.fulfill(status=200, content_type="audio/wav", body=SILENCE, headers={"Access-Control-Allow-Origin": "*"})
+
+        await p.route(re.compile(r"\.mp3"), verse)
+        await p.reload()
+        await listen(p).click()
+        try:
+            await p.wait_for_function(lit, arg=14, timeout=30000)
+            on = True
+        except Exception:
+            on = False
+        check(missed and on, "verse by verse: a file that fails is asked for again", len(missed))
+        await p.context.close()
+
+    for x in await asyncio.gather(*map(moment, ("down", "refused", "hangs", "dead")), gone(), paused(), by_verse(), other(), asleep(), never(), slowly("at the start", 11), slowly("on the way", 12), stops(), return_exceptions=True):
+        check(not isinstance(x, Exception), "sound", str(x)[:400])
+
+
 async def main():
-    parts = sys.argv[1:] or ["use", "paper", "colours", "pages:390x844", "pages:1440x900", "pages:390x844:large"]
+    parts = sys.argv[1:] or ["use", "paper", "colours", "sound", "pages:390x844", "pages:1440x900", "pages:390x844:large"]
     want = json.loads(subprocess.run(["node", "--import", "tsx", "scripts/browser/pages.mts"], cwd=ROOT, capture_output=True, check=True).stdout) if any(x.startswith("pages") for x in parts) else None
     async with async_playwright() as pw:
         br = await pw.chromium.launch(channel="chrome", args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
@@ -614,8 +943,8 @@ async def main():
             try:
                 if part == "use":
                     await use(br)
-                elif part in ("paper", "colours"):
-                    await {"paper": paper, "colours": colours}[part](br)
+                elif part in ("paper", "colours", "sound"):
+                    await {"paper": paper, "colours": colours, "sound": sound}[part](br)
                 else:
                     _, *x = part.split(":")
                     await pages(br, want, x[0] if x else "390x844", "large" in x)

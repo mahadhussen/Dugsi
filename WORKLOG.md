@@ -106,6 +106,33 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-29 — Uppläsningen går vidare av sig själv
+
+Vid provet av den riktiga sidan tystnade uppläsningen i 2 av 27 försök. En egen
+ljudserver som bryter mitt i en vers visade varför det kan hända och ett värre fel:
+
+- Ett enda felsvar från ljudservern stoppade uppläsningen direkt.
+- Efter ett avbrott hjälpte inte ett nytt tryck på Lyssna: motorn flyttade bara
+  fram i samma döda ljudelement.
+- En ledning som tystnar utan att brytas väntades på för evigt.
+
+Nu hämtas ljudet igen av sig självt i ungefär en halv minut, från sekunden där det
+bröts (upp till en minut när ledningen bara är tyst). Paus avbryter. Att de två avbrotten berodde på just ett felsvar är troligt,
+inte bevisat: de gick inte att återskapa med loggning på.
+Alternativ: visa felet direkt med en knapp. Förkastat, den som lyssnar utan att
+titta på skärmen ska inte behöva trycka.
+
+Naadir fällde första försöket (`c5772d5`): valde man en ny sura och ljudet bröts innan
+den kommit började den på den gamla surans sekund, och efter att motorn gett upp kunde
+ett väntande ljudelement börja av sig självt. Sekunden hör nu till sin sura, och
+elementet pausas så fort avbrottet märkts. Även hopp och första start vaktas.
+Andra försöket (`9576c84`) gav upp på en långsam ledning vers för vers: vakten såg bara
+ljudelementet, inte filen som var på väg med `fetch`. Nu räknas den, och samma fil
+hämtas inte två gånger, vilket halverar väntan på långsamt nät.
+
+Dessutom: Förra sidan gäller medan nästa suras text hämtas, inställningen säger
+när färgerna syns, och inställningarna och versbladet ryms på 320 px.
+
 ## 2026-12-28 — Naadirs NOT CLEAN på PR 20: draget som åts upp
 
 - Ett drag tillbaka medan bladet ännu föll ärvde det förra greppet och räknades

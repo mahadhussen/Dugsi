@@ -8,7 +8,7 @@ import { PAGE_COUNT, loadPages, pageOf, surahsOnPages, type Page } from "@/lib/q
 import { translationOf, withTranslation, type Lang } from "@/lib/quran/translations";
 import { SURAHS } from "@/lib/quran";
 import { placeIn, rememberPlace, setReaderPosition } from "@/lib/reader-store";
-import { jumpLanded, jumpPending, movedOn, setReading, useReading } from "@/lib/reading-store";
+import { getReading, jumpLanded, jumpPending, movedOn, setReading, useReading } from "@/lib/reading-store";
 import { stills, turning, type Still, type Turning } from "@/lib/page-turn";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
@@ -369,6 +369,8 @@ export default function BookView({
         setPeek(null);
         if (to.surah === surahNumber) {
           if (lies.current === next) aim.current = null;
+          // Turned back before the next surah's text had come: it is not wanted any more.
+          if (getReading().surah !== surahNumber) setReading({ surah: surahNumber, verse: undefined });
           onTurn?.(to.verse);
           return stand(to.verse, resultFrom === undefined);
         }

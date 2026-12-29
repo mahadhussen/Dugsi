@@ -21,7 +21,7 @@ export default function SettingsView() {
     <>
       <PageHeader back={{ href: "/", label: t("Hem", "Home") }} title={t("Inställningar", "Settings")} />
       <ReciterPicker />
-      <main className="grid items-start gap-x-[clamp(32px,4vw,80px)] px-[var(--gutter)] pb-12 md:grid-cols-2 xl:grid-cols-3">
+      <main className="grid grid-cols-1 items-start gap-x-[clamp(32px,4vw,80px)] px-[var(--gutter)] pb-12 md:grid-cols-2 xl:grid-cols-3">
         <div>
           <AppSettings />
           <Group title={t("Röst", "Voice")}>

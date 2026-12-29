@@ -172,21 +172,23 @@ function decksReady(): [HTMLAudioElement, HTMLAudioElement] | null {
     const mine = () => !!decks && decks[live] === a && a.src !== SILENCE;
     a.addEventListener("ended", () => mine() && advance());
     a.addEventListener("playing", () => mine() && set({ status: "idle" }));
-    a.addEventListener("waiting", () => mine() && set({ status: "loading" }));
+    a.addEventListener("waiting", () => {
+      if (!mine()) return;
+      set({ status: "loading" });
+      watch(a);
+    });
     a.addEventListener("timeupdate", () => mine() && follow(a));
     a.addEventListener("error", () => {
       if (a.src === SILENCE) return;
-      // Forget what this deck held, so the next play loads it again (a dropped
-      // connection mid-surah must not leave the player dead).
-      wanted[i] = null;
-      armed[i] = null;
-      if (!mine()) return;
+      if (!mine()) return forget(i);
       if (!perAyah()) forgetResolved(reciterId);
-      if (state.playing) fail();
+      if (state.playing) recover();
+      else forget(i);
     });
     return a;
   };
   decks = [make(0), make(1)];
+  window.addEventListener("online", () => again !== null && retry());
   return decks;
 }
 
@@ -236,6 +238,9 @@ function unlock(): void {
 // ── Fetching ahead (per-ayah) ──────────────────────────────────────────────
 
 const ahead = new Map<string, string>(); // url → blob url, a handful at most
+const coming = new Map<string, Promise<string>>(); // on their way: never asked for twice
+/** Bytes of verse files that have come: a slow line that is alive is waited for. */
+let received = 0;
 
 /** Fetch a verse file into memory so its deck can start instantly — iOS will
  *  not buffer an audio element before it plays, but a fetch it does run. */
@@ -244,10 +249,36 @@ async function fetchAhead(url: string): Promise<string> {
   if (saved !== url) return saved;
   const hit = ahead.get(url);
   if (hit) return hit;
+  let file = coming.get(url);
+  if (!file) {
+    file = fetchVerse(url).finally(() => coming.delete(url));
+    coming.set(url, file);
+  }
+  return file;
+}
+
+/** The verse file as a blob url, or its own address when it does not come. */
+async function fetchVerse(url: string): Promise<string> {
+  const line = new AbortController();
+  let still: ReturnType<typeof setTimeout> | undefined;
+  const alive = () => {
+    clearTimeout(still);
+    still = setTimeout(() => line.abort(), HANGS_AT_START_MS);
+  };
   try {
-    const res = await fetch(url);
-    if (!res.ok) return url;
-    const blobUrl = URL.createObjectURL(await res.blob());
+    alive();
+    const res = await fetch(url, { signal: line.signal });
+    if (!res.ok || !res.body) return url;
+    const parts: Uint8Array[] = [];
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      received += value.length;
+      alive();
+    }
+    const blobUrl = URL.createObjectURL(new Blob(parts as BlobPart[], { type: res.headers.get("content-type") ?? "audio/mpeg" }));
     ahead.set(url, blobUrl);
     while (ahead.size > 6) {
       const [oldUrl, oldBlob] = ahead.entries().next().value as [string, string];
@@ -257,6 +288,8 @@ async function fetchAhead(url: string): Promise<string> {
     return blobUrl;
   } catch {
     return url;
+  } finally {
+    clearTimeout(still);
   }
 }
 
@@ -264,15 +297,18 @@ async function fetchAhead(url: string): Promise<string> {
  * Load a piece into a deck: a surah file positioned at a verse (when its
  * timings check out), else the verse's own file, else — for a Sheikh only
  * recorded as whole surahs — the surah file from its start. Resolves whether
- * something playable is now in the deck.
+ * something playable is now in the deck. `from`: seconds into the file, for a
+ * recitation that broke off there.
  */
-async function load(deck: number, at: Ref): Promise<boolean> {
+async function load(deck: number, at: Ref, from?: number): Promise<boolean> {
   const d = decksReady();
   if (!d) return false;
   if (sameRef(wanted[deck], at) && armed[deck]) return true;
   const mine = ++token[deck];
   wanted[deck] = at;
   armed[deck] = null;
+  seeking[deck] = false;
+  if (deck === live && state.playing) watch(d[deck]);
   void loadTimings(reciterId, at.surah); // word timings, per-ayah read-along
   const a = d[deck];
   const timing = hasSurahTiming(reciterId) ? await loadSurahTiming(reciterId, at.surah, ayatIn(at.surah)) : null;
@@ -293,26 +329,9 @@ async function load(deck: number, at: Ref): Promise<boolean> {
     a.src = src;
     a.playbackRate = state.rate;
     a.load();
-    const start = verseStart(timing.verses, at.verse);
-    if (start > 0) {
-      await new Promise<void>((resolve) => {
-        const go = () => {
-          if (token[deck] === mine) {
-            try {
-              a.currentTime = start;
-            } catch {
-              /* seeking before data: the browser retries */
-            }
-          }
-          resolve();
-        };
-        if (a.readyState >= 1) go();
-        else a.addEventListener("loadedmetadata", go, { once: true });
-        setTimeout(resolve, 4000);
-      });
-    }
-    seeking[deck] = false;
+    await moveTo(deck, mine, from ?? verseStart(timing.verses, at.verse));
     if (token[deck] !== mine) return false;
+    seeking[deck] = false;
     armed[deck] = at;
     if (deck === live) set({ mode: "surah" });
     return true;
@@ -338,7 +357,12 @@ async function load(deck: number, at: Ref): Promise<boolean> {
   if (token[deck] !== mine) return false;
   if (!file) {
     wanted[deck] = null;
-    if (deck === live) fail();
+    // Mid-recitation the catalogue may only be out of reach; otherwise this
+    // Sheikh has no recording of the surah.
+    if (deck === live) {
+      if (state.playing && (tries > 0 || !navigator.onLine)) recover();
+      else fail();
+    }
     return false;
   }
   const src = await playableUrl(file);
@@ -348,9 +372,32 @@ async function load(deck: number, at: Ref): Promise<boolean> {
   a.src = src;
   a.playbackRate = state.rate;
   a.load();
+  if (from) await moveTo(deck, mine, from);
+  if (token[deck] !== mine) return false;
   armed[deck] = { surah: at.surah, verse: 1 };
   if (deck === live) set({ mode: "file" });
   return true;
+}
+
+/** Put a deck that is loading at a place in its file, as soon as it can be. */
+function moveTo(deck: number, mine: number, start: number): Promise<void> {
+  const a = decks![deck];
+  if (start <= 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    const go = () => {
+      if (token[deck] === mine) {
+        try {
+          a.currentTime = start;
+        } catch {
+          /* seeking before data: the browser retries */
+        }
+      }
+      resolve();
+    };
+    if (a.readyState >= 1) go();
+    else a.addEventListener("loadedmetadata", go, { once: true });
+    setTimeout(resolve, 4000);
+  });
 }
 
 /** Where a loop's last verse ends in the file: some recordings' timings run a
@@ -366,6 +413,8 @@ function follow(a: HTMLAudioElement): void {
   if (seeking[live]) return;
   const timing = deckTiming[live];
   const t = a.currentTime;
+  if (!a.paused && a.readyState > 2) sounded = true;
+  if (tries && armed[live] && t > (broke?.t ?? 0) + 2) settle();
   if (timing && deckMode[live] === "surah") {
     const loop = state.loop;
     if (loop && loop.to.surah === timing.surah && state.playing && t >= loopEnd(timing, loop.to.verse, a) - 0.04) {
@@ -405,10 +454,106 @@ function loopAgain(): boolean {
 
 let raf = 0;
 
+// ── When the sound breaks off ──────────────────────────────────────────────
+//
+// A line that drops for a moment must not end the recitation: it is loaded
+// again, a little later each time, and goes on from the second it broke off.
+// Only when that has not helped for half a minute does it stop and say so. Once
+// a break is noticed nothing sounds but what is started here: an element left
+// waiting for its line would begin by itself when the line wakes.
+
+const WAITS = [500, 1000, 2000, 4000, 8000, 15000];
+/** Nothing heard yet since the listener asked: no line, or no such file. Say so soon. */
+const TRIES_AT_START = 2;
+const GIVE_UP_MS = 30000;
+/** How long a silent, open line is waited for before it is given up: longer
+ *  until the file has begun to play, for a server that is only slow to answer. */
+const HANGS_MS = 12000;
+const HANGS_AT_START_MS = 20000;
+let tries = 0;
+let since = 0;
+let again: ReturnType<typeof setTimeout> | null = null;
+let hung: ReturnType<typeof setTimeout> | null = null;
+/** Where in which surah's file it broke off, in seconds. */
+let broke: { surah: number; t: number } | null = null;
+let sounded = false;
+
+/** It plays: the next break is a new one. */
+function settle(): void {
+  tries = 0;
+  broke = null;
+}
+
+/** The listener has asked for something: whatever was being mended is over.
+ *  `on`: it goes on sounding, from another place. */
+function anew(on = false): void {
+  if (again !== null) clearTimeout(again);
+  if (hung !== null) clearTimeout(hung);
+  again = hung = null;
+  sounded = on && sounded;
+  settle();
+}
+
+/** Forget what a deck held, and whatever is on its way to it, so that it is
+ *  loaded from the beginning next time: an element that has failed is dead. */
+function forget(deck: number): void {
+  token[deck]++;
+  wanted[deck] = armed[deck] = null;
+  deckMode[deck] = null;
+  deckTiming[deck] = null;
+  seeking[deck] = false;
+}
+
+/** The sound that should be playing has broken off: fetch it again soon. */
+function recover(): void {
+  if (again !== null) return;
+  const a = decks?.[live];
+  // Not while another surah is on its way: the old one may still have been sounding.
+  if (a && armed[live]?.surah === state.at.surah && deckMode[live] !== "ayah" && a.currentTime > 0) broke = { surah: state.at.surah, t: a.currentTime };
+  a?.pause();
+  forget(live);
+  if (tries === 0) since = Date.now();
+  if (sounded ? tries >= WAITS.length || Date.now() - since > GIVE_UP_MS : tries >= TRIES_AT_START) return fail();
+  cancelAnimationFrame(raf);
+  set({ status: "loading" });
+  again = setTimeout(retry, WAITS[tries++]);
+}
+
+function retry(): void {
+  if (again !== null) clearTimeout(again);
+  again = null;
+  if (!state.playing) return;
+  void load(live, state.at, broke?.surah === state.at.surah ? broke.t : undefined).then((ok) => {
+    if (!ok || !state.playing) return;
+    playLive();
+    primeNext();
+  });
+}
+
+const reaches = (a: HTMLAudioElement): number => (a.buffered.length ? a.buffered.end(a.buffered.length - 1) : 0);
+
+/** A line can also go silent without ever breaking. If nothing more has come
+ *  for a while it is given up; one that is only slow is left alone. */
+function watch(a: HTMLAudioElement): void {
+  if (hung !== null) clearTimeout(hung);
+  const had = reaches(a);
+  const heard = received;
+  const mine = token[live];
+  hung = setTimeout(() => {
+    hung = null;
+    if (!state.playing || again !== null || decks?.[live] !== a || token[live] !== mine) return;
+    if (armed[live] && a.readyState > 2) return; // it plays
+    if (reaches(a) > had || (!armed[live] && received > heard)) watch(a);
+    else recover();
+  }, sounded && armed[live] ? HANGS_MS : HANGS_AT_START_MS);
+}
+
 /** The audio could not be loaded or played: stop, show it, and let one tap on
  *  play load it again (play() reloads after an error). */
 function fail(): void {
   cancelAnimationFrame(raf);
+  anew();
+  decks?.forEach((a) => a.pause());
   set({ playing: false, status: "error" });
 }
 
@@ -445,7 +590,11 @@ function playLive(): void {
     })
     .catch((err: unknown) => {
       // A rapid change of ayah aborts the previous play — that is expected.
-      if ((err as { name?: string })?.name !== "AbortError" && state.playing) fail();
+      const name = (err as { name?: string })?.name;
+      if (name === "AbortError" || !state.playing) return;
+      // The browser wants a tap: trying again without one cannot help.
+      if (name === "NotAllowedError") fail();
+      else recover();
     });
 }
 
@@ -455,6 +604,7 @@ function advance(): void {
   if (!d) return;
   const mode = liveMode();
   const loop = state.loop;
+  settle();
   // The loop's last verse ended with its file (per-ayah, or the last verse of a surah file).
   if (loop && sameRef(state.at, loop.to) && (mode === "ayah" || loop.to.surah === state.at.surah)) {
     if (loopAgain()) return;
@@ -489,6 +639,7 @@ export function seek(at: Ref, alsoPlay?: boolean, keepLoop = false): void {
   const verse = liveMode() === "file" && !hasSurahTiming(reciterId) ? 1 : Math.max(1, Math.min(ayatIn(at.surah) || 1, at.verse));
   const target = { surah: at.surah, verse };
   if (sameRef(state.at, target) && !alsoPlay && wanted[live] && armed[live]) return;
+  anew(state.playing);
   const d = decksReady();
   // A jump inside the surah file already playing is just a seek: no reload.
   const timing = deckTiming[live];
@@ -519,6 +670,7 @@ export function seek(at: Ref, alsoPlay?: boolean, keepLoop = false): void {
 
 /** Start playing, from the current ayah. Must be called inside a tap on iOS. */
 export function play(): void {
+  anew();
   unlock();
   const d = decksReady();
   set({ playing: true });
@@ -537,6 +689,7 @@ export function play(): void {
 }
 
 export function pause(): void {
+  anew();
   set({ playing: false, status: state.status === "error" ? "error" : "idle" });
   cancelAnimationFrame(raf);
   const d = decksReady();
@@ -595,13 +748,10 @@ export function clearLoop(): void {
 export function setReciter(id: string): void {
   if (id === reciterId) return;
   reciterId = id;
-  wanted[0] = wanted[1] = null;
-  armed[0] = armed[1] = null;
-  deckTiming[0] = deckTiming[1] = null;
-  deckMode[0] = deckMode[1] = null;
+  anew();
+  forget(0);
+  forget(1);
   primedSurah = 0;
-  token[0]++;
-  token[1]++;
   const d = decksReady();
   set({ mode: modeNow() });
   if (!d) return;

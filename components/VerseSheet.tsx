@@ -353,7 +353,7 @@ function OpenVerse({ at, go, close, play }: { at: Ref; go: (at: Ref) => void; cl
               disabled={!byVerse}
               className="btn-primary min-w-0 flex-1 whitespace-nowrap px-2 max-[374px]:gap-1 max-[374px]:text-base"
             >
-              <Icon name="play" className="h-6 w-6 shrink-0" />
+              <Icon name="play" className="h-6 w-6 shrink-0 max-[350px]:hidden" />
               {t("Lyssna härifrån", "Listen from here")}
             </button>
             <button onClick={() => next && go(next)} disabled={!next} aria-label={t("Nästa vers", "Next verse")} className="btn-quiet px-3">
