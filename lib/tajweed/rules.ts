@@ -1,4 +1,4 @@
-import type { RuleId } from "@/lib/quran/types";
+import type { RuleId, Word } from "@/lib/quran/types";
 
 export interface RuleMeta {
   id: RuleId;
@@ -19,8 +19,8 @@ const rule = (id: RuleId, label: string, description: string, svLabel: string, s
   return { id, label, color: name, swatch: `rgb(var(--${name}))`, description, sv: { label: svLabel, description: svDescription } };
 };
 
-// Colours loosely follow colour-coded tajweed Mushafs: madd red to rose by
-// length, the nasal family green, qalqalah blue, silent letters grey.
+// Colours loosely follow colour-coded tajweed Mushafs: madd red to orange
+// by length, the nasal family green, qalqalah blue, silent letters grey.
 export const RULES: Record<RuleId, RuleMeta> = {
   madd_lazim: rule("madd_lazim", "Madd Lāzim", "Obligatory long madd held for 6 counts — as in 'aḍ-ḍāāāllīn' or 'Alif Lām Mīm'.", "Madd Lāzim", "Lång madd som alltid hålls i 6 takter, som i 'aḍ-ḍāāāllīn' eller 'Alif Lām Mīm'."),
   madd_muttasil: rule("madd_muttasil", "Madd Muttaṣil", "A long vowel before a hamza in the same word (e.g. as-samā’): 4 to 5 counts.", "Madd Muttaṣil", "En lång vokal före en hamza i samma ord (till exempel as-samā’): 4 till 5 takter."),
@@ -64,8 +64,89 @@ export const PRIORITY: RuleId[] = [
   "shaddah",
 ];
 
-/** Colour for the highest-priority rule on a word (used for the main glyph colour). */
+/**
+ * The page in three colours: only what the voice does that a reader would not
+ * do by themselves. A colour for every rule paints two words in three, in so
+ * many hues that the text gets harder to read, not easier; that is there for
+ * who asks for it.
+ */
+export interface Family {
+  id: "long" | "nose" | "bounce";
+  rules: RuleId[];
+  color: string;
+  swatch: string;
+  /** `key` is for the foot of the page, where there is room for a word or two. */
+  sv: { label: string; key: string; description: string };
+  en: { label: string; key: string; description: string };
+}
+const family = (id: Family["id"], rules: RuleId[], as: RuleId, sv: Family["sv"], en: Family["en"]): Family => ({ id, rules, color: RULES[as].color, swatch: RULES[as].swatch, sv, en });
+
+export const FAMILIES: Family[] = [
+  family(
+    "long",
+    ["madd_lazim", "madd_muttasil", "madd_munfasil"],
+    "madd_muttasil",
+    { label: "Röd: dra ut", key: "dra ut", description: "Håll kvar vokalen, oftast 4 till 6 takter." },
+    { label: "Red: make it long", key: "long", description: "Hold the vowel, most often for 4 to 6 counts." },
+  ),
+  family(
+    "nose",
+    ["ghunnah", "ikhfa", "iqlab", "idgham_ghunnah", "ikhfa_shafawi", "idgham_shafawi"],
+    "ghunnah",
+    { label: "Grön: genom näsan", key: "i näsan", description: "Ljudet klingar i näsan en liten stund." },
+    { label: "Green: through the nose", key: "nose", description: "The sound hums in the nose for a moment." },
+  ),
+  family(
+    "bounce",
+    ["qalqalah"],
+    "qalqalah",
+    { label: "Blå: studsa", key: "studsa", description: "Bokstaven får ett litet eko." },
+    { label: "Blue: bounce", key: "bounce", description: "The letter gets a slight echo." },
+  ),
+];
+
+const primaryRule = (rules: RuleId[]): RuleId | undefined => PRIORITY.find((r) => rules.includes(r));
+const familyOf = (rules: RuleId[]): Family | undefined => FAMILIES.find((f) => f.rules.some((r) => rules.includes(r)));
+
+/** The colour of a word when every rule has its own. */
 export function primaryRuleColor(rules: RuleId[]): string | null {
-  const id = PRIORITY.find((r) => rules.includes(r));
+  const id = primaryRule(rules);
   return id ? RULES[id].color : null;
 }
+
+/** The colour of a word on the page: one of three, or one for each rule. */
+export const wordColour = (rules: RuleId[], all: boolean): string | null => (all ? primaryRuleColor(rules) : (familyOf(rules)?.color ?? null));
+
+/** A word as it is shown on the page. */
+export interface Coloured {
+  text: string;
+  color: string | null;
+}
+export interface RuleWords {
+  id: RuleId;
+  words: Coloured[];
+}
+
+/** Words by rule, in the order of PRIORITY, no word twice under one. */
+function byRule(words: Word[], all: boolean, rulesOf: (rules: RuleId[]) => RuleId[]): RuleWords[] {
+  const by = new Map<RuleId, Map<string, string | null>>();
+  for (const { uthmani, rules = [] } of words)
+    for (const id of rulesOf(rules)) {
+      if (!by.has(id)) by.set(id, new Map());
+      if (!by.get(id)!.has(uthmani)) by.get(id)!.set(uthmani, wordColour(rules, all));
+    }
+  return PRIORITY.filter((id) => by.has(id)).map((id) => ({ id, words: [...by.get(id)!].map(([text, color]) => ({ text, color })) }));
+}
+
+/** The colours these words have when every rule has its own; `every` also
+ *  counts a word to the rules it does not have the colour of. */
+export const coloursIn = (words: Word[], every = false): RuleWords[] =>
+  byRule(words, true, (rules) => (every ? rules : PRIORITY.filter((r) => r === primaryRule(rules))));
+
+/** Which of the three colours are seen on these words. */
+export const familiesIn = (words: Word[]): Family["id"][] => FAMILIES.filter((f) => words.some((w) => familyOf(w.rules ?? []) === f)).map((f) => f.id);
+
+/** Under each of the three colours, every word that is read that way, by rule:
+ *  a word that is both held and hummed stands under both, in the colour it has. */
+export const notesIn = (words: Word[]): { id: Family["id"]; rules: RuleWords[] }[] =>
+  FAMILIES.map((f) => ({ id: f.id, rules: byRule(words, false, (rules) => rules.filter((r) => f.rules.includes(r))) })).filter((f) => f.rules.length > 0);

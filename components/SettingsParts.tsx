@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ThreeColours } from "./ColourNotes";
 import Legend from "./Legend";
 import { isHandheld, triedOnPhone } from "@/lib/crashGuard";
 import { useT } from "@/lib/i18n";
@@ -88,10 +89,20 @@ export function PageSettings() {
         onChange={(id) => set({ translationLang: id, showTranslation: true })}
       />
       <Switch label={t("Uttal", "Pronunciation")} hint={t("Orden med våra bokstäver", "The words in Latin letters")} on={s.showTranslit} onChange={(v) => set({ showTranslit: v })} />
-      <Switch label={t("Tajwidfärger", "Tajweed colours")} hint={t("Varje regel för uttalet får en färg", "Each rule of recitation has a colour")} on={s.showTajweed} onChange={(v) => set({ showTajweed: v })} />
+      <Choices
+        legend={t("Färger i texten", "Colours in the text")}
+        hint={t("Färgen visar hur ordet läses", "The colour shows how the word is read")}
+        value={!s.showTajweed ? "none" : s.tajweedAll ? "all" : "three"}
+        options={[
+          { id: "three", label: t("Tre färger", "Three colours") },
+          { id: "all", label: t("Alla regler", "Every rule") },
+          { id: "none", label: t("Inga", "None") },
+        ]}
+        onChange={(v) => set({ showTajweed: v !== "none", tajweedAll: v === "all" })}
+      />
       {s.showTajweed && (
         <Row>
-          <Legend />
+          {s.tajweedAll ? <Legend /> : <ThreeColours />}
         </Row>
       )}
     </Group>

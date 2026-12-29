@@ -43,8 +43,12 @@ export interface Settings {
   largeText: boolean;
   /** Light or dark. */
   theme: "light" | "dark";
-  /** Colour tajweed rules on the page (off = plain black text, like the printed mushaf). */
+  /** Colour tajweed rules on the page (off = plain black text). */
   showTajweed: boolean;
+  /** A colour for each of the rules, not only the three that matter most. */
+  tajweedAll: boolean;
+  /** Which defaults this was saved with (see sanitize). */
+  edition: number;
   reminderEnabled: boolean;
   /** "HH:MM" local time. */
   reminderTime: string;
@@ -72,7 +76,9 @@ export const DEFAULT_SETTINGS: Settings = {
   duaSaved: [],
   largeText: false,
   theme: "light",
-  showTajweed: false,
+  showTajweed: true,
+  tajweedAll: false,
+  edition: 2,
   reminderEnabled: false,
   reminderTime: "20:00",
   reminderDays: [],
@@ -101,6 +107,12 @@ function sanitize(x: Partial<Settings> | null | undefined): Settings {
     s.showTranslation = true;
     if (s.translationLang === "en") s.translationLang = "sv";
   }
+  // Kept from before the page was coloured from the start: off was the default
+  // then, not somebody's choice. Turned off after this, it stays off.
+  if (x && !(typeof x.edition === "number" && x.edition >= 2)) {
+    s.tajweedAll = x.showTajweed === true; // whoever had turned them on had them all
+    s.showTajweed = true;
+  }
   const num = (v: unknown, d: number, lo: number, hi: number) =>
     typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d;
   return {
@@ -123,6 +135,8 @@ function sanitize(x: Partial<Settings> | null | undefined): Settings {
     largeText: !!s.largeText,
     theme: s.theme === "dark" ? "dark" : "light",
     showTajweed: !!s.showTajweed,
+    tajweedAll: !!s.tajweedAll,
+    edition: 2,
     reminderEnabled: !!s.reminderEnabled,
     reminderTime: /^\d{2}:\d{2}$/.test(String(s.reminderTime)) ? String(s.reminderTime) : "20:00",
     reminderDays: Array.isArray(s.reminderDays) ? s.reminderDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6) : [],

@@ -2,6 +2,7 @@
 // page on a phone; on a screen with room two, the odd one on the right.
 
 import { PAGE_COUNT, isSegments, pageStart, type Page } from "./layout";
+import type { Surah, Word } from "./types";
 
 export type Across = 1 | 2;
 export interface VerseRef {
@@ -34,5 +35,12 @@ export function arriveAt(page: number, pages: Page[], surah: number): VerseRef {
 export function versesOn(pages: Page[]): VerseRef[] {
   const out: VerseRef[] = [];
   for (const page of pages) for (const line of page) if (isSegments(line)) for (const [surah, verse, from] of line) if (from === 0 && !out.some((v) => v.surah === surah && v.verse === verse)) out.push({ surah, verse });
+  return out;
+}
+
+/** Every word printed on these pages, in order. */
+export function wordsOn(pages: Page[], texts: Map<number, Surah>): Word[] {
+  const out: Word[] = [];
+  for (const page of pages) for (const line of page) if (isSegments(line)) for (const [surah, verse, from, to] of line) out.push(...(texts.get(surah)?.ayat[verse - 1]?.words.slice(from, to) ?? []));
   return out;
 }

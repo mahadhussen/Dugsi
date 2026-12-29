@@ -106,6 +106,43 @@
    hittat fel i arabiskan, så hela texten bör läsas av någon kunnig innan den
    sprids brett. Mahads beslut.
 
+## 2026-12-28 — Naadirs NOT CLEAN på PR 20: draget som åts upp
+
+- Ett drag tillbaka medan bladet ännu föll ärvde det förra greppet och räknades
+  som ångrat: boken stannade på fel sida, 10 av 10 inom 300 ms. Nu är varje drag
+  ett nytt grepp. Samma sak när Sheikhen vände under fingret eller skärmen vreds.
+- Läs själv hade färgade ord utan förklaring, och där betyder grönt rätt. Inga
+  regelfärger där nu, inte heller när ord är dolda. Alternativ: nyckel även där,
+  men då betyder grönt två saker.
+- Provet för ordavstånd mätte ordens rutor, som alltid fyller raden, och kunde
+  inte falla. Det mäter bokstäverna nu, med och utan fyllningen.
+- Röd säger "oftast 4 till 6 takter"; Madd Munfaṣil läses också med två.
+- Ett ord med flera regler står under alla i versens blad, och alla ord är med.
+
+Proven skrevs först och föll 15 gånger på koden utan rättningarna.
+
+## 2026-12-28 — En riktig bok att läsa i
+
+Mahads fyra frågor efter publiceringen, och vad som låg bakom dem:
+
+- **"varför har al baqarah bara 2 aya"**: tvåan var sidnumret, utan ord intill.
+  Alla 286 verser fanns (räknade på livesidan). Raden säger nu "286 verser" och
+  "sida 2".
+- **"varför vänder sidan inte blad"**: bytet var ett glid på 8 procent. Nu viks
+  bladet. Valt: rena transformer på kopior av sidorna. Alternativ: rotateY (blir
+  en stel skiva, inte papper), canvas (texten blir en bild), ett bibliotek.
+- **"varför finns inte noter och olika färger"**: de fanns, avstängda och gömda i
+  inställningarna. På från början nu. Första försöket med alla 18 färger gjorde
+  sidan svårare att läsa; därför tre, och alla regler för den som väljer det.
+- **"orden är långt ifrån varandra"**: den bredaste raden styrde storleken och
+  resten drogs isär. Glesa rader skrivs nu större. Mellanrummet i mitten av
+  fördelningen var 0,44 em och är under 0,3.
+- **"inga rosa tack"**: tre av tonerna i läget Alla regler var rosa. Bytta, och
+  ett test säger nej till rosa.
+
+Proven i alla storlekar fångade två fel på vägen: versringarna växte med raden
+och sköt isär sidan på dator, och märken under sista raden nådde sidnumret.
+
 ## 2026-12-28 — Naadirs NOT CLEAN på PR 19: sidan man bläddrat till
 
 Fem fel, alla rättade. Det tyngsta: den som bläddrade medan Sheikhen läste (eller

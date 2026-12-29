@@ -3,16 +3,18 @@
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { loadSurah } from "@/lib/quran";
 import type { Ayah, Surah } from "@/lib/quran/types";
-import { arriveAt, openAt, turned, versesOn, type Across } from "@/lib/quran/book";
+import { arriveAt, openAt, turned, versesOn, wordsOn, type Across } from "@/lib/quran/book";
 import { PAGE_COUNT, loadPages, pageOf, surahsOnPages, type Page } from "@/lib/quran/layout";
 import { translationOf, withTranslation, type Lang } from "@/lib/quran/translations";
 import { SURAHS } from "@/lib/quran";
 import { placeIn, rememberPlace, setReaderPosition } from "@/lib/reader-store";
 import { jumpLanded, jumpPending, movedOn, setReading, useReading } from "@/lib/reading-store";
+import { stills, turning, type Still, type Turning } from "@/lib/page-turn";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { useTwoPages } from "@/lib/use-wide";
 import { Icon } from "./Icon";
+import ColourNotes from "./ColourNotes";
 import MushafPage from "./MushafPage";
 import type { ViewStatus } from "./WordSpan";
 
@@ -80,7 +82,9 @@ async function openPages(first: number, across: Across, lang: Lang): Promise<Ope
   return { first, across, lang, pages, texts: new Map([[1, basmala], ...ids.map((id, i): [number, Surah] => [id, loaded[i]])]) };
 }
 
-function useOpenPages(first: number, across: Across, lang: Lang) {
+function useOpenPages(first: number, across: Across, lang: Lang, before: () => void) {
+  const leaving = useRef(before);
+  leaving.current = before;
   const [open, setOpen] = useState<Open | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -90,6 +94,7 @@ function useOpenPages(first: number, across: Across, lang: Lang) {
     openPages(first, across, lang)
       .then((o) => {
         if (cancelled) return;
+        leaving.current();
         setOpen(o);
         // The pages on either side, so that turning is instant.
         for (const way of [1, -1] as const) {
@@ -105,6 +110,28 @@ function useOpenPages(first: number, across: Across, lang: Lang) {
   return { open, failed, retry: () => setAttempt((n) => n + 1) };
 }
 
+/** A finger on the leaf: where it took hold, which way, how far, and the page it was let go to. */
+interface Grip {
+  x: number;
+  way: 1 | -1;
+  by: number;
+  to: number;
+  done: boolean;
+}
+
+/** Only to look at (React 18 passes the attribute on, but does not know it). */
+const INERT = { inert: "" as unknown as boolean, "aria-hidden": true } as const;
+
+/** What the bars leave of the screen for the page. */
+const view = () => ({
+  top: Math.max(document.querySelector(".page-header")?.getBoundingClientRect().bottom ?? 0, 0),
+  bottom: document.querySelector(".book-bar")?.getBoundingClientRect().top ?? window.innerHeight,
+});
+
+/** A line with little on it is written larger, up to this much, so that its
+ *  words stand together as in print instead of far apart. */
+const FILL = 1.25;
+
 /** The widest line decides the size of the letters, so that every line has its
  *  words, as in print; and the page fits the screen when that costs little. */
 function fit(box: HTMLElement) {
@@ -117,9 +144,10 @@ function fit(box: HTMLElement) {
   }
   const room = all.map((t) => ({ w: t.clientWidth, h: t.clientHeight }));
   for (const t of all) t.style.fontSize = "40px";
+  const lines: { el: HTMLElement; w: number; page: number }[] = [];
   const sizes = all.map((t, i) => {
     let widest = 1;
-    let height = 0;
+    let height = 40 * 0.25; // .mtext keeps that much free under the last line
     for (const line of t.children as unknown as HTMLElement[]) {
       height += line.offsetHeight;
       if (!line.classList.contains("mline-t")) continue;
@@ -127,12 +155,22 @@ function fit(box: HTMLElement) {
       let w = (parts.length - 1) * 40 * 0.16;
       for (const p of parts) w += p.getBoundingClientRect().width;
       widest = Math.max(widest, w);
+      lines.push({ el: line, w, page: i });
     }
     const byWidth = ((40 * room[i].w) / widest) * 0.985;
     const byHeight = ((40 * room[i].h) / height) * 0.985;
     return byHeight >= byWidth * 0.8 ? Math.min(byWidth, byHeight) : byWidth;
   });
-  const size = `${Math.min(...sizes).toFixed(2)}px`;
+  const px = Math.min(...sizes);
+  const size = `${px.toFixed(2)}px`;
+  all.forEach((_, page) => {
+    const own = lines.filter((l) => l.page === page);
+    const fill = (l: (typeof own)[number]) => Math.max(1, Math.min(FILL, (room[page].w * 0.985 * 40) / (l.w * px)));
+    const spread = own.filter((l) => !l.el.classList.contains("mline-c")).map(fill).sort((a, b) => a - b);
+    // A centred line has no width to fill: it is as large as the page mostly is.
+    const usual = spread.length ? spread[spread.length >> 1] : 1;
+    for (const l of own) l.el.style.setProperty("--fill", (l.el.classList.contains("mline-c") ? Math.min(usual, fill(l)) : fill(l)).toFixed(3));
+  });
   for (const t of all) {
     t.classList.remove("measuring");
     t.style.fontSize = size;
@@ -169,6 +207,9 @@ export default function BookView({
   const settings = useSettings();
   const meaning = (settings.showTranslation && maskLevel < 2) || (settings.showTranslit && maskLevel === 0);
   const solo = !meaning && !beside;
+  // A colour is only shown where it is explained. Reciting, green means right;
+  // memorising, neither colour nor note may give a hidden word away.
+  const coloured = settings.showTajweed && !statuses && !strict && maskLevel === 0;
   const across: Across = useTwoPages(solo) ? 2 : 1;
   const lang = settings.showTranslation ? settings.translationLang : "en";
 
@@ -265,7 +306,26 @@ export default function BookView({
 
   const here = pageOf(surahNumber, offsets.has(at.verse) && at.surah === surahNumber ? at.verse : ayat[0].number);
   const first = openAt(peek ?? here, across);
-  const { open, failed, retry } = useOpenPages(first, across, lang);
+  const box = useRef<HTMLDivElement>(null);
+  const shown = useRef<number | null>(null);
+  // The page is seen to turn: over it as it was, and by the finger if it is held.
+  const stage = useRef<HTMLDivElement>(null);
+  const leaf = useRef<Turning | null>(null);
+  const old = useRef<{ first: number; pages: Still[] } | null>(null);
+  const [held, setHeld] = useState<{ open: Open; by: Grip } | null>(null);
+  const holding = useRef<HTMLDivElement>(null);
+  const touch = useRef<[number, number] | null>(null);
+  /** Lay everything down at once: the leaf, and the finger's hold on it. */
+  const drop = () => {
+    leaf.current?.end();
+    finger.current = null;
+    touch.current = null;
+    setHeld(null);
+  };
+  const finger = useRef<Grip | null>(null);
+  const { open, failed, retry } = useOpenPages(first, across, lang, () => {
+    if (box.current && shown.current !== null && shown.current !== first && finger.current?.to !== first && !calm()) old.current = { first: shown.current, pages: stills(box.current) };
+  });
 
   // The verse being read, by the Sheikh or by the reader.
   const activeVerse = useMemo(() => {
@@ -336,8 +396,6 @@ export default function BookView({
   const turnRef = useRef(turn);
   turnRef.current = turn;
 
-  const box = useRef<HTMLDivElement>(null);
-  const shown = useRef<number | null>(null);
   const followed = useRef<{ verse: number; word: Element } | null>(null);
   const [refit, setRefit] = useState(0);
   useIsoLayoutEffect(() => {
@@ -351,14 +409,27 @@ export default function BookView({
     if (aim.current === open.first) aim.current = null;
     onOpen?.(open.first, open.first + open.pages.length - 1);
     if (before === null || before === open.first) return;
-    // The new page comes from the side the old one was turned from.
+    // Turned by somebody else (the Sheikh, a key): the finger holds a page that is gone.
+    if (finger.current && finger.current.to !== open.first) drop();
     el.scrollTop = 0;
     followed.current = null;
     const bar = document.querySelector(".page-header")?.getBoundingClientRect().bottom ?? 0;
     const top = el.getBoundingClientRect().top;
     if (top < bar && !document.querySelector("[data-results]")) window.scrollTo({ top: window.scrollY + top - bar });
-    if (calm()) return;
-    const from = open.first > before ? -1 : 1;
+    const was = old.current;
+    old.current = null;
+    // The finger has turned it already.
+    if (calm() || finger.current?.to === open.first) return;
+    const way = open.first > before ? 1 : -1;
+    const now = stage.current && was?.first === before && Math.abs(open.first - before) === open.across ? stills(el) : [];
+    if (was && now.length && now.length === was.pages.length) {
+      leaf.current?.end();
+      leaf.current = turning(stage.current!, was.pages, now, way, view());
+      void leaf.current.run(1);
+      return;
+    }
+    // Further off than the next page: it slides in from the side it lies on.
+    const from = -way;
     for (const s of sheets) s.animate([{ transform: `translateX(${from * 8}%)`, opacity: 0.2 }, { transform: "none", opacity: 1 }], { duration: 280, easing: "cubic-bezier(.23,1,.32,1)" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, settings.largeText]);
@@ -443,7 +514,79 @@ export default function BookView({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const touch = useRef<[number, number] | null>(null);
+  // The leaf follows the finger. The page beneath has to be there to be seen,
+  // so it is laid out unseen first; without it the turn waits for the release.
+  const letGo = (turnIt: boolean) => {
+    const f = finger.current;
+    const paper = leaf.current;
+    if (!f || f.done) return false;
+    if (held?.by !== f || !paper) {
+      drop();
+      return false;
+    }
+    f.done = true;
+    const over = () => {
+      paper.end();
+      if (finger.current === f) finger.current = null;
+      setHeld((h) => (h?.by === f ? null : h));
+    };
+    if (turnIt) {
+      f.to = held.open.first;
+      turn(f.way);
+    }
+    // The real page is there long before the leaf has come down.
+    void paper.run(turnIt ? 1 : 0, "release").then(over);
+    return turnIt;
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    const from = touch.current;
+    if (!from || e.touches.length !== 1 || calm()) return;
+    const dx = e.touches[0].clientX - from[0];
+    const dy = e.touches[0].clientY - from[1];
+    let f = finger.current;
+    // A leaf that is coming down is no longer held: this is a new grip.
+    if (!f || f.done) {
+      const sel = document.getSelection();
+      if (Math.abs(dx) < 10 || Math.abs(dx) < 1.5 * Math.abs(dy) || (sel && !sel.isCollapsed)) return;
+      const way = dx > 0 ? 1 : -1;
+      const next = target(live ? first : (aim.current ?? first), way);
+      if (next === null || shown.current !== first) return;
+      drop();
+      touch.current = from;
+      f = finger.current = { x: e.touches[0].clientX, way, by: 0, to: 0, done: false };
+      const mine = f;
+      openPages(next, across, lang)
+        .then((o) => finger.current === mine && !mine.done && setHeld({ open: o, by: mine }))
+        .catch(() => {});
+    }
+    f.by = Math.max(0, (f.way * (e.touches[0].clientX - f.x)) / (0.9 * (box.current?.clientWidth ?? 360)));
+    if (held?.by === f) leaf.current?.at(f.by);
+  };
+  useIsoLayoutEffect(() => {
+    const el = holding.current;
+    const f = finger.current;
+    if (!held || !el || held.by !== f || !box.current || !stage.current) return;
+    const r = box.current.getBoundingClientRect();
+    const v = view();
+    Object.assign(el.style, { left: `${r.left}px`, top: `${Math.max(r.top, v.top)}px`, width: `${r.width}px`, height: getComputedStyle(box.current).overflowY === "auto" ? `${r.height}px` : "auto" });
+    if (settings.largeText === false) fit(el);
+    leaf.current = turning(stage.current, stills(box.current), stills(el), f.way, v);
+    leaf.current.at(f.by);
+  }, [held]);
+  // A leaf is cut to the size the screen had.
+  useEffect(() => {
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      drop();
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      leaf.current?.end();
+    };
+  }, []);
   const onTouchStart = (e: React.TouchEvent) => {
     const p = e.touches[0];
     // The outermost edge belongs to the phone's own way back.
@@ -453,19 +596,43 @@ export default function BookView({
     const from = touch.current;
     touch.current = null;
     const sel = document.getSelection();
-    if (!from || (sel && !sel.isCollapsed)) return;
+    if (!from || (sel && !sel.isCollapsed)) return void letGo(false);
     const dx = e.changedTouches[0].clientX - from[0];
     const dy = e.changedTouches[0].clientY - from[1];
-    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) turn(dx > 0 ? 1 : -1);
+    const grip = finger.current?.done ? null : finger.current;
+    const far = Math.abs(dx) > 50 && (grip ? Math.sign(dx) === grip.way : Math.abs(dx) > 2 * Math.abs(dy));
+    if (!letGo(far) && far) turn(dx > 0 ? 1 : -1);
   };
 
   const band = lit ?? found;
+  const sheets = (o: Open) =>
+    o.pages.map((lines, i) => (
+      <MushafPage
+        key={o.first + i}
+        page={o.first + i}
+        lines={lines}
+        texts={o.texts}
+        large={settings.largeText}
+        strict={strict}
+        surahNumber={surahNumber}
+        refIndex={refIndex}
+        statuses={statuses}
+        remarks={remarks}
+        showTajweed={coloured}
+        tajweedAll={settings.tajweedAll}
+        activeIndex={activeIndex}
+        maskLevel={maskLevel}
+        revealed={revealed}
+        onReveal={onReveal}
+      />
+    ));
+
 
   return (
     <div className={`book ${solo ? "book-solo" : ""} ${strict ? "reciting" : ""}`}>
       {band !== null && <style>{`.mpage [data-sv="${surahNumber}:${band}"], .mpage [data-sv="${surahNumber}:${band}"] > * { background: rgb(var(--c-paper-deep)); }`}</style>}
       {beside && <div className="book-beside">{beside}</div>}
-      <div ref={box} className="book-pages mushaf" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div ref={box} className="book-pages mushaf" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={() => letGo(false)}>
         {failed && (!open || open.first !== first) ? (
           <div role="alert" className="mpage grid place-content-center gap-4 text-center text-lg" dir="ltr">
             <p>{t("Sidan gick inte att hämta. Kontrollera internet.", "The page could not be fetched. Check the internet.")}</p>
@@ -474,32 +641,21 @@ export default function BookView({
             </button>
           </div>
         ) : open ? (
-          open.pages.map((lines, i) => (
-            <MushafPage
-              key={open.first + i}
-              page={open.first + i}
-              lines={lines}
-              texts={open.texts}
-              large={settings.largeText}
-              strict={strict}
-              surahNumber={surahNumber}
-              refIndex={refIndex}
-              statuses={statuses}
-              remarks={remarks}
-              showTajweed={settings.showTajweed && !statuses}
-              activeIndex={activeIndex}
-              maskLevel={maskLevel}
-              revealed={revealed}
-              onReveal={onReveal}
-            />
-          ))
+          sheets(open)
         ) : (
           Array.from({ length: across }, (_, i) => <div key={i} className="mpage" aria-busy="true" />)
         )}
       </div>
-      {meaning && open && (
-        <div className={`book-meaning ${beside ? "lg:hidden" : ""}`}>
-          <Meanings open={open} surah={surahNumber} verse={lit ?? found ?? at.verse} words={settings.showTranslation && maskLevel < 2 ? settings.translationLang : null} sounds={settings.showTranslit && maskLevel === 0} />
+      {held && (
+        <div ref={holding} {...INERT} className="book-pages mushaf book-held">
+          {sheets(held.open)}
+        </div>
+      )}
+      <div ref={stage} {...INERT} className="book-stage" />
+      {open && (meaning || coloured) && (
+        <div className={`book-meaning ${beside || solo ? "lg:hidden" : ""}`}>
+          {coloured && <PageColours open={open} />}
+          {meaning && <Meanings open={open} surah={surahNumber} verse={lit ?? found ?? at.verse} words={settings.showTranslation && maskLevel < 2 ? settings.translationLang : null} sounds={settings.showTranslit && maskLevel === 0} />}
         </div>
       )}
       <div className="book-bar">
@@ -515,6 +671,13 @@ export default function BookView({
   );
 }
 
+/** What the colours on the open pages mean. */
+const PageColours = memo(function PageColours({ open }: { open: Open }) {
+  const t = useT();
+  const words = useMemo(() => wordsOn(open.pages, open.texts), [open]);
+  return <ColourNotes key={open.first} words={words} title={open.across === 2 ? t("Färgerna på sidorna", "The colours on these pages") : t("Färgerna på sidan", "The colours on this page")} />;
+});
+
 /** What the verses on the open pages mean, and how they are pronounced. */
 const Meanings = memo(function Meanings({ open, surah, verse, words, sounds }: { open: Open; surah: number; verse: number; words: Lang | null; sounds: boolean }) {
   const t = useT();
@@ -525,7 +688,8 @@ const Meanings = memo(function Meanings({ open, surah, verse, words, sounds }: {
     const el = now.current;
     const box = el?.closest<HTMLElement>(".book-meaning");
     if (!el || !box || getComputedStyle(box).overflowY !== "auto") return;
-    box.scrollTo({ top: el.offsetTop - 16, behavior: calm() ? "auto" : "smooth" });
+    const key = box.querySelector<HTMLElement>(".colour-notes-few")?.offsetHeight ?? 16;
+    box.scrollTo({ top: el.offsetTop - key, behavior: calm() ? "auto" : "smooth" });
   }, [verse, open]);
   return (
     <section aria-label={t("Betydelse", "Meaning")}>

@@ -72,4 +72,13 @@ och sparande.
 - [x] Boken: sidan, bläddringen, betydelsen bredvid, fyra knappar
 - [x] Innehållslistan med sidnummer och sökning på egen sida
 - [x] Duor, framsteg, inställningar och Om i samma stil; svenska, går att byta
-- [ ] Naadir CLEAN och Mahads ja till produktion
+- [x] Naadir CLEAN (`be3dbab`) och Mahads ja, ute 2026-12-28
+- [ ] Prov på en riktig iPhone
+
+## S11 — En riktig bok att läsa i (Mahad 2026-12-28)
+- [x] Innehållslistan skiljer verser från sida ("varför har al baqarah bara 2 aya")
+- [x] Sidan vänds som ett blad, också under fingret
+- [x] Tre färger från början, förklarade vid sidan och för varje vers; inget rosa
+- [x] Orden tätt på raden
+- [ ] Naadir CLEAN och Mahads ja till publicering
+- [ ] En tajwidkunnig läser de tre korta förklaringarna
